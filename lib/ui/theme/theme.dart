@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 class KleanColors {
-  static Color primary = const Color(0xFFC107);
+  static Color primary = const Color(0xFFFFC107);
 
   static Color backgroundAccent = const Color(0xFFEDEDED);
  
-  static Color textColor = const Color(0x212121);
-  static Color textSecondary = const Color(0x757575);
-  static Color inactive = const Color(0xD9D9D9);
+  static Color textColor = const Color(0xFF212121);
+  static Color textSecondary = const Color(0xFF757575);
+  static Color inactive = const Color(0xFFD9D9D9);
   
   static Color textwhite = Colors.white;
 }
