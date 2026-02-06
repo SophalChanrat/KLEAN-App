@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1016441327526",
+    "project_id": "klean-ba62e",
+    "storage_bucket": "klean-ba62e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1016441327526:android:4ca137425930105f1b8967",
+        "android_client_info": {
+          "package_name": "com.example.klean_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOQvCK79fjSwjgrzhIEbvAQyhc5SXx8vk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
