@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
-enum ButtonType { primary, secondary }
+enum ButtonType { primary, secondary, text }
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -17,7 +17,12 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isText = type == ButtonType.text;
     final bool isPrimary = type == ButtonType.primary;
+
+    if (isText) {
+      return _buildTextBtn();
+    }
 
     return SizedBox(
       width: double.infinity,
@@ -54,4 +59,21 @@ class AppButton extends StatelessWidget {
       child: Text(text, style: KleanTextStyles.body),
     );
   }
+  Widget _buildTextBtn() {
+  return TextButton(
+    onPressed: onPressed,
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.zero, // looks like normal text
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    child: Text(
+      text,
+      style: KleanTextStyles.label.copyWith(
+        color: KleanColors.primary,
+      ),
+    ),
+  );
+}
+
 }
