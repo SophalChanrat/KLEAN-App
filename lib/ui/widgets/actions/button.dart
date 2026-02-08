@@ -1,10 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/ui/theme/theme.dart';
 
-class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key});
+enum ButtonType { primary, secondary }
+
+class AppButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onPressed;
+  final ButtonType type;
+
+  const AppButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.type = ButtonType.primary,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container();
-  } 
+    final bool isPrimary = type == ButtonType.primary;
+
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: isPrimary ? _buildPrimary() : _buildSecondary(),
+    );
+  }
+
+  Widget _buildPrimary() {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: KleanColors.primary,
+        foregroundColor: KleanColors.textPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(KleanSpacings.radius),
+        ),
+      ),
+      child: Text(text, style: KleanTextStyles.body),
+    );
+  }
+
+  Widget _buildSecondary() {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: Colors.transparent,
+        foregroundColor: KleanColors.primary,
+        side: BorderSide(color: KleanColors.primary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(KleanSpacings.radius),
+        ),
+      ),
+      child: Text(text, style: KleanTextStyles.body),
+    );
+  }
 }

@@ -5,11 +5,11 @@ class KleanColors {
 
   static Color backgroundAccent = const Color(0xFFEDEDED);
  
-  static Color textColor = const Color(0xFF212121);
+  static Color textPrimary = const Color(0xFF212121);
   static Color textSecondary = const Color(0xFF757575);
   static Color inactive = const Color(0xFFD9D9D9);
   
-  static Color textwhite = Colors.white;
+  static Color textWhite = Colors.white;
 }
   
 ///
@@ -43,7 +43,7 @@ class KleanSpacings {
 }
 
 ThemeData kleanTheme =  ThemeData(
-  fontFamily: 'Eesti',
+  fontFamily: 'Poppins',
   scaffoldBackgroundColor: Colors.white,
 );
  
