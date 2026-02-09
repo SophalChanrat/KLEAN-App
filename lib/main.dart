@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:klean_app/ui/screens/login_signup/start_screen.dart';
+import 'package:klean_app/ui/theme/theme.dart';
 import 'firebase_options.dart';
-import 'package:klean_app/ui/widgets/actions/button.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,8 +15,12 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(MaterialApp(
+    theme: kleanTheme,
     home: Scaffold(
-      body: PrimaryButton(),
+      body: StartScreen(
+        title: 'Discover Restaurants Nearby',
+        description: 'Discover food spots based on your location instantly.',
+      )
     ),
   ));
 }
