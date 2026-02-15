@@ -7,7 +7,6 @@ import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/sign_in_with.dart';
 import 'package:klean_app/ui/widgets/inputs/text_field.dart';
 import 'firebase_options.dart';
-import 'package:klean_app/ui/widgets/actions/button.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +18,7 @@ Future<void> main() async {
   await Firebase.initializeApp();
 
   runApp(MaterialApp(
+    theme: kleanTheme,
     home: Scaffold(
       backgroundColor: Colors.white,
       body: Signup()
