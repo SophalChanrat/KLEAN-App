@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:klean_app/services/auth.dart';
+import 'package:klean_app/ui/screens/home/home_screen.dart';
+import 'package:klean_app/ui/screens/login_signup/signup.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/actions/sign_in_with.dart';
@@ -14,6 +17,62 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   bool? isCheck = false;
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
+  final _auth = Auth();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    if (_isLoading) {
+      return;
+    }
+
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await _auth.signInWithEmailAndPassword(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +82,9 @@ class _LoginState extends State<Login> {
         backgroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {},
+          onPressed: () {
+            Navigator.of(context).maybePop();
+          },
         ),
       ),
       body: Padding(
@@ -41,16 +102,47 @@ class _LoginState extends State<Login> {
             ),
             SizedBox(height: 20),
             Form(
+              key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text("Email", style: KleanTextStyles.body),
                   SizedBox(height: 5),
-                  KleanTextField(label: "Email"),
+                  KleanTextField(
+                    label: "Email",
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      final email = value?.trim() ?? "";
+                      if (email.isEmpty) {
+                        return "Email is required";
+                      }
+                      if (!email.contains("@")) {
+                        return "Enter a valid email";
+                      }
+                      return null;
+                    },
+                  ),
                   SizedBox(height: 6),
                   Text("Password", style: KleanTextStyles.body),
                   SizedBox(height: 5),
-                  KleanTextField(label: "Password", isObscue: true),
+                  KleanTextField(
+                    label: "Password",
+                    isObscue: true,
+                    controller: _passwordController,
+                    textInputAction: TextInputAction.done,
+                    validator: (value) {
+                      final password = value ?? "";
+                      if (password.isEmpty) {
+                        return "Password is required";
+                      }
+                      if (password.length < 6) {
+                        return "Password must be at least 6 characters";
+                      }
+                      return null;
+                    },
+                  ),
                 ],
               ),
             ),
@@ -80,7 +172,10 @@ class _LoginState extends State<Login> {
               ],
             ),
             SizedBox(height: 8),
-            AppButton(text: "Log in", onPressed: () {}),
+            AppButton(
+              text: _isLoading ? "Logging in..." : "Log in",
+              onPressed: _handleLogin,
+            ),
             SizedBox(height: 15),
             Center(
               child: Row(
@@ -89,7 +184,11 @@ class _LoginState extends State<Login> {
                   Text("Don't have an account?"),
                   AppButton(
                     text: "Sign up",
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const Signup()),
+                      );
+                    },
                     type: ButtonType.text,
                   ),
                 ],
@@ -122,9 +221,17 @@ class _LoginState extends State<Login> {
               ],
             ),
             SizedBox(height: 20,),
-            SignInWith(label: "Sign in with Google", onPressed: (){}, icon: FontAwesomeIcons.google),
+            SignInWith(
+              label: "Sign in with Google",
+              onPressed: () {},
+              icon: FontAwesomeIcons.google,
+            ),
             SizedBox(height: 20),
-            SignInWith(label: "Sign in with Facebook", onPressed: (){}, icon: FontAwesomeIcons.facebook,)
+            SignInWith(
+              label: "Sign in with Facebook",
+              onPressed: () {},
+              icon: FontAwesomeIcons.facebook,
+            )
           ],
         ),
       ),
