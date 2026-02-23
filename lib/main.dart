@@ -25,7 +25,7 @@ Future<void> main() async {
   runApp(
     MaterialApp(
       theme: kleanTheme,
-      home: Scaffold(body: StartScreen()),
+      home: Scaffold(backgroundColor: Colors.white, body: Login()),
     ),
   );
 }
