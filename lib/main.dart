@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:klean_app/ui/screens/login_signup/login.dart';
 import 'package:klean_app/ui/screens/login_signup/signup.dart';
 import 'package:klean_app/ui/screens/on_board/start_screen.dart';
+import 'package:klean_app/ui/screens/restaurant_list/restaurant_list_screen.dart';
 import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_card.dart';
 import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_image.dart';
 import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_info.dart';
@@ -25,7 +26,7 @@ Future<void> main() async {
   runApp(
     MaterialApp(
       theme: kleanTheme,
-      home: Scaffold(backgroundColor: Colors.white, body: Login()),
+      home: Scaffold(backgroundColor: Colors.white, body: RestaurantListScreen()),
     ),
   );
 }

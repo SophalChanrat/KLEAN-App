@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class RestaurantInfo extends StatelessWidget {
@@ -28,16 +29,45 @@ class RestaurantInfo extends StatelessWidget {
             name,
             style: KleanTextStyles.body.copyWith(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: KleanSpacings.xs),
-          Text(shortDescription, style: Theme.of(context).textTheme.bodyMedium),
-          SizedBox(height: KleanSpacings.xs),
-          Text('$rating', style: Theme.of(context).textTheme.bodyMedium),
-          SizedBox(height: KleanSpacings.xs),
-          Text('$distance km', style: Theme.of(context).textTheme.bodyMedium),
-          SizedBox(height: KleanSpacings.xs),
-          Text(priceRange, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: KleanSpacings.xs),
+          Text(
+            shortDescription,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: KleanColors.textSecondary,
+                ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: KleanSpacings.s),
+          _buildInfoRow(context, FontAwesomeIcons.solidStar, '$rating'),
+          const SizedBox(height: KleanSpacings.xs),
+          _buildInfoRow(context, FontAwesomeIcons.locationDot, '$distance Km'),
+          const SizedBox(height: KleanSpacings.xs),
+          _buildInfoRow(context, FontAwesomeIcons.dollarSign, priceRange),
         ],
       ),
+    );
+  }
+
+  Widget _buildInfoRow(BuildContext context, IconData icon, String text) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 16,
+          child: Icon(
+            icon,
+            size: 12,
+            color: KleanColors.primary,
+          ),
+        ),
+        const SizedBox(width: KleanSpacings.xs),
+        Text(
+          text,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: KleanColors.textPrimary,
+              ),
+        ),
+      ],
     );
   }
 }
