@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:klean_app/ui/screens/login_signup/start_screen.dart';
+import 'package:klean_app/ui/screens/on_board/start_screen.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 Future<void> main() async {
@@ -18,10 +18,7 @@ Future<void> main() async {
       theme: kleanTheme,
       home: Scaffold(
         backgroundColor: Colors.white,
-        body: StartScreen(
-          title: 'Discover Restaurants Nearby',
-          description: 'Discover food spots based on your location instantly.',
-        ),
+        body: StartScreen(),
       ),
     ),
   );
