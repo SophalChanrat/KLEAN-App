@@ -19,7 +19,6 @@ class Review extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: KleanSpacings.xs),
         ReviewTile(
           reviewContent: "Great food and ambiance!",
           reviewRating: 4.5,

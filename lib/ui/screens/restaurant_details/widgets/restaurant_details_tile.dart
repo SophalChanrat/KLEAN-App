@@ -16,12 +16,12 @@ class RestaurantDetailsTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(restaurantName, style: KleanTextStyles.heading.copyWith(color: KleanColors.primary)),
+              Text(restaurantName, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: KleanColors.primary)),
               Row(
                 children: [
                   Icon(Icons.star, color: KleanColors.primary, size: 16),
                   SizedBox(width: KleanSpacings.xs),
-                  Text("$rating", style: KleanTextStyles.body.copyWith(color: KleanColors.primary)),
+                  Text("$rating", style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary)),
                 ],
               )
             ],

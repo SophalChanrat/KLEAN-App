@@ -33,6 +33,7 @@ migrate_working_dir/
 /build/
 /coverage/
 *.lock
+test_screen.dart
 
 # Symbolication related
 app.*.symbols

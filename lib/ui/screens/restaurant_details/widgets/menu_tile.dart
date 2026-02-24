@@ -19,6 +19,7 @@ class MenuTile extends StatelessWidget {
               AppButton(text: "See more", onPressed: (){}, type: ButtonType.text)
             ],
           ),
+          SizedBox(height: KleanSpacings.s),
           Row(
             children: [
               Expanded(child: Menu()),
