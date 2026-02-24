@@ -13,14 +13,16 @@ Future<void> main() async {
   // 👇 THEN initialize Firebase
   await Firebase.initializeApp();
 
-  runApp(MaterialApp(
-    theme: kleanTheme,
-    home: Scaffold(
-      backgroundColor: Colors.white,
-      body: StartScreen(
-        title: 'Discover Restaurants Nearby',
-        description: 'Discover food spots based on your location instantly.',
+  runApp(
+    MaterialApp(
+      theme: kleanTheme,
+      home: Scaffold(
+        backgroundColor: Colors.white,
+        body: StartScreen(
+          title: 'Discover Restaurants Nearby',
+          description: 'Discover food spots based on your location instantly.',
+        ),
       ),
     ),
-  ));
+  );
 }

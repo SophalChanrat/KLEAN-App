@@ -5,30 +5,53 @@ import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/favourite_button.dart';
 
 class RestaurantCard extends StatelessWidget {
-  const RestaurantCard({super.key});
+  final String name;
+  final String shortDescription;
+  final double rating;
+  final double distance;
+  final String priceRange;
+  final String imageUrl;
+  final Color color;
+  final bool isFavourite;
+  final VoidCallback onFavouritePressed;
+
+  const RestaurantCard({
+    super.key,
+    required this.name,
+    required this.shortDescription,
+    required this.rating,
+    required this.distance,
+    required this.priceRange,
+    required this.imageUrl,
+    required this.color,
+    required this.isFavourite,
+    required this.onFavouritePressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 200,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           RestaurantImage(
-            imageUrl: 'images/circle_image/circle1.jpg',
-            color: Colors.red,
+            imageUrl: imageUrl,
+            color: color,
           ),
-          SizedBox(width: KleanSpacings.l),
+          const SizedBox(width: KleanSpacings.m),
           RestaurantInfo(
-            name: 'Burger King',
-            shortDescription: 'Fast food restaurant',
-            rating: 4.5,
-            distance: 1.2,
-            priceRange: '10-20\$',
+            name: name,
+            shortDescription: shortDescription,
+            rating: rating,
+            distance: distance,
+            priceRange: priceRange,
           ),
-          SizedBox(width: KleanSpacings.s,),
-          FavouriteButton(onPressed: () {}, isFavourite: false)
+          const SizedBox(width: KleanSpacings.s),
+          FavouriteButton(
+            onPressed: onFavouritePressed,
+            isFavourite: isFavourite,
+          )
         ],
       ),
     );
