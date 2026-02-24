@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/ui/screens/login_signup/indicator.dart';
+import 'package:klean_app/ui/screens/login_signup/signup.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/display/circle_image.dart';
@@ -91,7 +92,11 @@ class _StartScreenState extends State<StartScreen> {
 
             AppButton(
               text: 'Sign in',
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => Signup()),
+                );
+              },
               type: ButtonType.secondary,
             ),
 

@@ -16,7 +16,7 @@ class CircleImage extends StatelessWidget {
       ),
       width: size,
       height: size,
-      child: ClipOval(child: Image.network(imageUrl, fit: BoxFit.cover)),
+      child: ClipOval(child: Image.asset(imageUrl, fit: BoxFit.cover)),
     );
   }
 }
