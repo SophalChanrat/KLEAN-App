@@ -13,11 +13,23 @@ class FavouriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: Icon(
-        isFavourite ? Icons.favorite : Icons.favorite_border,
-        color: isFavourite ? KleanColors.primary : KleanColors.textSecondary,
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: isFavourite ? KleanColors.primary : KleanColors.textSecondary,
+          width: 1,
+        ),
+      ),
+      child: IconButton(
+        onPressed: onPressed,
+        iconSize: 16,
+        padding: const EdgeInsets.all(6),
+        constraints: const BoxConstraints(),
+        icon: Icon(
+          isFavourite ? Icons.favorite : Icons.favorite_border,
+          color: isFavourite ? KleanColors.primary : KleanColors.textSecondary,
+        ),
       ),
     );
   }

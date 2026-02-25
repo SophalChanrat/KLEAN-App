@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+*.lock
+test_screen.dart
 
 # Symbolication related
 app.*.symbols

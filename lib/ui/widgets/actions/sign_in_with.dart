@@ -30,15 +30,18 @@ class SignInWith extends StatelessWidget {
           textStyle: KleanTextStyles.label,
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             if (icon != null)
-              Positioned(
-                left: 16,
+              Padding(
+                padding: const EdgeInsets.only(left: 16),
                 child: Icon(icon, size: 20),
-              ),
-            Center(child: Text(label)),
-            Text("")
+              )
+            else
+              const SizedBox(width: 36),
+            Expanded(
+              child: Center(child: Text(label)),
+            ),
+            const SizedBox(width: 36),
           ],
         ),
       ),
