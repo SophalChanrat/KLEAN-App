@@ -20,6 +20,7 @@ const cors = require("cors");
 // Import routes
 const chatRoutes = require("./src/api/chat.routes");
 const seedRoutes = require("./src/api/seed.routes");
+const recommendationRoutes = require("./src/api/recommendation.routes");
 
 // Set global options for all functions
 setGlobalOptions({ maxInstances: 10 });
@@ -42,6 +43,7 @@ app.use((req, res, next) => {
 // Routes
 app.use("/chat", chatRoutes);
 app.use("/seed", seedRoutes);
+app.use("/recommendations", recommendationRoutes);
 
 // Root endpoint
 app.get("/", (req, res) => {
@@ -54,6 +56,10 @@ app.get("/", (req, res) => {
       seed: "POST /seed - Seed database with sample data",
       seedStatus: "GET /seed/status - Check seeded data",
       seedClear: "DELETE /seed - Clear all data",
+      recommendations: "GET /recommendations - Get personalized recommendations",
+      nearby: "GET /recommendations/nearby - Get nearby restaurants",
+      topRated: "GET /recommendations/top-rated - Get top-rated restaurants",
+      preferences: "GET/POST /recommendations/preferences - Manage user preferences",
     },
   });
 });

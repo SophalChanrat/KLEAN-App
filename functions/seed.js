@@ -24,7 +24,7 @@ const path = require("path");
 const restaurants = require("./src/seeder/restaurantData");
 
 // Initialize Firebase Admin
-const serviceAccountPath = path.join(__dirname, "serviceAccountKey.json");
+const serviceAccountPath = path.join(__dirname, "service_key.json");
 
 try {
   const serviceAccount = require(serviceAccountPath);
