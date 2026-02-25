@@ -106,16 +106,16 @@ class _SignupState extends State<Signup> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text("Username", style: KleanTextStyles.body),
+                  Text("Fullname", style: KleanTextStyles.body),
                   SizedBox(height: 5),
                   KleanTextField(
-                    label: "Username",
+                    label: "Fullname",
                     controller: _usernameController,
                     textInputAction: TextInputAction.next,
                     validator: (value) {
                       final username = value?.trim() ?? "";
                       if (username.isEmpty) {
-                        return "Username is required";
+                        return "Fullname is required";
                       }
                       return null;
                     },
