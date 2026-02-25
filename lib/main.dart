@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:klean_app/firebase_options.dart';
 import 'package:klean_app/ui/screens/on_board/start_screen.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
@@ -10,8 +11,10 @@ Future<void> main() async {
   // 👇 LOAD ENV HERE
   await dotenv.load(fileName: ".env");
 
-  // 👇 THEN initialize Firebase
-  await Firebase.initializeApp();
+  // 👇 THEN initialize Firebase with options
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   runApp(
     MaterialApp(
