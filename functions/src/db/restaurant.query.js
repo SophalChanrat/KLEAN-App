@@ -31,7 +31,7 @@ const searchRestaurants = async ({ keyword, location, limit = 10 }) => {
       ...doc.data(),
     }));
 
-    // Filter by keyword (search in name, description, ambience)
+    // Filter by keyword (search in name, description, ambience, cuisineType)
     if (keyword) {
       const keywordLower = keyword.toLowerCase();
       restaurants = restaurants.filter((r) => {
@@ -39,7 +39,7 @@ const searchRestaurants = async ({ keyword, location, limit = 10 }) => {
           r.name,
           r.description,
           r.ambience,
-          r.cuisine,
+          r.cuisineType,
         ].filter(Boolean);
         return searchFields.some((field) =>
           field.toLowerCase().includes(keywordLower)
@@ -169,7 +169,7 @@ const getRestaurantsForRecommendation = async ({ cuisine, ambience, priceTier, l
     if (cuisine) {
       const cuisineLower = cuisine.toLowerCase();
       restaurants = restaurants.filter((r) => {
-        const searchFields = [r.name, r.description, r.cuisine].filter(Boolean);
+        const searchFields = [r.name, r.description, r.cuisineType].filter(Boolean);
         return searchFields.some((field) =>
           field.toLowerCase().includes(cuisineLower)
         );
