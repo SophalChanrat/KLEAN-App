@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:klean_app/firebase_options.dart';
 import 'package:klean_app/ui/screens/on_board/start_screen.dart';
+import 'package:klean_app/ui/screens/restaurant_location/restaurant_location_screen.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 Future<void> main() async {
@@ -21,7 +22,7 @@ Future<void> main() async {
       theme: kleanTheme,
       home: Scaffold(
         backgroundColor: Colors.white,
-        body: StartScreen(),
+        body: RestaurantLocationScreen(),
       ),
     ),
   );
