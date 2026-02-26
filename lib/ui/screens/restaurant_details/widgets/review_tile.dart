@@ -6,9 +6,11 @@ class ReviewTile extends StatelessWidget {
     super.key,
     required this.reviewContent,
     required this.reviewRating,
+    this.hasTrailing = false,
   });
   final String reviewContent;
   final double reviewRating;
+  final bool hasTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class ReviewTile extends StatelessWidget {
           ),
         ),
       ),
+      trailing: hasTrailing ? Icon(Icons.arrow_forward_ios, color: KleanColors.textPrimary, size: 16,) : null,
     );
   }
 }

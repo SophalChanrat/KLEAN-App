@@ -7,12 +7,14 @@ class AppButton extends StatelessWidget {
   final String text;
   final VoidCallback onPressed;
   final ButtonType type;
+  final Color color;
 
   const AppButton({
     super.key,
     required this.text,
     required this.onPressed,
     this.type = ButtonType.primary,
+    this.color = KleanColors.primary,
   });
 
   @override
@@ -35,7 +37,7 @@ class AppButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: KleanColors.primary,
+        backgroundColor: color,
         foregroundColor: KleanColors.textPrimary,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(KleanSpacings.radius),
@@ -70,7 +72,7 @@ class AppButton extends StatelessWidget {
     child: Text(
       text,
       style: KleanTextStyles.label.copyWith(
-        color: KleanColors.primary,
+        color: color,
       ),
     ),
   );

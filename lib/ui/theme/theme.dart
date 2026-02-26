@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class KleanColors {
-  static Color primary = const Color(0xFFFFC107);
+  static const Color primary = Color(0xFFFFC107);
 
   static Color backgroundAccent = const Color(0xFFEDEDED);
  
