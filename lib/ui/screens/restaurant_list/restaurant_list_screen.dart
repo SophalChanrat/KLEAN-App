@@ -65,69 +65,71 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
     return Scaffold(
       backgroundColor: KleanColors.primary,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Fixed yellow header
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: KleanSpacings.m,
-                vertical: KleanSpacings.l,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                    color: KleanColors.textPrimary,
-                  ),
-                  const SizedBox(width: KleanSpacings.s),
-                  Text(
-                    'Burger',
-                    style: KleanTextStyles.heading.copyWith(
-                      fontWeight: FontWeight.bold,
+        child: CustomScrollView(
+          slivers: [
+            // Scrollable yellow header
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: KleanSpacings.m,
+                  vertical: KleanSpacings.l,
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back_ios_new, size: 20),
                       color: KleanColors.textPrimary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: KleanSpacings.s),
+                    Text(
+                      'Burger',
+                      style: KleanTextStyles.heading.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: KleanColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            // Scrollable white list area
-            Expanded(
+            // White list area
+            SliverFillRemaining(
+              hasScrollBody: false,
               child: Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(40),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
                 ),
-                child: ListView.builder(
+                child: Padding(
                   padding: const EdgeInsets.all(KleanSpacings.l),
-                  itemCount: _dummyRestaurants.length,
-                  itemBuilder: (context, index) {
-                    final restaurant = _dummyRestaurants[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: KleanSpacings.l),
-                      child: RestaurantCard(
-                        name: restaurant['name'],
-                        shortDescription: restaurant['shortDescription'],
-                        rating: restaurant['rating'],
-                        distance: restaurant['distance'],
-                        priceRange: restaurant['priceRange'],
-                        imageUrl: restaurant['imageUrl'],
-                        color: restaurant['color'],
-                        isFavourite: _favouriteIndexes.contains(index),
-                        onFavouritePressed: () {
-                          setState(() {
-                            if (_favouriteIndexes.contains(index)) {
-                              _favouriteIndexes.remove(index);
-                            } else {
-                              _favouriteIndexes.add(index);
-                            }
-                          });
-                        },
-                      ),
-                    );
-                  },
+                  child: Column(
+                    children: List.generate(_dummyRestaurants.length, (index) {
+                      final restaurant = _dummyRestaurants[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: KleanSpacings.l),
+                        child: RestaurantCard(
+                          name: restaurant['name'],
+                          shortDescription: restaurant['shortDescription'],
+                          rating: restaurant['rating'],
+                          distance: restaurant['distance'],
+                          priceRange: restaurant['priceRange'],
+                          imageUrl: restaurant['imageUrl'],
+                          color: restaurant['color'],
+                          isFavourite: _favouriteIndexes.contains(index),
+                          onFavouritePressed: () {
+                            setState(() {
+                              if (_favouriteIndexes.contains(index)) {
+                                _favouriteIndexes.remove(index);
+                              } else {
+                                _favouriteIndexes.add(index);
+                              }
+                            });
+                          },
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ),
             ),

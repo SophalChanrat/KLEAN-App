@@ -33,7 +33,7 @@ class RestaurantDetailsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   RestaurantDetailsTile(
-                    restaurantName: "The Diddy Kitchen",
+                    restaurantName: "The Kitchen",
                     restaurantDescription:
                         "Foods for Everyone for the price of their willing.",
                     rating: 4.5,

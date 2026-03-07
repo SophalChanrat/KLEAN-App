@@ -14,7 +14,7 @@ class ReviewHistory extends StatelessWidget {
             backgroundImage: AssetImage('assets/images/coffee.png'),
           ),
           title: Text(
-            "Diddy",
+            "ehll",
             style: KleanTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: KleanColors.textPrimary),
           ),
         ),
