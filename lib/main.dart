@@ -8,6 +8,8 @@ import 'package:klean_app/ui/screens/menu/menu_list_screen.dart';
 import 'package:klean_app/ui/screens/restaurant_list/restaurant_list_screen.dart';
 import 'package:klean_app/ui/screens/special_offers/special_offers_screen.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,11 +23,16 @@ Future<void> main() async {
   );
 
   runApp(
-    MaterialApp(
-      theme: kleanTheme,
-      home: Scaffold(
-        backgroundColor: Colors.white,
-        body: SpecialOffersScreen(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => RestaurantListViewModel()),
+      ],
+      child: MaterialApp(
+        theme: kleanTheme,
+        home: Scaffold(
+          backgroundColor: Colors.white,
+          body: RestaurantListScreen(),
+        ),
       ),
     ),
   );

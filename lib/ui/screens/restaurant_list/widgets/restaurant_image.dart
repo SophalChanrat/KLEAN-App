@@ -11,6 +11,8 @@ class RestaurantImage extends StatelessWidget {
     required this.color,
   });
 
+  bool get _isNetwork => imageUrl.startsWith('http');
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -20,13 +22,31 @@ class RestaurantImage extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
-        child: Image.asset(
-          imageUrl,
-          fit: BoxFit.cover,
-          width: 140,
-          height: 140,
-        ),
+        child: _isNetwork
+            ? Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                width: 140,
+                height: 140,
+                errorBuilder: (_, __, ___) => _placeholder(),
+              )
+            : Image.asset(
+                imageUrl,
+                fit: BoxFit.cover,
+                width: 140,
+                height: 140,
+                errorBuilder: (_, __, ___) => _placeholder(),
+              ),
       ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      width: 140,
+      height: 140,
+      color: color.withOpacity(0.2),
+      child: Icon(Icons.restaurant, color: color, size: 40),
     );
   }
 }

@@ -53,7 +53,7 @@ class FoodScreen extends StatelessWidget {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [About(), CookTime(), Review()],
+                children: [About(), CookTime(), Review(reviews: [],)],
               ),
             ),
           ),
