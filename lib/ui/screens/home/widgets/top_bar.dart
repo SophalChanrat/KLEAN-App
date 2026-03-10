@@ -6,12 +6,21 @@ import 'package:klean_app/ui/theme/theme.dart';
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
+  static final Auth _auth = Auth();
+
   void _handleLogout(BuildContext context) {
-    Auth auth = Auth();
-    auth.signOut();
+    _auth.signOut();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (ctx) => Login())
     );
+  }
+
+  String _greetingForName(String name) {
+    final trimmed = name.trim().split(' ').last;
+    if (trimmed.isEmpty || trimmed == 'Guest') {
+      return 'Let\'s order food!';
+    }
+    return 'Let\'s order food, $trimmed!';
   }
 
   @override
@@ -26,7 +35,13 @@ class TopBar extends StatelessWidget {
               child: Icon(Icons.person, color: KleanColors.textPrimary),
             ),
             const SizedBox(width: 10),
-            Text('Let\'s order food, Sok!', style: KleanTextStyles.body),
+            FutureBuilder<String>(
+              future: _auth.getCurrentUserName(),
+              builder: (context, snapshot) {
+                final greeting = _greetingForName(snapshot.data ?? '');
+                return Text(greeting, style: KleanTextStyles.body);
+              },
+            ),
           ],
         ),
         Icon(Icons.notifications, color: KleanColors.textPrimary),
