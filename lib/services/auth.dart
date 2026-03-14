@@ -12,10 +12,107 @@ class Auth {
   User? get currentUser => _auth.currentUser;
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
+  Future<String?> _findUsernameByEmail(String email) async {
+    try {
+      final byEmailSnapshot = await _firestore
+          .collection('users')
+          .where('email', isEqualTo: email)
+          .limit(5)
+          .get();
+
+      for (final doc in byEmailSnapshot.docs) {
+        final username = _readUsernameFromData(doc.data());
+        if (username != null) {
+          return username;
+        }
+      }
+    } catch (_) {
+      // Keep fallback behavior resilient when query/index/rules fail.
+    }
+
+    return null;
+  }
+
+  Future<String?> _findUsernameByUidField(String uid) async {
+    try {
+      final byUidSnapshot = await _firestore
+          .collection('users')
+          .where('uid', isEqualTo: uid)
+          .limit(5)
+          .get();
+
+      for (final doc in byUidSnapshot.docs) {
+        final username = _readUsernameFromData(doc.data());
+        if (username != null) {
+          return username;
+        }
+      }
+    } catch (_) {
+      // Keep fallback behavior resilient when query/index/rules fail.
+    }
+
+    return null;
+  }
+
+  String? _readUsernameFromData(Map<String, dynamic>? data) {
+    if (data == null) {
+      return null;
+    }
+
+    final candidates = <String?>[
+      data['username'] as String?,
+      data['userName'] as String?,
+      data['full_name'] as String?,
+      data['fullname'] as String?,
+      data['name'] as String?,
+    ];
+
+    for (final value in candidates) {
+      final trimmed = value?.trim();
+      if (trimmed != null && trimmed.isNotEmpty) {
+        return trimmed;
+      }
+    }
+
+    return null;
+  }
+
   Future<String> getCurrentUserName() async {
     final user = _auth.currentUser;
     if (user == null) {
       return 'Guest';
+    }
+
+    final email = (user.email ?? '').trim();
+    if (email.isNotEmpty) {
+      final usernameFromEmail = await _findUsernameByEmail(email);
+      if (usernameFromEmail != null) {
+        return usernameFromEmail;
+      }
+
+      final normalizedEmail = email.toLowerCase();
+      if (normalizedEmail != email) {
+        final usernameFromNormalizedEmail =
+            await _findUsernameByEmail(normalizedEmail);
+        if (usernameFromNormalizedEmail != null) {
+          return usernameFromNormalizedEmail;
+        }
+      }
+    }
+
+    final usernameFromUidField = await _findUsernameByUidField(user.uid);
+    if (usernameFromUidField != null) {
+      return usernameFromUidField;
+    }
+
+    try {
+      final uidDoc = await _firestore.collection('users').doc(user.uid).get();
+      final usernameFromUidDoc = _readUsernameFromData(uidDoc.data());
+      if (usernameFromUidDoc != null) {
+        return usernameFromUidDoc;
+      }
+    } catch (_) {
+      // Keep fallback behavior resilient when read/rules fail.
     }
 
     final displayName = user.displayName?.trim();
@@ -23,13 +120,6 @@ class Auth {
       return displayName;
     }
 
-    final doc = await _firestore.collection('users').doc(user.uid).get();
-    final username = (doc.data()?['username'] as String?)?.trim();
-    if (username != null && username.isNotEmpty) {
-      return username;
-    }
-
-    final email = user.email ?? '';
     if (email.contains('@')) {
       return email.split('@').first;
     }
@@ -42,14 +132,24 @@ class Auth {
     String? username,
     String? phoneNumber,
   }) async {
-    await _firestore.collection('users').doc(user.uid).set({
+    final normalizedUsername = (username ?? user.displayName)?.trim();
+
+    final payload = <String, dynamic>{
       'uid': user.uid,
       'email': user.email,
       'phone_num': phoneNumber ?? user.phoneNumber ?? '',
-      'username': username ?? user.displayName,
       'createdAt': FieldValue.serverTimestamp(),
       'providerIds': user.providerData.map((e) => e.providerId).toList(),
-    }, SetOptions(merge: true));
+    };
+
+    if (normalizedUsername != null && normalizedUsername.isNotEmpty) {
+      payload['username'] = normalizedUsername;
+    }
+
+    await _firestore.collection('users').doc(user.uid).set(
+      payload,
+      SetOptions(merge: true),
+    );
   }
 
   Future<void> _ensureGoogleInitialized() {
@@ -69,9 +169,19 @@ class Auth {
     );
 
     final user = credential.user;
-    if (user != null) {
-      await _upsertUserProfile(user);
+    if (user == null) {
+      return;
     }
+
+    if (!user.emailVerified) {
+      await _auth.signOut();
+      throw FirebaseAuthException(
+        code: 'email-not-verified',
+        message: 'Please verify your email first.',
+      );
+    }
+
+    await _upsertUserProfile(user);
   }
 
   Future<void> signUpWithEmailAndPassword(
@@ -93,6 +203,28 @@ class Auth {
       user,
       username: username?.trim().isEmpty ?? true ? null : username!.trim(),
     );
+
+    await user.sendEmailVerification();
+  }
+
+  Future<void> resendEmailVerification() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('No active user found to verify email.');
+    }
+
+    await user.sendEmailVerification();
+  }
+
+  Future<bool> refreshAndCheckEmailVerified() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      return false;
+    }
+
+    await user.reload();
+    final refreshedUser = _auth.currentUser;
+    return refreshedUser?.emailVerified ?? false;
   }
 
   Future<void> signInWithGoogle() async {

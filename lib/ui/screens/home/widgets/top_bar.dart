@@ -16,7 +16,13 @@ class TopBar extends StatelessWidget {
   }
 
   String _greetingForName(String name) {
-    final trimmed = name.trim().split(' ').last;
+    final normalized = name.trim();
+    if (normalized.isEmpty || normalized == 'Guest') {
+      return 'Let\'s order food!';
+    }
+
+    final parts = normalized.split(RegExp(r'\s+'));
+    final trimmed = parts.length > 1 ? parts.last : parts.first;
     if (trimmed.isEmpty || trimmed == 'Guest') {
       return 'Let\'s order food!';
     }
