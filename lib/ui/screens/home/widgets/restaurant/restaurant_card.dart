@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 
 class RestaurantCard extends StatelessWidget {
   final String name;
@@ -20,13 +22,18 @@ class RestaurantCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(KleanSpacings.radius),
-            child: Image.asset(
-              assetPath,
-              height: 110,
-              width: 170,
-              fit: BoxFit.cover,
+          GestureDetector(
+            onTap: () {
+              context.push(AppRouter.restaurantDetails);
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(KleanSpacings.radius),
+              child: Image.asset(
+                assetPath,
+                height: 110,
+                width: 170,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
           const SizedBox(height: 8),

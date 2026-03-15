@@ -5,6 +5,8 @@ import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:klean_app/ui/widgets/inputs/search_bar.dart';
 import 'package:klean_app/ui/screens/explore/widgets/history_tile.dart';
 import 'package:klean_app/ui/screens/explore/widgets/budget_input.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -87,7 +89,9 @@ class ExploreScreen extends StatelessWidget {
                     NavBarItem(icon: Icons.person, label: 'Profile'),
                   ],
                   currentIndex: 1, // Search tab selected
-                  onTap: (_) {},
+                  onTap: (index) {
+                    context.go(AppRouter.routeForBottomTab(index));
+                  },
                 ),
               ),
             ),

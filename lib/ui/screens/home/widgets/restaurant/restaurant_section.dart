@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/restaurant_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 
 class RestaurantSection extends StatelessWidget {
   RestaurantSection({super.key});
@@ -33,10 +35,15 @@ class RestaurantSection extends StatelessWidget {
                 color: KleanColors.textPrimary,
               ),
             ),
-            Text(
-              'See more',
-              style: KleanTextStyles.label.copyWith(
-                color: KleanColors.textSecondary,
+            GestureDetector(
+              onTap: () {
+                context.push(AppRouter.restaurantList);
+              },
+              child: Text(
+                'See more',
+                style: KleanTextStyles.label.copyWith(
+                  color: KleanColors.textSecondary,
+                ),
               ),
             ),
           ],

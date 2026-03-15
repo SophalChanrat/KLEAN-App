@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
@@ -72,7 +73,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () => context.pop(),
                       icon: const Icon(Icons.arrow_back_ios_new, size: 20),
                       color: KleanColors.textPrimary,
                     ),

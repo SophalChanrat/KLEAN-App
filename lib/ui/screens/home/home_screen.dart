@@ -6,6 +6,8 @@ import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offers_s
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:klean_app/ui/widgets/inputs/search_bar.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -67,7 +69,9 @@ class HomeScreen extends StatelessWidget {
                     NavBarItem(icon: Icons.person, label: 'Profile'),
                   ],
                   currentIndex: 0,
-                  onTap: (_) {},
+                  onTap: (index) {
+                    context.go(AppRouter.routeForBottomTab(index));
+                  },
                 ),
               ),
             ),

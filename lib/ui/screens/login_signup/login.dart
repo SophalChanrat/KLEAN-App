@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/services/auth.dart';
-import 'package:klean_app/ui/screens/home/home_screen.dart';
-import 'package:klean_app/ui/screens/login_signup/signup.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/actions/sign_in_with.dart';
@@ -54,17 +54,15 @@ class _LoginState extends State<Login> {
         return;
       }
 
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+      context.go(AppRouter.home);
     } catch (error) {
       if (!mounted) {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) {
         setState(() {
@@ -83,7 +81,7 @@ class _LoginState extends State<Login> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            Navigator.of(context).maybePop();
+            context.pop();
           },
         ),
       ),
@@ -185,9 +183,7 @@ class _LoginState extends State<Login> {
                   AppButton(
                     text: "Sign up",
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const Signup()),
-                      );
+                      context.push(AppRouter.signup);
                     },
                     type: ButtonType.text,
                   ),
@@ -220,7 +216,7 @@ class _LoginState extends State<Login> {
                 ),
               ],
             ),
-            SizedBox(height: 20,),
+            SizedBox(height: 20),
             SignInWith(
               label: "Sign in with Google",
               onPressed: () {},
@@ -231,7 +227,7 @@ class _LoginState extends State<Login> {
               label: "Sign in with Facebook",
               onPressed: () {},
               icon: FontAwesomeIcons.facebook,
-            )
+            ),
           ],
         ),
       ),

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/services/chatbot.dart';
 import 'package:klean_app/services/auth.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/nav_bar.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'widgets/widgets.dart';
 
 class ChatbotScreen extends StatefulWidget {
@@ -16,7 +19,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final ScrollController _scrollController = ScrollController();
   final ChatbotService _chatbotService = ChatbotService();
   final Auth _auth = Auth();
-  
+
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
   bool _isConnected = true;
@@ -57,7 +60,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       setState(() {
         _isConnected = isConnected;
       });
-      
+
       if (!isConnected) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -96,10 +99,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   Future<void> _sendMessage(String message) async {
     if (message.trim().isEmpty) return;
 
-    final userMessage = ChatMessage(
-      content: message.trim(),
-      isUser: true,
-    );
+    final userMessage = ChatMessage(content: message.trim(), isUser: true);
 
     setState(() {
       _messages.add(userMessage);
@@ -114,20 +114,20 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         message.trim(),
         userId: _userId,
       );
-      
+
       setState(() {
-        _messages.add(ChatMessage(
-          content: response,
-          isUser: false,
-        ));
+        _messages.add(ChatMessage(content: response, isUser: false));
         _isLoading = false;
       });
     } catch (e) {
       setState(() {
-        _messages.add(ChatMessage(
-          content: 'Sorry, I couldn\'t connect to the server. Please check your internet connection and try again.',
-          isUser: false,
-        ));
+        _messages.add(
+          ChatMessage(
+            content:
+                'Sorry, I couldn\'t connect to the server. Please check your internet connection and try again.',
+            isUser: false,
+          ),
+        );
         _isLoading = false;
       });
     }
@@ -144,7 +144,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           children: [
             // Header
             const ChatbotHeader(),
-            
+
             // Chat area
             Expanded(
               child: Container(
@@ -160,7 +160,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                     topLeft: Radius.circular(KleanSpacings.radiusLarge),
                     topRight: Radius.circular(KleanSpacings.radiusLarge),
                   ),
-                  child: _messages.isEmpty 
+                  child: _messages.isEmpty
                       ? ChatbotWelcomeView(
                           userName: _userName,
                           quickActions: _quickActions,
@@ -170,11 +170,24 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                 ),
               ),
             ),
-            
+
             // Input area
-            ChatInputArea(
-              controller: _messageController,
-              onSend: _sendMessage,
+            ChatInputArea(controller: _messageController, onSend: _sendMessage),
+            SafeArea(
+              top: false,
+              child: KleanNavBar(
+                items: const [
+                  NavBarItem(icon: Icons.home, label: 'Home'),
+                  NavBarItem(icon: Icons.search, label: 'Search'),
+                  NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
+                  NavBarItem(icon: Icons.calendar_month, label: 'Orders'),
+                  NavBarItem(icon: Icons.person, label: 'Profile'),
+                ],
+                currentIndex: 2, // Chat tab selected
+                onTap: (index) {
+                  context.go(AppRouter.routeForBottomTab(index));
+                },
+              ),
             ),
           ],
         ),

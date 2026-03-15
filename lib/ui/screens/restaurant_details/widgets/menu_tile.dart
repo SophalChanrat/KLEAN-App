@@ -21,7 +21,13 @@ class MenuTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Menu', style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold)),
+              Text(
+                'Menu',
+                style: KleanTextStyles.body.copyWith(
+                  color: KleanColors.textPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               AppButton(text: 'See more', onPressed: () {}, type: ButtonType.text),
             ],
           ),

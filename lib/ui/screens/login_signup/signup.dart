@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/services/auth.dart';
-import 'package:klean_app/ui/screens/home/home_screen.dart';
-import 'package:klean_app/ui/screens/login_signup/login.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/inputs/text_field.dart';
@@ -54,17 +54,15 @@ class _SignupState extends State<Signup> {
         return;
       }
 
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+      context.go(AppRouter.home);
     } catch (error) {
       if (!mounted) {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) {
         setState(() {
@@ -83,7 +81,7 @@ class _SignupState extends State<Signup> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            Navigator.of(context).maybePop();
+            context.pop();
           },
         ),
       ),
@@ -174,9 +172,7 @@ class _SignupState extends State<Signup> {
                   AppButton(
                     text: "Log In",
                     onPressed: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(builder: (_) => const Login()),
-                      );
+                      context.go(AppRouter.login);
                     },
                     type: ButtonType.text,
                   ),
@@ -187,7 +183,7 @@ class _SignupState extends State<Signup> {
             Center(
               child: Wrap(
                 alignment: WrapAlignment.center,
-                spacing: 4, 
+                spacing: 4,
                 runSpacing: 2,
                 children: [
                   const Text("By continuing, you agree to our"),

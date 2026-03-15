@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:klean_app/ui/screens/food/widgets/about.dart';
 import 'package:klean_app/ui/screens/food/widgets/cook_time.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
@@ -33,7 +34,7 @@ class FoodScreen extends StatelessWidget {
                   _iconCircle(
                     Icons.arrow_back_ios_new,
                     onTap: () {
-                      Navigator.pop(context);
+                      context.pop();
                     },
                   ),
                   _iconCircle(Icons.favorite_border),
@@ -53,7 +54,11 @@ class FoodScreen extends StatelessWidget {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [About(), CookTime(), Review(reviews: [],)],
+                children: [
+                  About(),
+                  CookTime(),
+                  Review(reviews: []),
+                ],
               ),
             ),
           ),

@@ -14,12 +14,23 @@ class Review extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(KleanSpacings.m, KleanSpacings.m, KleanSpacings.m, 0),
+          padding: const EdgeInsets.fromLTRB(
+            KleanSpacings.m,
+            KleanSpacings.m,
+            KleanSpacings.m,
+            0,
+          ),
           child: Row(
             children: [
               Icon(Icons.message, size: 24, color: KleanColors.primary),
               SizedBox(width: KleanSpacings.m),
-              Text('Reviews', style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold)),
+              Text(
+                    'Reviews',
+                    style: KleanTextStyles.body.copyWith(
+                      color: KleanColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
             ],
           ),
         ),
