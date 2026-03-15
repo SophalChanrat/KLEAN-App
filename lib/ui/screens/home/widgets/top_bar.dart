@@ -1,16 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/services/auth.dart';
+import 'package:klean_app/ui/screens/login_signup/login.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
+  static final Auth _auth = Auth();
+
   void _handleLogout(BuildContext context) {
-    Auth auth = Auth();
-    auth.signOut();
-    context.go(AppRouter.login);
+    _auth.signOut();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (ctx) => Login())
+    );
+  }
+
+  String _greetingForName(String name) {
+    final normalized = name.trim();
+    if (normalized.isEmpty || normalized == 'Guest') {
+      return 'Let\'s order food!';
+    }
+
+    final parts = normalized.split(RegExp(r'\s+'));
+    final trimmed = parts.length > 1 ? parts.last : parts.first;
+    if (trimmed.isEmpty || trimmed == 'Guest') {
+      return 'Let\'s order food!';
+    }
+    return 'Let\'s order food, $trimmed!';
   }
 
   @override
@@ -25,19 +41,21 @@ class TopBar extends StatelessWidget {
               child: Icon(Icons.person, color: KleanColors.textPrimary),
             ),
             const SizedBox(width: 10),
-            Text('Let\'s order food, Sok!', style: KleanTextStyles.body),
+            FutureBuilder<String>(
+              future: _auth.getCurrentUserName(),
+              builder: (context, snapshot) {
+                final greeting = _greetingForName(snapshot.data ?? '');
+                return Text(greeting, style: KleanTextStyles.body);
+              },
+            ),
           ],
         ),
         Icon(Icons.notifications, color: KleanColors.textPrimary),
 
         // Only for testing, should be removed in production
-        IconButton(
-          icon: Icon(Icons.logout),
-          color: KleanColors.textPrimary,
-          onPressed: () {
-            _handleLogout(context);
-          },
-        ),
+        IconButton(icon: Icon(Icons.logout), color: KleanColors.textPrimary, onPressed: () {
+          _handleLogout(context);
+        }),
       ],
     );
   }

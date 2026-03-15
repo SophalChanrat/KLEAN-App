@@ -5,12 +5,16 @@ class SignInWith extends StatelessWidget {
   const SignInWith({
     super.key,
     this.icon,
+    this.iconWidget,
     required this.label,
     required this.onPressed,
+    this.iconColor,
   });
   final IconData? icon;
+  final Widget? iconWidget;
   final String label;
   final VoidCallback onPressed;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +35,15 @@ class SignInWith extends StatelessWidget {
         ),
         child: Row(
           children: [
-            if (icon != null)
+            if (iconWidget != null)
               Padding(
                 padding: const EdgeInsets.only(left: 16),
-                child: Icon(icon, size: 20),
+                child: SizedBox(width: 20, height: 20, child: iconWidget),
+              )
+            else if (icon != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 16),
+                child: Icon(icon, size: 20, color: iconColor),
               )
             else
               const SizedBox(width: 36),
