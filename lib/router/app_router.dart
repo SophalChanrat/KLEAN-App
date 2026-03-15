@@ -17,6 +17,7 @@ class AppRouter {
   static const String specialOffers = '/special-offers';
   static const String restaurantLocation = '/restaurant-location';
   static const String restaurantMap = '/restaurant-map';
+  static const String emailVerification = '/email-verification';
 
   static String restaurantDetailsById(String id) => '$restaurantDetails/$id';
 

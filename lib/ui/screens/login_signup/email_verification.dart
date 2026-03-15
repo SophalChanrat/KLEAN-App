@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:klean_app/ui/screens/home/home_screen.dart';
-import 'package:klean_app/ui/screens/login_signup/login.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/login_signup/viewmodels/email_verification_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
@@ -85,10 +85,7 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Email verified successfully.')),
     );
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-      (route) => false,
-    );
+    context.pushReplacement(AppRouter.home);
   }
 
   Future<void> _handleResendEmail(BuildContext context) async {
@@ -137,9 +134,8 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
       return;
     }
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const Login()),
-      (route) => false,
+    context.pushReplacement(
+      AppRouter.login,
     );
   }
 

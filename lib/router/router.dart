@@ -5,6 +5,7 @@ import 'package:klean_app/ui/screens/chatbot/chatbot_screen.dart';
 import 'package:klean_app/ui/screens/explore/explore_screen.dart';
 import 'package:klean_app/ui/screens/food/food_screen.dart';
 import 'package:klean_app/ui/screens/home/home_screen.dart';
+import 'package:klean_app/ui/screens/login_signup/email_verification.dart';
 import 'package:klean_app/ui/screens/login_signup/login.dart';
 import 'package:klean_app/ui/screens/login_signup/signup.dart';
 import 'package:klean_app/ui/screens/menu/menu_list_screen.dart';
@@ -104,5 +105,12 @@ final GoRouter router = GoRouter(
         );
       },
     ),
+    GoRoute(
+      path: AppRouter.emailVerification,
+      builder: (context, state) { 
+        final email = state.extra as String;
+        return EmailVerificationScreen(email: email);
+      },
+    )
   ],
 );

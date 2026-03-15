@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/ui/screens/login_signup/email_verification.dart';
-import 'package:klean_app/ui/screens/login_signup/login.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/login_signup/viewmodels/signup_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
@@ -62,12 +62,9 @@ class _SignupViewState extends State<_SignupView> {
     }
 
     if (success) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => EmailVerificationScreen(
-            email: _emailController.text.trim(),
-          ),
-        ),
+      context.pushReplacement(
+        AppRouter.emailVerification,
+        extra: _emailController.text.trim(),
       );
       return;
     }
@@ -183,8 +180,8 @@ class _SignupViewState extends State<_SignupView> {
                         onPressed: vm.isLoading
                             ? () {}
                             : () {
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(builder: (_) => const Login()),
+                                context.push(
+                                  AppRouter.login,
                                 );
                               },
                         type: ButtonType.text,
