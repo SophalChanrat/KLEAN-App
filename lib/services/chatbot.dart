@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Message model for chat conversations
 class ChatMessage {
@@ -34,23 +35,28 @@ class ChatMessage {
 /// Service for communicating with the chatbot API
 class ChatbotService {
   // Toggle this for development vs production
-  // Set to true to use local emulator, false for production
-  static const bool _useLocalEmulator = true;
+  // Set CHATBOT_USE_LOCAL_EMULATOR=true to use base URL, false for production URL
+  static bool get _useLocalEmulator =>
+    (dotenv.env['CHATBOT_USE_LOCAL_EMULATOR'] ?? 'true').toLowerCase() == 'true';
 
-  // Local emulator URLs
-  static const String _localUrlAndroid = 'http://10.0.2.2:5001/klean-ba62e/us-central1/api';
-  static const String _localUrlWeb = 'http://127.0.0.1:5001/klean-ba62e/us-central1/api';
-  
+  // Base URL (typically local emulator URL)
+  static String get _baseEnvUrl =>
+    dotenv.env['CHATBOT_BASE_URL'] ??
+    (kIsWeb
+      ? 'http://127.0.0.1:5001/klean-ba62e/us-central1/api'
+      : 'http://10.0.2.2:5001/klean-ba62e/us-central1/api');
+
   // Production URL
-  static const String _productionUrl = 'https://us-central1-klean-ba62e.cloudfunctions.net/api';
+  static String get _productionUrl =>
+    dotenv.env['CHATBOT_PRODUCTION_URL'] ??
+    'https://us-central1-klean-ba62e.cloudfunctions.net/api';
   
   // Get the appropriate base URL
   static String get _baseUrl {
     if (!_useLocalEmulator) {
       return _productionUrl;
     }
-    // Use web URL for web, Android emulator URL for mobile
-    return kIsWeb ? _localUrlWeb : _localUrlAndroid;
+    return _baseEnvUrl;
   }
 
   /// Send a message to the chatbot and get a response
