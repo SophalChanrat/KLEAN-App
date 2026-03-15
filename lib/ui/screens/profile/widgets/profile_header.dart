@@ -30,11 +30,14 @@ class ProfileHeader extends StatelessWidget {
         color: KleanColors.primary,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: KleanSpacings.l,
-        vertical: KleanSpacings.l,
-      ),
-      child: Row(
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: KleanSpacings.l,
+            vertical: KleanSpacings.l,
+          ),
+          child: Row(
         children: [
           Stack(
             children: [
@@ -75,6 +78,8 @@ class ProfileHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
