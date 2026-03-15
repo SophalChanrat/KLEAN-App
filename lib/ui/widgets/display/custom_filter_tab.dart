@@ -26,6 +26,7 @@ class CustomFilterTab extends StatelessWidget {
           color: isSelected ? KleanColors.primary : KleanColors.inactive,
           borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
         ),
+        alignment: Alignment.center,
         child: Text(
           label,
           style: KleanTextStyles.label.copyWith(

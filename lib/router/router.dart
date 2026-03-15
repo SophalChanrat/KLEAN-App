@@ -3,6 +3,7 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/add_review/add_review_screen.dart';
 import 'package:klean_app/ui/screens/chatbot/chatbot_screen.dart';
 import 'package:klean_app/ui/screens/explore/explore_screen.dart';
+import 'package:klean_app/ui/screens/favourite/favourite_screen.dart';
 import 'package:klean_app/ui/screens/food/food_screen.dart';
 import 'package:klean_app/ui/screens/home/home_screen.dart';
 import 'package:klean_app/ui/screens/login_signup/email_verification.dart';
@@ -57,6 +58,10 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: AppRouter.chatbot,
       builder: (context, state) => const ChatbotScreen(),
+    ),
+    GoRoute(
+      path: AppRouter.favourite,
+      builder: (context, state) => const FavouriteScreen(),
     ),
     GoRoute(
       path: AppRouter.review,

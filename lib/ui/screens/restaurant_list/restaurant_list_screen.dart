@@ -5,6 +5,7 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_viewmodel.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantListScreen extends StatefulWidget {
@@ -122,6 +123,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                           const SizedBox(height: KleanSpacings.l),
                       itemBuilder: (context, index) {
                         final Restaurant r = vm.restaurants[index];
+                        final favouriteVm = context.watch<FavouriteViewModel>();
                         return GestureDetector(
                           onTap: () {
                             context.push(
@@ -139,8 +141,8 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                                 r.affordability ?? r.avgSetPrice ?? 'N/A',
                             imageUrl: r.coverImageUrl ?? '',
                             color: _colorForCategory(r.cuisineType),
-                            isFavourite: vm.isFavourite(r.uid),
-                            onFavouritePressed: () => vm.toggleFavourite(r.uid),
+                            isFavourite: favouriteVm.isRestaurantFavourite(r),
+                            onFavouritePressed: () => favouriteVm.toggleRestaurantFavourite(r),
                           ),
                         );
                       },

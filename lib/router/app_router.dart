@@ -15,6 +15,7 @@ class AppRouter {
   static const String restaurantList = '/restaurant-list';
   static const String restaurantDetails = '/restaurant-details';
   static const String specialOffers = '/special-offers';
+  static const String favourite = '/favourite';
   static const String restaurantLocation = '/restaurant-location';
   static const String restaurantMap = '/restaurant-map';
   static const String emailVerification = '/email-verification';
@@ -30,7 +31,7 @@ class AppRouter {
       case 2:
         return chatbot;
       case 3:
-        return review;
+        return favourite;
       case 4:
       default:
         return profile;

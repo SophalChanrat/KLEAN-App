@@ -8,23 +8,10 @@ class RestaurantListViewModel extends ChangeNotifier {
   List<Restaurant> _restaurants = [];
   bool _isLoading = false;
   String? _errorMessage;
-  final Set<String> _favouriteUids = {};
 
   List<Restaurant> get restaurants => _restaurants;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-
-  bool isFavourite(String? uid) => uid != null && _favouriteUids.contains(uid);
-
-  void toggleFavourite(String? uid) {
-    if (uid == null) return;
-    if (_favouriteUids.contains(uid)) {
-      _favouriteUids.remove(uid);
-    } else {
-      _favouriteUids.add(uid);
-    }
-    notifyListeners();
-  }
 
   Future<void> fetchRestaurantsByCategory(String category) async {
     _isLoading = true;

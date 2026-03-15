@@ -25,7 +25,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     NavBarItem(icon: Icons.home_outlined, label: 'Home'),
     NavBarItem(icon: Icons.search, label: 'Search'),
     NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-    NavBarItem(icon: Icons.calendar_month_outlined, label: 'Bookings'),
+    NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
     NavBarItem(icon: Icons.person_outline, label: 'Profile'),
   ];
 

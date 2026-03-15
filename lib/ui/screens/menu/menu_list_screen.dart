@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:provider/provider.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 
 class MenuListScreen extends StatefulWidget {
   const MenuListScreen({super.key});
@@ -11,8 +13,6 @@ class MenuListScreen extends StatefulWidget {
 }
 
 class _MenuListScreenState extends State<MenuListScreen> {
-  final Set<int> _favouriteIndexes = <int>{};
-
   final List<Map<String, dynamic>> _dummyMenus = [
     {
       'name': 'Roasted Veggie Bowl',
@@ -111,15 +111,9 @@ class _MenuListScreenState extends State<MenuListScreen> {
                           price: menu['price'],
                           imageUrl: menu['imageUrl'],
                           color: menu['color'],
-                          isFavourite: _favouriteIndexes.contains(index),
+                          isFavourite: context.watch<FavouriteViewModel>().isMenuFavourite(menu),
                           onFavouritePressed: () {
-                            setState(() {
-                              if (_favouriteIndexes.contains(index)) {
-                                _favouriteIndexes.remove(index);
-                              } else {
-                                _favouriteIndexes.add(index);
-                              }
-                            });
+                            context.read<FavouriteViewModel>().toggleMenuFavourite(menu);
                           },
                         ),
                       );
