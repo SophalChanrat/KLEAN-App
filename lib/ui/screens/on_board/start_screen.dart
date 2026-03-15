@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/on_board/widgets/indicator.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
@@ -49,7 +51,8 @@ class _StartScreenState extends State<StartScreen> {
         currentPage++;
       });
     } else {
-      // Navigate to next screen
+      // Navigate to login screen
+      context.push(AppRouter.login);
     }
   }
 
@@ -113,7 +116,7 @@ class _StartScreenState extends State<StartScreen> {
             SizedBox(height: 12),
             AppButton(
               text: 'Sign in',
-              onPressed: () {},
+              onPressed: () => context.push(AppRouter.login),
               type: ButtonType.secondary,
             ),
           ],

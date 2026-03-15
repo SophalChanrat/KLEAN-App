@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class ChatbotHeader extends StatelessWidget {
@@ -11,7 +12,7 @@ class ChatbotHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => context.pop(),
             icon: const Icon(Icons.arrow_back, color: Colors.black),
           ),
           const SizedBox(width: KleanSpacings.xs),

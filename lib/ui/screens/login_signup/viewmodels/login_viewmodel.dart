@@ -38,6 +38,9 @@ class LoginViewModel extends ChangeNotifier {
     if (text.contains('wrong-password')) {
       return 'Invalid email or password.';
     }
+    if (text.contains('email-not-verified')) {
+      return 'Please verify your email first.';
+    }
 
     return text.replaceFirst('Exception: ', '');
   }

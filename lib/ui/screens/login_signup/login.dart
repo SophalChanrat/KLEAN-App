@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:klean_app/ui/screens/home/home_screen.dart';
+import 'package:klean_app/ui/screens/login_signup/email_verification.dart';
 import 'package:klean_app/ui/screens/login_signup/signup.dart';
 import 'package:klean_app/ui/screens/login_signup/viewmodels/login_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
@@ -64,6 +65,17 @@ class _LoginViewState extends State<_LoginView> {
     if (success) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
+      return;
+    }
+
+    if (vm.errorMessage != null && vm.errorMessage!.contains('verify your email')) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => EmailVerificationScreen(
+            email: _emailController.text.trim(),
+          ),
+        ),
       );
       return;
     }

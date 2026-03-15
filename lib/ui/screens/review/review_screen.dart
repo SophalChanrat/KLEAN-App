@@ -13,7 +13,12 @@ class ReviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Reviews", style: KleanTextStyles.heading.copyWith(color: KleanColors.textPrimary)),
+        title: Text(
+          "Reviews",
+          style: KleanTextStyles.heading.copyWith(
+            color: KleanColors.textPrimary,
+          ),
+        ),
         backgroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -22,12 +27,30 @@ class ReviewScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              RatingSummary(averageRating: 4.6, totalReviews: 120, starDistribution: [0.1, 0.2, 0.3, 0.25, 0.15]),
-              ReviewTile(reviewContent: "Hh", reviewRating: 4.5, hasTrailing: true,),
-              ReviewTile(reviewContent: "Hh", reviewRating: 4.5, hasTrailing: true,),
+              RatingSummary(
+                averageRating: 4.6,
+                totalReviews: 120,
+                starDistribution: [0.1, 0.2, 0.3, 0.25, 0.15],
+              ),
+              ReviewTile(
+                reviewContent: "Hh",
+                reviewRating: 4.5,
+                hasTrailing: true,
+              ),
+              ReviewTile(
+                reviewContent: "Hh",
+                reviewRating: 4.5,
+                hasTrailing: true,
+              ),
               Padding(
                 padding: const EdgeInsets.only(left: KleanSpacings.m),
-                child: Text("Rate and Review", style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold)),
+                child: Text(
+                  "Rate and Review",
+                  style: KleanTextStyles.body.copyWith(
+                    color: KleanColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               SizedBox(height: KleanSpacings.s),
               RateAndReview(),
@@ -36,8 +59,18 @@ class ReviewScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Reviews", style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold)),
-                    AppButton(text: "Add review", onPressed: () {}, type: ButtonType.text)
+                    Text(
+                      "Reviews",
+                      style: KleanTextStyles.body.copyWith(
+                        color: KleanColors.textPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    AppButton(
+                      text: "Add review",
+                      onPressed: () {},
+                      type: ButtonType.text,
+                    ),
                   ],
                 ),
               ),
@@ -47,7 +80,7 @@ class ReviewScreen extends StatelessWidget {
             ],
           ),
         ),
-      )
+      ),
     );
   }
 }

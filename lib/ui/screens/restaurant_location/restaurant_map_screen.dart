@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:klean_app/ui/screens/restaurant_location/widgets/full_map_view.dart';
 
 class RestaurantMapScreen extends StatelessWidget {
@@ -20,16 +21,13 @@ class RestaurantMapScreen extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: FullMapView(
-                latitude: latitude,
-                longitude: longitude,
-              ),
+              child: FullMapView(latitude: latitude, longitude: longitude),
             ),
             Positioned(
               top: 8,
               left: 8,
               child: IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: () => context.pop(),
                 icon: const Icon(Icons.close, size: 28),
               ),
             ),

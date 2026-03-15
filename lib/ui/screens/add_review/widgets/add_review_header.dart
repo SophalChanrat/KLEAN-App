@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class AddReviewHeader extends StatelessWidget implements PreferredSizeWidget {
@@ -13,7 +14,7 @@ class AddReviewHeader extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        onPressed: () => Navigator.of(context).maybePop(),
+        onPressed: () => context.pop(),
         icon: Icon(Icons.close, color: KleanColors.textPrimary),
       ),
       centerTitle: false,

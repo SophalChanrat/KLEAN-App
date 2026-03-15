@@ -8,6 +8,8 @@ import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -20,11 +22,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int _navIndex = 4; // profile tab active
 
   static const List<NavBarItem> _navItems = [
-    NavBarItem(icon: Icons.home_outlined,           label: 'Home'),
-    NavBarItem(icon: Icons.search,                  label: 'Search'),
-    NavBarItem(icon: Icons.chat_bubble_outline,     label: 'Chat'),
+    NavBarItem(icon: Icons.home_outlined, label: 'Home'),
+    NavBarItem(icon: Icons.search, label: 'Search'),
+    NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
     NavBarItem(icon: Icons.calendar_month_outlined, label: 'Bookings'),
-    NavBarItem(icon: Icons.person_outline,          label: 'Profile'),
+    NavBarItem(icon: Icons.person_outline, label: 'Profile'),
   ];
 
   void _showEditSheet(
@@ -72,7 +74,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(KleanSpacings.radius),
-                  borderSide: const BorderSide(color: KleanColors.primary, width: 2),
+                  borderSide: const BorderSide(
+                    color: KleanColors.primary,
+                    width: 2,
+                  ),
                 ),
               ),
             ),
@@ -150,7 +155,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
-                          vertical: KleanSpacings.m),
+                        vertical: KleanSpacings.m,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -159,7 +165,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             label: 'Name',
                             value: user.name,
                             onTap: () => _showEditSheet(
-                              context, vm,
+                              context,
+                              vm,
                               label: 'Name',
                               currentValue: user.name,
                               onSave: (v) => vm.updateProfile(name: v),
@@ -169,7 +176,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             label: 'Email',
                             value: user.email,
                             onTap: () => _showEditSheet(
-                              context, vm,
+                              context,
+                              vm,
                               label: 'Email',
                               currentValue: user.email,
                               keyboardType: TextInputType.emailAddress,
@@ -180,7 +188,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             label: 'Phone Number',
                             value: user.phone,
                             onTap: () => _showEditSheet(
-                              context, vm,
+                              context,
+                              vm,
                               label: 'Phone Number',
                               currentValue: user.phone ?? '',
                               keyboardType: TextInputType.phone,
@@ -194,7 +203,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           // ── Account Binding ────────────────────────────
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: KleanSpacings.m),
+                              horizontal: KleanSpacings.m,
+                            ),
                             child: Text(
                               'Account Binding',
                               style: KleanTextStyles.body.copyWith(
@@ -216,7 +226,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           // ── Log out ────────────────────────────────────
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: KleanSpacings.l),
+                              horizontal: KleanSpacings.l,
+                            ),
                             child: AppButton(
                               text: 'Log out',
                               onPressed: vm.logout,
@@ -235,7 +246,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   KleanNavBar(
                     items: _navItems,
                     currentIndex: _navIndex,
-                    onTap: (i) => setState(() => _navIndex = i),
+                    onTap: (index) {
+                      context.go(AppRouter.routeForBottomTab(index));
+                    },
                   ),
                 ],
               ),

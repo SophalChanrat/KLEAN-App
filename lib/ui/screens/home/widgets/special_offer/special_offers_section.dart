@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offer_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 
 class SpecialOffersSection extends StatefulWidget {
   const SpecialOffersSection({super.key});
@@ -84,10 +86,15 @@ class _SpecialOffersSectionState extends State<SpecialOffersSection> {
                 color: KleanColors.textPrimary,
               ),
             ),
-            Text(
-              'See more',
-              style: KleanTextStyles.label.copyWith(
-                color: KleanColors.textSecondary,
+            GestureDetector(
+              onTap: () {
+                context.push(AppRouter.specialOffers);
+              },
+              child: Text(
+                'See more',
+                style: KleanTextStyles.label.copyWith(
+                  color: KleanColors.textSecondary,
+                ),
               ),
             ),
           ],

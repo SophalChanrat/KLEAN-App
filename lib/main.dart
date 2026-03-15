@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:klean_app/firebase_options.dart';
-import 'package:klean_app/ui/screens/explore/explore_screen.dart';
-import 'package:klean_app/ui/screens/food/food_screen.dart';
-import 'package:klean_app/ui/screens/login_signup/login.dart';
-import 'package:klean_app/ui/screens/menu/menu_list_screen.dart';
-import 'package:klean_app/ui/screens/restaurant_list/restaurant_list_screen.dart';
-import 'package:klean_app/ui/screens/special_offers/special_offers_screen.dart';
+import 'package:klean_app/router/router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -19,22 +14,22 @@ Future<void> main() async {
   await dotenv.load(fileName: ".env");
 
   // 👇 THEN initialize Firebase with options
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Guard against duplicate-app: the google-services plugin auto-initializes
+  // Firebase natively before Dart runs, so we catch and ignore that case.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } on FirebaseException catch (e) {
+    if (e.code != 'duplicate-app') rethrow;
+  }
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => RestaurantListViewModel()),
       ],
-      child: MaterialApp(
-        theme: kleanTheme,
-        home: Scaffold(
-          backgroundColor: Colors.white,
-          body: Login(),
-        ),
-      ),
+      child: MaterialApp.router(theme: kleanTheme, routerConfig: router),
     ),
   );
 }
