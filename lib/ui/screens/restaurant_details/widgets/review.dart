@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/models/review.dart' as model;
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review_tile.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/actions/button.dart';
 
 class Review extends StatelessWidget {
   final List<model.Review> reviews;
-  const Review({super.key, required this.reviews});
+  final VoidCallback? onAddReview;
+  final VoidCallback? onOpenReviews;
+
+  const Review({
+    super.key,
+    required this.reviews,
+    this.onAddReview,
+    this.onOpenReviews,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (reviews.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -24,22 +32,57 @@ class Review extends StatelessWidget {
             children: [
               Icon(Icons.message, size: 24, color: KleanColors.primary),
               SizedBox(width: KleanSpacings.m),
-              Text(
+              Expanded(
+                child: GestureDetector(
+                  onTap: onOpenReviews,
+                  child: Text(
                     'Reviews',
                     style: KleanTextStyles.body.copyWith(
                       color: KleanColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                ),
+              ),
+
+              AppButton(
+                text: 'Add Review',
+                onPressed: onAddReview ?? () {},
+                type: ButtonType.text,
+              ),
             ],
           ),
         ),
-        ...reviews.map(
-          (r) => ReviewTile(
-            reviewContent: r.comment,
-            reviewRating: r.rating.toDouble(),
+        if (reviews.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              KleanSpacings.m,
+              KleanSpacings.s,
+              KleanSpacings.m,
+              0,
+            ),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(KleanSpacings.m),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(KleanSpacings.radius),
+              ),
+              child: Text(
+                'No reviews yet. Be the first to review this restaurant.',
+                style: KleanTextStyles.label.copyWith(
+                  color: KleanColors.textSecondary,
+                ),
+              ),
+            ),
+          )
+        else
+          ...reviews.map(
+            (r) => ReviewTile(
+              reviewContent: r.comment,
+              reviewRating: r.rating.toDouble(),
+            ),
           ),
-        ),
       ],
     );
   }

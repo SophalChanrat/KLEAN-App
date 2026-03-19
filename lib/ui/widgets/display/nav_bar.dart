@@ -29,7 +29,7 @@ class KleanNavBar extends StatelessWidget {
 					KleanSpacings.m,
 					KleanSpacings.s,
 					KleanSpacings.m,
-					KleanSpacings.m,
+					0,
 				),
 				child: Container(
 					height: 64,

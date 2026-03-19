@@ -40,7 +40,11 @@ class MenuTile extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: displayed
-                .map((m) => MenuCard(itemName: m.itemName, price: m.price))
+                .map((m) => MenuCard(
+                      itemName: m.itemName,
+                      price: m.price,
+                      imageUrl: m.imageUrl,
+                    ))
                 .toList(),
           ),
         ],

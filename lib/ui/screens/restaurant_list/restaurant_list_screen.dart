@@ -134,7 +134,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                                 ? r.description
                                 : r.address,
                             rating: r.avgRating ?? 0.0,
-                            distance: 0.0,
+                            distance: vm.distanceFor(r.uid),
                             priceRange:
                                 r.affordability ?? r.avgSetPrice ?? 'N/A',
                             imageUrl: r.coverImageUrl ?? '',

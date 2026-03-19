@@ -29,7 +29,7 @@ class RatingSummary extends StatelessWidget {
                   averageRating.toStringAsFixed(1),
                   style: KleanTextStyles.heading.copyWith(
                     color: KleanColors.textPrimary,
-                    fontSize: 64,
+                    fontSize: 48,
                     fontWeight: FontWeight.w700,
                     height: 1,
                   ),
@@ -49,7 +49,7 @@ class RatingSummary extends StatelessWidget {
           ),
           const SizedBox(width: KleanSpacings.l),
           Expanded(
-            flex: 7,
+            flex: 6,
             child: Column(
               children: List.generate(
                 5,
@@ -91,7 +91,7 @@ class _RatingStars extends StatelessWidget {
                     ? Icons.star_half
                     : Icons.star_border,
             color: KleanColors.primary,
-            size: 16,
+            size: 14,
           ),
         );
       }),

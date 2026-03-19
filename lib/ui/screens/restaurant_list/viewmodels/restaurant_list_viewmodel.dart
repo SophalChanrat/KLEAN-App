@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/restaurant.dart';
+import 'package:klean_app/services/location_service.dart';
 
 class RestaurantListViewModel extends ChangeNotifier {
   final RestaurantRepository _repository = RestaurantRepository();
+  final LocationService _locationService = LocationService();
 
   List<Restaurant> _restaurants = [];
   bool _isLoading = false;
   String? _errorMessage;
   final Set<String> _favouriteUids = {};
+  final Map<String, double> _distanceByUid = {};
 
   List<Restaurant> get restaurants => _restaurants;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  double distanceFor(String? uid) => uid == null ? 0.0 : (_distanceByUid[uid] ?? 0.0);
 
   bool isFavourite(String? uid) => uid != null && _favouriteUids.contains(uid);
 
@@ -33,11 +37,39 @@ class RestaurantListViewModel extends ChangeNotifier {
 
     try {
       _restaurants = await _repository.getRestaurantsByCategory(category);
+      await _updateDistances();
+
+      _restaurants.sort((a, b) {
+        final da = distanceFor(a.uid);
+        final db = distanceFor(b.uid);
+        return da.compareTo(db);
+      });
     } catch (e) {
       _errorMessage = 'Failed to load restaurants. Please try again.';
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _updateDistances() async {
+    _distanceByUid.clear();
+
+    final coordinate = await _locationService.getCurrentCoordinate();
+    if (coordinate == null) return;
+
+    for (final restaurant in _restaurants) {
+      final uid = restaurant.uid;
+      if (uid == null || uid.isEmpty) continue;
+
+      final distance = restaurant.distanceTo(
+        coordinate.latitude,
+        coordinate.longitude,
+      );
+
+      if (distance != null) {
+        _distanceByUid[uid] = distance;
+      }
     }
   }
 }

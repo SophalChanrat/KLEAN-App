@@ -5,18 +5,24 @@ import 'package:klean_app/router/app_router.dart';
 
 class RestaurantCard extends StatelessWidget {
   final String name;
-  final String assetPath;
+  final String imagePath;
   final double rating;
+  final String restaurantId;
+  final double? distanceKm;
 
   const RestaurantCard({
     super.key,
     required this.name,
-    required this.assetPath,
+    required this.imagePath,
     required this.rating,
+    required this.restaurantId,
+    this.distanceKm,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isNetworkImage = imagePath.startsWith('http');
+
     return SizedBox(
       width: 170,
       child: Column(
@@ -24,16 +30,25 @@ class RestaurantCard extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: () {
-              context.push(AppRouter.restaurantDetails);
+              if (restaurantId.isEmpty) return;
+              context.push(AppRouter.restaurantDetailsById(restaurantId));
             },
             child: ClipRRect(
               borderRadius: BorderRadius.circular(KleanSpacings.radius),
-              child: Image.asset(
-                assetPath,
-                height: 110,
-                width: 170,
-                fit: BoxFit.cover,
-              ),
+              child: isNetworkImage
+                  ? Image.network(
+                      imagePath,
+                      height: 110,
+                      width: 170,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                    )
+                  : Image.asset(
+                      imagePath,
+                      height: 110,
+                      width: 170,
+                      fit: BoxFit.cover,
+                    ),
             ),
           ),
           const SizedBox(height: 8),
@@ -67,6 +82,15 @@ class RestaurantCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _imagePlaceholder() {
+    return Container(
+      height: 110,
+      width: 170,
+      color: Colors.grey[200],
+      child: const Icon(Icons.restaurant, color: Colors.grey),
     );
   }
 }

@@ -52,7 +52,13 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRouter.addReview,
-      builder: (context, state) => const AddReviewScreen(),
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return AddReviewScreen(
+          restaurantId: extra?['restaurantId'] as String?,
+          restaurantName: extra?['restaurantName'] ?? 'Restaurant',
+        );
+      },
     ),
     GoRoute(
       path: AppRouter.chatbot,
@@ -60,7 +66,13 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRouter.review,
-      builder: (context, state) => const ReviewScreen(),
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return ReviewScreen(
+          restaurantId: extra?['restaurantId'] ?? '',
+          restaurantName: extra?['restaurantName'] ?? 'Restaurant',
+        );
+      },
     ),
     GoRoute(
       path: AppRouter.restaurantList,

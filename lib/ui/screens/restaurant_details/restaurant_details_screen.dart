@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/restaurant_details/viewmodels/restaurant_details_viewmodel.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/location_tile.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/menu_tile.dart';
@@ -7,6 +9,7 @@ import 'package:klean_app/ui/screens/restaurant_details/widgets/restaurant_detai
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
+import 'package:klean_app/ui/widgets/dialogs/location_permission_dialog.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantDetailsScreen extends StatelessWidget {
@@ -22,8 +25,27 @@ class RestaurantDetailsScreen extends StatelessWidget {
   }
 }
 
-class _RestaurantDetailsView extends StatelessWidget {
+class _RestaurantDetailsView extends StatefulWidget {
   const _RestaurantDetailsView();
+
+  @override
+  State<_RestaurantDetailsView> createState() => _RestaurantDetailsViewState();
+}
+
+class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
+  bool _didShowLocationDialog = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didShowLocationDialog) return;
+    _didShowLocationDialog = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showLocationPermissionDialogIfNeeded(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,20 +118,57 @@ class _RestaurantDetailsView extends StatelessWidget {
                           restaurantDescription: r.description.isNotEmpty
                               ? r.description
                               : r.address,
-                          rating: r.avgRating ?? 0.0,
+                          rating: vm.displayRating,
                         ),
                         LocationTile(
-                          distance: 0.0,
+                          distance: vm.distanceKm,
                           address: r.address,
+                          onTap: () {
+                            final distanceLabel = vm.distanceKm == null
+                                ? 'Distance unavailable'
+                                : '${vm.distanceKm!.toStringAsFixed(1)} Km';
+
+                            context.push(
+                              AppRouter.restaurantLocation,
+                              extra: {
+                                'restaurantName': r.name,
+                                'distanceLabel': distanceLabel,
+                                'address': r.address,
+                                'openingHours':
+                                    r.openingHours ?? 'Opening hours unavailable',
+                                'latitude': r.latitude ?? 0.0,
+                                'longitude': r.longitude ?? 0.0,
+                              },
+                            );
+                          },
                         ),
-                        Review(reviews: vm.reviews),
-                        const Offer(),
+                        Review(
+                          reviews: vm.reviews,
+                          onOpenReviews: () {
+                            context.push(
+                              AppRouter.review,
+                              extra: {
+                                'restaurantId': r.uid,
+                                'restaurantName': r.name,
+                              },
+                            );
+                          },
+                          onAddReview: () async {
+                            final posted = await context.push<bool>(
+                              AppRouter.addReview,
+                              extra: {
+                                'restaurantName': r.name,
+                                'restaurantId': r.uid,
+                              },
+                            );
+
+                            if (posted == true && context.mounted) {
+                              vm.fetchAll();
+                            }
+                          },
+                        ),
+                        Offer(offerCount: vm.promotions.length),
                         MenuTile(menus: vm.menus),
-                        AppButton(
-                          text: 'Book a Reservation',
-                          onPressed: () {},
-                          type: ButtonType.primary,
-                        ),
                       ],
                     ),
                   ),

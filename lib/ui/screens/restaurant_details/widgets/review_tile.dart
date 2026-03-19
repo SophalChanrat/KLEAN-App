@@ -7,7 +7,9 @@ class ReviewTile extends StatelessWidget {
     required this.reviewContent,
     required this.reviewRating,
     this.hasTrailing = false,
+    this.name,
   });
+  final String? name;
   final String reviewContent;
   final double reviewRating;
   final bool hasTrailing;
@@ -18,9 +20,19 @@ class ReviewTile extends StatelessWidget {
       leading: CircleAvatar(
         backgroundImage: AssetImage('assets/images/coffee.png'),
       ),
-      title: Text(
-        reviewContent,
-        style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (name != null)
+            Text(
+              name!,
+              style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold),
+            ),
+          Text(
+            reviewContent,
+            style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+          ),
+        ],
       ),
       subtitle: Row(
         children: List.generate(

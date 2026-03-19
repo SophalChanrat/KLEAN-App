@@ -25,6 +25,7 @@ class Restaurant {
 	final double? avgRating;
 	final int? priceTierId;
 	final int? openHourId;
+	final String? openingHours;
 
 	static const List<String> featureOptions = [
 		'wifi', 'parking', 'privateRoom', 'outdoor', 'liveMusic',
@@ -57,36 +58,41 @@ class Restaurant {
 		this.avgRating,
 		this.priceTierId,
 		this.openHourId,
+		this.openingHours,
 	});
 
 	factory Restaurant.fromMap(Map<String, dynamic> map) {
+		final ambienceValues = _asStringList(map['ambience'] ?? map['ambitence']);
+		final featureValues = _asStringList(map['features'] ?? map['amenities']);
+
 		return Restaurant(
-			uid: map['uid'] as String?,
-			restaurantId: map['restaurant_id'] as int?,
-			ownerId: map['owner_id'] as int?,
+			uid: _asString(map['uid']) ?? _asString(map['ownerId']) ?? _asString(map['owner_id']),
+			restaurantId: _asInt(map['restaurant_id'] ?? map['restaurantId']),
+			ownerId: _asInt(map['owner_id'] ?? map['ownerId']),
 			// Firestore uses "restaurantName"; fallback to "name" for older docs
 			name: (map['restaurantName'] ?? map['name'] ?? '').toString(),
-			address: (map['address'] ?? '').toString(),
-			coverImageUrl: map['coverImageUrl'] as String?,
-			googleMapLink: map['googleMapLink'] as String?,
-			latitude: (map['latitude'] as num?)?.toDouble(),
-			longitude: (map['longitude'] as num?)?.toDouble(),
+			address: (map['address'] ?? map['location'] ?? '').toString(),
+			coverImageUrl: _asString(map['coverImageUrl']),
+			googleMapLink: _asString(map['googleMapLink']),
+			latitude: _asDouble(map['latitude']),
+			longitude: _asDouble(map['longitude']),
 			phone: (map['phone'] ?? '').toString(),
-			contactInfo: map['contactInfo'] as String?,
+			contactInfo: _asString(map['contactInfo'] ?? map['email']),
 			description: (map['description'] ?? '').toString(),
-			ambience: (map['ambitence'] ?? map['ambience'] ?? '').toString(),
+			ambience: ambienceValues.join(', '),
 			// Firestore uses "category"; fallback to "cuisineType" for older docs
-			cuisineType: (map['category'] ?? map['cuisineType']) as String?,
-			affordability: map['affordability'] as String?,
-			spending: map['spending'] as String?,
-			avgSetPrice: map['avgSetPrice'] as String?,
-			offersFixedSets: (map['offersFixedSets'] as bool?) ?? false,
-			targetCustomers: List<String>.from(map['targetCustomers'] ?? []),
-			features: List<String>.from(map['features'] ?? []),
+			cuisineType: _asString(map['category'] ?? map['cuisineType']),
+			affordability: _asString(map['affordability']),
+			spending: _asString(map['spending']),
+			avgSetPrice: _asString(map['avgSetPrice']),
+			offersFixedSets: _asBool(map['offersFixedSets']),
+			targetCustomers: _asStringList(map['targetCustomers'] ?? map['dinerTypes']),
+			features: featureValues,
 			status: (map['status'] ?? 'open').toString(),
-			avgRating: (map['avgRating'] as num?)?.toDouble(),
-			priceTierId: map['price_tier_id'] as int?,
-			openHourId: map['open_hour_id'] as int?,
+			avgRating: _asDouble(map['avgRating'] ?? map['rating']),
+			priceTierId: _asInt(map['price_tier_id'] ?? map['priceTierId']),
+			openHourId: _asInt(map['open_hour_id'] ?? map['openHourId']),
+			openingHours: _asString(map['openingHours'] ?? map['opening_hours']),
 		);
 	}
 
@@ -108,6 +114,7 @@ class Restaurant {
 			'avgRating': avgRating,
 			'price_tier_id': priceTierId,
 			'open_hour_id': openHourId,
+			'openingHours': openingHours,
 		};
 	}
 
@@ -130,4 +137,41 @@ class Restaurant {
 	}
 
 	static double _toRadians(double degrees) => degrees * math.pi / 180;
+
+	static String? _asString(dynamic value) {
+		if (value == null) return null;
+		return value.toString();
+	}
+
+	static int? _asInt(dynamic value) {
+		if (value == null) return null;
+		if (value is int) return value;
+		if (value is num) return value.toInt();
+		if (value is String) return int.tryParse(value);
+		return null;
+	}
+
+	static double? _asDouble(dynamic value) {
+		if (value == null) return null;
+		if (value is double) return value;
+		if (value is num) return value.toDouble();
+		if (value is String) return double.tryParse(value);
+		return null;
+	}
+
+	static bool _asBool(dynamic value) {
+		if (value is bool) return value;
+		if (value is String) return value.toLowerCase() == 'true';
+		return false;
+	}
+
+	static List<String> _asStringList(dynamic value) {
+		if (value is List) {
+			return value.map((item) => item.toString()).toList();
+		}
+		if (value is String && value.trim().isNotEmpty) {
+			return [value.trim()];
+		}
+		return const [];
+	}
 }
