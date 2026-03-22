@@ -22,11 +22,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int _navIndex = 4; // profile tab active
 
   static const List<NavBarItem> _navItems = [
-    NavBarItem(icon: Icons.home_outlined, label: 'Home'),
+    NavBarItem(icon: Icons.home, label: 'Home'),
     NavBarItem(icon: Icons.search, label: 'Search'),
     NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-    NavBarItem(icon: Icons.calendar_month_outlined, label: 'Bookings'),
-    NavBarItem(icon: Icons.person_outline, label: 'Profile'),
+    NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
+    NavBarItem(icon: Icons.person, label: 'Profile'),
   ];
 
   void _showEditSheet(
@@ -140,10 +140,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final user = vm.user;
           return Scaffold(
             backgroundColor: Colors.white,
-            body: SafeArea(
-              child: Column(
-                children: [
-                  // ── Yellow Header ────────────────────────────────────────
+            body: Column(
+              children: [
+                // ── Yellow Header ────────────────────────────────────────
                   ProfileHeader(
                     name: user.name,
                     avatarUrl: user.avatarUrl,
@@ -196,7 +195,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onSave: (v) => vm.updateProfile(phone: v),
                             ),
                           ),
-                          ProfileInfoTile(label: 'Favorite'),
 
                           const SizedBox(height: KleanSpacings.l),
 
@@ -243,16 +241,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
 
                   // ── Bottom Nav Bar ───────────────────────────────────────
-                  KleanNavBar(
-                    items: _navItems,
-                    currentIndex: _navIndex,
-                    onTap: (index) {
-                      context.go(AppRouter.routeForBottomTab(index));
-                    },
+                  SafeArea(
+                    top: false,
+                    child: KleanNavBar(
+                      items: _navItems,
+                      currentIndex: _navIndex,
+                      onTap: (index) {
+                        context.go(AppRouter.routeForBottomTab(index));
+                      },
+                    ),
                   ),
                 ],
               ),
-            ),
           );
         },
       ),

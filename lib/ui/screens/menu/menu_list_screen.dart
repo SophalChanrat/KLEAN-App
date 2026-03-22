@@ -6,6 +6,8 @@ import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:provider/provider.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 
 class MenuListScreen extends StatefulWidget {
   final String? restaurantId;
@@ -25,7 +27,6 @@ class MenuListScreen extends StatefulWidget {
 
 class _MenuListScreenState extends State<MenuListScreen> {
   final RestaurantRepository _repository = RestaurantRepository();
-  final Set<int> _favouriteIndexes = <int>{};
   List<Menu> _menus = const [];
   List<Promotion> _promotions = const [];
   bool _isLoading = false;
@@ -133,6 +134,8 @@ class _MenuListScreenState extends State<MenuListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final favouriteVm = context.watch<FavouriteViewModel>();
+
     return Scaffold(
       backgroundColor: KleanColors.primary,
       body: SafeArea(
@@ -176,7 +179,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(KleanSpacings.l),
-                  child: _buildBody(),
+                  child: _buildBody(favouriteVm),
                 ),
               ),
             ),
@@ -186,7 +189,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(FavouriteViewModel favouriteVm) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -223,6 +226,21 @@ class _MenuListScreenState extends State<MenuListScreen> {
         final originalPrice = menu.price.toStringAsFixed(menu.price % 1 == 0 ? 0 : 2);
         final discountedPrice = (discounted ?? menu.price)
             .toStringAsFixed(((discounted ?? menu.price) % 1 == 0) ? 0 : 2);
+        final favouriteMenu = <String, dynamic>{
+          'name': menu.itemName,
+          'shortDescription': menu.description.isNotEmpty
+              ? menu.description
+              : (menu.category ?? 'Menu item'),
+          'rating': 4.5,
+          'discountedPrice': discountedPrice,
+          'originalPrice': discounted == null ? null : originalPrice,
+          'imageUrl': (menu.imageUrl?.trim().isNotEmpty ?? false)
+              ? menu.imageUrl!
+              : 'assets/images/restaurant_test.png',
+          'color': _colorForMenu(menu.category),
+          'restaurantId': widget.restaurantId,
+          'menuId': menu.menuId,
+        };
 
         return Padding(
           padding: const EdgeInsets.only(bottom: KleanSpacings.l),
@@ -238,7 +256,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
                 ? menu.imageUrl!
                 : 'assets/images/restaurant_test.png',
             color: _colorForMenu(menu.category),
-            isFavourite: _favouriteIndexes.contains(index),
+            isFavourite: favouriteVm.isMenuFavourite(favouriteMenu),
             onTap: () {
               context.push(
                 AppRouter.food,
@@ -258,15 +276,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
                 },
               );
             },
-            onFavouritePressed: () {
-              setState(() {
-                if (_favouriteIndexes.contains(index)) {
-                  _favouriteIndexes.remove(index);
-                } else {
-                  _favouriteIndexes.add(index);
-                }
-              });
-            },
+            onFavouritePressed: () => favouriteVm.toggleMenuFavourite(favouriteMenu),
           ),
         );
       }),

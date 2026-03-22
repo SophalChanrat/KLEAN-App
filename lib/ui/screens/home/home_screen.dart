@@ -107,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   NavBarItem(icon: Icons.home, label: 'Home'),
                   NavBarItem(icon: Icons.search, label: 'Search'),
                   NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-                  NavBarItem(icon: Icons.calendar_month, label: 'Orders'),
+                  NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
                   NavBarItem(icon: Icons.person, label: 'Profile'),
                 ],
                 currentIndex: 0,

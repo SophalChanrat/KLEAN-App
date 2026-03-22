@@ -5,6 +5,7 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_viewmodel.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantListScreen extends StatefulWidget {
@@ -87,8 +88,8 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
                 ),
-                child: Consumer<RestaurantListViewModel>(
-                  builder: (context, vm, _) {
+                child: Consumer2<RestaurantListViewModel, FavouriteViewModel>(
+                  builder: (context, vm, favouriteVm, _) {
                     if (vm.isLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
@@ -127,13 +128,14 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                           shortDescription: r.description.isNotEmpty
                               ? r.description
                               : r.address,
-                            rating: vm.ratingFor(r),
+                          rating: vm.ratingFor(r),
                           distance: vm.distanceFor(r.uid),
                           priceRange: r.affordability ?? r.avgSetPrice ?? 'N/A',
                           imageUrl: r.coverImageUrl ?? '',
                           color: _colorForCategory(r.cuisineType),
-                          isFavourite: vm.isFavourite(r.uid),
-                          onFavouritePressed: () => vm.toggleFavourite(r.uid),
+                          isFavourite: favouriteVm.isRestaurantFavourite(r),
+                          onFavouritePressed: () =>
+                              favouriteVm.toggleRestaurantFavourite(r),
                           onPressed: () {
                             context.push('${AppRouter.restaurantDetails}/${r.uid!}');
                           },
