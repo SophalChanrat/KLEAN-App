@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class CookTime extends StatelessWidget {
-  const CookTime({super.key});
+  final String label;
+
+  const CookTime({super.key, this.label = '10 - 20 mins'});
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +14,13 @@ class CookTime extends StatelessWidget {
         children: [
           Icon(Icons.timer, size: 20, color: KleanColors.primary),
           SizedBox(width: KleanSpacings.s),
-          Text("10 - 20 mins", style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: KleanTextStyles.body.copyWith(
+              color: KleanColors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );

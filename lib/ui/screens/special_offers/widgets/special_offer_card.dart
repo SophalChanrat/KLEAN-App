@@ -86,7 +86,7 @@ class SpecialOfferCard extends StatelessWidget {
                     topLeft: Radius.circular(KleanSpacings.radiusLarge),
                     bottomLeft: Radius.circular(KleanSpacings.radiusLarge),
                   ),
-                  child: Image.asset(imageUrl, width: 120, fit: BoxFit.cover),
+                  child: _buildImage(),
                 ),
                 const SizedBox(width: KleanSpacings.m),
                 // Middle: Info
@@ -117,7 +117,7 @@ class SpecialOfferCard extends StatelessWidget {
                         _buildInfoRow(
                           context,
                           FontAwesomeIcons.locationDot,
-                          '$distance Km',
+                          '${distance.toStringAsFixed(1)} Km',
                         ),
                         const SizedBox(height: KleanSpacings.xs),
                         _buildInfoRow(
@@ -154,6 +154,32 @@ class SpecialOfferCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildImage() {
+    if (imageUrl.startsWith('http')) {
+      return Image.network(
+        imageUrl,
+        width: 120,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'assets/images/restaurant_test.png',
+          width: 120,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    return Image.asset(
+      imageUrl,
+      width: 120,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Image.asset(
+        'assets/images/restaurant_test.png',
+        width: 120,
+        fit: BoxFit.cover,
+      ),
     );
   }
 }

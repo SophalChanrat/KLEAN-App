@@ -1,11 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:klean_app/data/repository/restuarant_repository.dart';
+import 'package:klean_app/models/review.dart' as model;
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/food/widgets/about.dart';
 import 'package:klean_app/ui/screens/food/widgets/cook_time.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 
-class FoodScreen extends StatelessWidget {
-  const FoodScreen({super.key});
+class FoodScreen extends StatefulWidget {
+  final String title;
+  final String description;
+  final String imageUrl;
+  final double price;
+  final double initialFoodRating;
+  final String cookTime;
+  final String? restaurantId;
+  final String? menuId;
+
+  const FoodScreen({
+    super.key,
+    this.title = 'Food Item',
+    this.description = 'No description available.',
+    this.imageUrl = 'assets/images/restaurant_test.png',
+    this.price = 0,
+    this.initialFoodRating = 0,
+    this.cookTime = '10 - 20 mins',
+    this.restaurantId,
+    this.menuId,
+  });
+
+  @override
+  State<FoodScreen> createState() => _FoodScreenState();
+}
+
+class _FoodScreenState extends State<FoodScreen> {
+  final RestaurantRepository _repository = RestaurantRepository();
+
+  bool _isLoadingReviews = false;
+  List<model.Review> _reviews = [];
+  String? _reviewError;
+  double _foodRating = 0;
+
+  bool get _isNetworkImage => widget.imageUrl.startsWith('http');
+
+  @override
+  void initState() {
+    super.initState();
+    _foodRating = widget.initialFoodRating;
+    _fetchFoodReviews();
+  }
+
+  Future<void> _fetchFoodReviews() async {
+    final restaurantId = widget.restaurantId?.trim();
+    final menuId = widget.menuId?.trim();
+
+    if (restaurantId == null || restaurantId.isEmpty || menuId == null || menuId.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      _isLoadingReviews = true;
+      _reviewError = null;
+    });
+
+    try {
+      final items = await _repository.getReviewsByMenu(
+        restaurantId: restaurantId,
+        menuId: menuId,
+      );
+
+      final rating = items.isEmpty
+          ? widget.initialFoodRating
+          : items.fold<int>(0, (sum, r) => sum + r.rating) / items.length;
+
+      if (!mounted) return;
+      setState(() {
+        _reviews = items;
+        _foodRating = rating;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _reviewError = 'Unable to load food reviews.';
+      });
+    } finally {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingReviews = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +104,23 @@ class FoodScreen extends StatelessWidget {
           SizedBox(
             height: 360,
             width: double.infinity,
-            child: Image.network(
-              'https://images.unsplash.com/photo-1546069901-ba9599a7e63c',
-              fit: BoxFit.cover,
-            ),
+            child: _isNetworkImage
+                ? Image.network(
+                    widget.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/images/restaurant_test.png',
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Image.asset(
+                    widget.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/images/restaurant_test.png',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
           ),
           SafeArea(
             child: Padding(
@@ -55,9 +152,48 @@ class FoodScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  About(),
-                  CookTime(),
-                  Review(reviews: []),
+                  About(
+                    title: widget.title,
+                    description: widget.description,
+                    rating: _foodRating,
+                  ),
+                  CookTime(label: widget.cookTime),
+                  if (_isLoadingReviews)
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  else if (_reviewError != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        _reviewError!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    )
+                  else
+                    Review(
+                      reviews: _reviews,
+                      onAddReview: () async {
+                        final restaurantId = widget.restaurantId;
+                        final menuId = widget.menuId;
+                        if (restaurantId == null || restaurantId.isEmpty) return;
+                        if (menuId == null || menuId.isEmpty) return;
+
+                        final posted = await context.push<bool>(
+                          AppRouter.addReview,
+                          extra: {
+                            'restaurantName': widget.title,
+                            'restaurantId': restaurantId,
+                            'menuId': menuId,
+                          },
+                        );
+
+                        if (posted == true && mounted) {
+                          _fetchFoodReviews();
+                        }
+                      },
+                    ),
                 ],
               ),
             ),
@@ -78,9 +214,9 @@ class FoodScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Text(
-                '\$2.00',
-                style: TextStyle(
+              child: Text(
+                '\$${widget.price.toStringAsFixed(widget.price % 1 == 0 ? 0 : 2)}',
+                style: const TextStyle(
                   color: Color(0xFFF5B400),
                   fontSize: 18,
                   fontWeight: FontWeight.w800,

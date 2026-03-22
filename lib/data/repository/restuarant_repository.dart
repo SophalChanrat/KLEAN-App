@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:klean_app/models/category.dart';
 import 'package:klean_app/models/menu.dart';
 import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/models/restaurant.dart';
@@ -35,14 +36,42 @@ class RestaurantRepository {
               .toList(),
         );
   }
+
+  /// Fetch available categories from restaurant documents.
+  ///
+  /// We intentionally derive categories from live restaurant data so tapping a
+  /// category always leads to a real, non-empty filter (when data exists).
+  Future<List<Category>> getCategories() async {
+    final snapshot = await _firestore.collection('restaurants').get();
+
+    final Map<String, String> normalizedNameByLower = {};
+    for (final doc in snapshot.docs) {
+      final raw = doc.data();
+      final categoryName = _asString(raw['category'] ?? raw['cuisineType']);
+      if (categoryName == null) continue;
+
+      final normalized = categoryName.trim();
+      if (normalized.isEmpty) continue;
+
+      normalizedNameByLower.putIfAbsent(normalized.toLowerCase(), () => normalized);
+    }
+
+    final sortedNames = normalizedNameByLower.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    return sortedNames.map((name) => Category(name: name)).toList();
+  }
+
   Future<List<Restaurant>> getRestaurantsByCategory(String category) async {
-    final snapshot = await _firestore
-        .collection('restaurants')
-        .where('category', isEqualTo: category)
-        .get();
-    return snapshot.docs
-        .map((doc) => Restaurant.fromMap({...doc.data(), 'uid': doc.id}))
-        .toList();
+    // Fetch all and filter locally so we support both old and new schema keys
+    // (`cuisineType` and `category`) and avoid missing restaurants.
+    final allRestaurants = await getRestaurants();
+    final desired = category.trim().toLowerCase();
+
+    return allRestaurants.where((restaurant) {
+      final current = restaurant.cuisineType?.trim().toLowerCase();
+      return current == desired;
+    }).toList();
   }
 
   // ── Menus ─────────────────────────────────────────────────────────────────
@@ -88,7 +117,7 @@ class RestaurantRepository {
     // ── Promotions ────────────────────────────────────────────────────────────
 
     /// Fetch all promotions for a given restaurant.
-    Future<List<Promotion>> getPromotionsByRestaurant(String restaurantId) async {
+      Future<List<Promotion>> getPromotionsByRestaurant(String restaurantId) async {
     final snapshot = await _firestore
       .collection('restaurants')
       .doc(restaurantId)
@@ -96,14 +125,88 @@ class RestaurantRepository {
       .get();
 
     return snapshot.docs
-      .map((doc) => Promotion.fromMap({...doc.data(), 'promotion_id': doc.id}))
+        .map((doc) => Promotion.fromMap({
+              ...doc.data(),
+              'promotion_id': doc.id,
+              'restaurant_id': restaurantId,
+            }))
       .toList();
+    }
+
+    /// Fetch promotions across all restaurants ordered by latest update.
+    Future<List<Promotion>> getLatestPromotions({int? limit}) async {
+      final restaurantsSnapshot = await _firestore.collection('restaurants').get();
+      final List<Promotion> promotions = [];
+
+      for (final restaurantDoc in restaurantsSnapshot.docs) {
+        try {
+          final promoSnapshot = await _firestore
+              .collection('restaurants')
+              .doc(restaurantDoc.id)
+              .collection('promotions')
+              .get();
+
+          for (final promoDoc in promoSnapshot.docs) {
+            promotions.add(
+              Promotion.fromMap({
+                ...promoDoc.data(),
+                'promotion_id': promoDoc.id,
+                'restaurant_id': restaurantDoc.id,
+              }),
+            );
+          }
+        } catch (_) {
+          // Skip malformed/blocked subcollections and continue with others.
+        }
+      }
+
+      promotions.sort((a, b) {
+        final aDate = a.updatedAt ?? a.createdAt ?? a.startDate ?? a.endDate;
+        final bDate = b.updatedAt ?? b.createdAt ?? b.startDate ?? b.endDate;
+
+        if (aDate == null && bDate == null) return 0;
+        if (aDate == null) return 1;
+        if (bDate == null) return -1;
+        return bDate.compareTo(aDate);
+      });
+
+      if (limit == null || limit <= 0 || promotions.length <= limit) {
+        return promotions;
+      }
+
+      return promotions.take(limit).toList();
     }
 
   // ── Reviews ───────────────────────────────────────────────────────────────
 
   /// Fetch all reviews for a given restaurant.
   Future<List<Review>> getReviewsByRestaurant(String restaurantId) async {
+    Future<List<Review>> _fromRootCollection() async {
+      try {
+        final bySnakeCase = await _firestore
+            .collection('reviews')
+            .where('restaurant_id', isEqualTo: restaurantId)
+            .get();
+
+        if (bySnakeCase.docs.isNotEmpty) {
+          return bySnakeCase.docs
+              .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+              .toList();
+        }
+
+        final byCamelCase = await _firestore
+            .collection('reviews')
+            .where('restaurantId', isEqualTo: restaurantId)
+            .get();
+
+        return byCamelCase.docs
+            .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+            .toList();
+      } catch (_) {
+        return const [];
+      }
+    }
+
     try {
       final snapshot = await _firestore
         .collection('restaurants')
@@ -112,19 +215,31 @@ class RestaurantRepository {
         .orderBy('rating', descending: true)
         .get();
 
-      return snapshot.docs
-        .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
-        .toList();
-    } catch (_) {
-      final snapshot = await _firestore
-        .collection('restaurants')
-        .doc(restaurantId)
-        .collection('reviews')
-        .get();
+      if (snapshot.docs.isNotEmpty) {
+        return snapshot.docs
+          .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+          .toList();
+      }
 
-      return snapshot.docs
-        .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
-        .toList();
+      return _fromRootCollection();
+    } catch (_) {
+      try {
+        final snapshot = await _firestore
+          .collection('restaurants')
+          .doc(restaurantId)
+          .collection('reviews')
+          .get();
+
+        if (snapshot.docs.isNotEmpty) {
+          return snapshot.docs
+            .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+            .toList();
+        }
+
+        return _fromRootCollection();
+      } catch (_) {
+        return _fromRootCollection();
+      }
     }
   }
 
@@ -197,6 +312,141 @@ class RestaurantRepository {
           {
             'avgRating': newAvg,
             'reviewCount': ratings.length,
+            'updated_at': now,
+          },
+          SetOptions(merge: true),
+        );
+      }
+    } catch (_) {
+      // Ignore aggregate update failures to avoid blocking review posting.
+    }
+  }
+
+  /// Fetch reviews for a specific menu item under a restaurant.
+  Future<List<Review>> getReviewsByMenu({
+    required String restaurantId,
+    required String menuId,
+  }) async {
+    Future<List<Review>> _readFromCollection(String menuCollection) async {
+      try {
+        final ordered = await _firestore
+            .collection('restaurants')
+            .doc(restaurantId)
+            .collection(menuCollection)
+            .doc(menuId)
+            .collection('reviews')
+            .orderBy('rating', descending: true)
+            .get();
+
+        if (ordered.docs.isNotEmpty) {
+          return ordered.docs
+              .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+              .toList();
+        }
+
+        final raw = await _firestore
+            .collection('restaurants')
+            .doc(restaurantId)
+            .collection(menuCollection)
+            .doc(menuId)
+            .collection('reviews')
+            .get();
+
+        return raw.docs
+            .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+            .toList();
+      } catch (_) {
+        return const [];
+      }
+    }
+
+    final menuItemsReviews = await _readFromCollection('menu_items');
+    if (menuItemsReviews.isNotEmpty) return menuItemsReviews;
+
+    final legacyMenuReviews = await _readFromCollection('menus');
+    if (legacyMenuReviews.isNotEmpty) return legacyMenuReviews;
+
+    return const [];
+  }
+
+  /// Add a review for a specific menu item and update menu food_rating aggregate.
+  Future<void> addMenuReview({
+    required String restaurantId,
+    required String menuId,
+    required int rating,
+    required String comment,
+  }) async {
+    final now = FieldValue.serverTimestamp();
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('You must be logged in to post a review.');
+    }
+
+    final userDoc = await _firestore.collection('users').doc(user.uid).get();
+    final userData = userDoc.data() ?? <String, dynamic>{};
+    final userName =
+        _asString(userData['username']) ??
+        _asString(userData['name']) ??
+        user.displayName ??
+        user.email ??
+        'Anonymous';
+
+    Future<DocumentReference<Map<String, dynamic>>> _resolveMenuRef() async {
+      final menuItemsRef = _firestore
+          .collection('restaurants')
+          .doc(restaurantId)
+          .collection('menu_items')
+          .doc(menuId);
+
+      final menuItemsDoc = await menuItemsRef.get();
+      if (menuItemsDoc.exists) return menuItemsRef;
+
+      final legacyMenusRef = _firestore
+          .collection('restaurants')
+          .doc(restaurantId)
+          .collection('menus')
+          .doc(menuId);
+
+      final legacyDoc = await legacyMenusRef.get();
+      if (legacyDoc.exists) return legacyMenusRef;
+
+      // Default to current schema even if menu doc is missing.
+      return menuItemsRef;
+    }
+
+    final menuRef = await _resolveMenuRef();
+    final reviewRef = menuRef.collection('reviews').doc();
+
+    await reviewRef.set({
+      'review_id': reviewRef.id,
+      'restaurant_id': restaurantId,
+      'menu_id': menuId,
+      'menuId': menuId,
+      'user_id': user.uid,
+      'userId': user.uid,
+      'user_name': userName,
+      'userName': userName,
+      'rating': rating,
+      'comment': comment,
+      'created_at': now,
+      'updated_at': now,
+    });
+
+    try {
+      final reviewsSnapshot = await menuRef.collection('reviews').get();
+      final ratings = reviewsSnapshot.docs
+          .map((d) => _asDouble(d.data()['rating']))
+          .whereType<double>()
+          .toList();
+
+      if (ratings.isNotEmpty) {
+        final total = ratings.fold<double>(0, (sum, v) => sum + v);
+        final avg = double.parse((total / ratings.length).toStringAsFixed(2));
+
+        await menuRef.set(
+          {
+            'food_rating': avg,
+            'foodReviewCount': ratings.length,
             'updated_at': now,
           },
           SetOptions(merge: true),

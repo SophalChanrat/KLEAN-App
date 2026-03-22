@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offer_card.dart';
+import 'package:klean_app/ui/screens/home/widgets/special_offer/viewmodels/special_offers_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:go_router/go_router.dart';
-import 'package:klean_app/router/app_router.dart';
+import 'package:provider/provider.dart';
 
 class SpecialOffersSection extends StatefulWidget {
   const SpecialOffersSection({super.key});
@@ -14,37 +16,24 @@ class SpecialOffersSection extends StatefulWidget {
 }
 
 class _SpecialOffersSectionState extends State<SpecialOffersSection> {
-  final PageController _pageController = PageController();
-  final List<SpecialOfferItem> _offers = const [
-    SpecialOfferItem(
-      title: 'Roasted Pork',
-      subtitle: 'Juicy slices with fresh greens.',
-      price: '\$25',
-      details: 'Slow cooked, rich glaze, and crisp veggies.',
-      gradient: [Color(0xFFFFD89B), Color(0xFFFF9A3C)],
-      badgeColor: Color(0xFFF57C00),
-      imageTint: Color(0xFFFFC78A),
-    ),
-    SpecialOfferItem(
-      title: 'Fried Rice',
-      subtitle: 'Savory mix with sunny egg.',
-      price: '\$10',
-      details: 'Smoky wok, tender meat, and herbs.',
-      gradient: [Color(0xFFFFE7C6), Color(0xFFFFB04C)],
-      badgeColor: Color(0xFFF39C12),
-      imageTint: Color(0xFFFFD8A4),
-    ),
-    SpecialOfferItem(
-      title: 'Spicy Noodles',
-      subtitle: 'Bold heat with crisp toppings.',
-      price: '\$12',
-      details: 'Chili oil, sesame crunch, and lime.',
-      gradient: [Color(0xFFFFD5C2), Color(0xFFFF7B54)],
-      badgeColor: Color(0xFFF05A28),
-      imageTint: Color(0xFFFFB59D),
-    ),
-  ];
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => SpecialOffersViewModel(),
+      child: const _SpecialOffersContent(),
+    );
+  }
+}
 
+class _SpecialOffersContent extends StatefulWidget {
+  const _SpecialOffersContent();
+
+  @override
+  State<_SpecialOffersContent> createState() => _SpecialOffersContentState();
+}
+
+class _SpecialOffersContentState extends State<_SpecialOffersContent> {
+  final PageController _pageController = PageController();
   Timer? _autoScrollTimer;
   int _currentIndex = 0;
 
@@ -55,7 +44,17 @@ class _SpecialOffersSectionState extends State<SpecialOffersSection> {
       if (!_pageController.hasClients) {
         return;
       }
-      final nextIndex = (_currentIndex + 1) % _offers.length;
+
+      if (!mounted) {
+        return;
+      }
+
+      final offersLength = context.read<SpecialOffersViewModel>().offers.length;
+      if (offersLength <= 1) {
+        return;
+      }
+
+      final nextIndex = (_currentIndex + 1) % offersLength;
       _pageController.animateToPage(
         nextIndex,
         duration: const Duration(milliseconds: 500),
@@ -73,69 +72,119 @@ class _SpecialOffersSectionState extends State<SpecialOffersSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Consumer<SpecialOffersViewModel>(
+      builder: (context, vm, _) {
+        final offers = vm.offers;
+
+        if (_currentIndex >= offers.length && offers.isNotEmpty) {
+          _currentIndex = 0;
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Special Offers',
-              style: KleanTextStyles.body.copyWith(
-                fontWeight: FontWeight.w600,
-                color: KleanColors.textPrimary,
-              ),
-            ),
-            GestureDetector(
-              onTap: () {
-                context.push(AppRouter.specialOffers);
-              },
-              child: Text(
-                'See more',
-                style: KleanTextStyles.label.copyWith(
-                  color: KleanColors.textSecondary,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Special Offers',
+                  style: KleanTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: KleanColors.textPrimary,
+                  ),
                 ),
-              ),
+                GestureDetector(
+                  onTap: () {
+                    context.push(AppRouter.specialOffers);
+                  },
+                  child: Text(
+                    'See more',
+                    style: KleanTextStyles.label.copyWith(
+                      color: KleanColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: KleanSpacings.s),
-        SizedBox(
-          height: 200,
-          child: PageView.builder(
-            controller: _pageController,
-            itemCount: _offers.length,
-            onPageChanged: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: SpecialOfferCard(offer: _offers[index]),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: KleanSpacings.s),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_offers.length, (index) {
-            final isActive = index == _currentIndex;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              height: 6,
-              width: isActive ? 18 : 6,
-              decoration: BoxDecoration(
-                color: isActive ? KleanColors.primary : KleanColors.inactive,
-                borderRadius: BorderRadius.circular(6),
+            const SizedBox(height: KleanSpacings.s),
+            SizedBox(
+              height: 200,
+              child: _buildBody(context, vm, offers),
+            ),
+            if (offers.length > 1) ...[
+              const SizedBox(height: KleanSpacings.s),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(offers.length, (index) {
+                  final isActive = index == _currentIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    height: 6,
+                    width: isActive ? 18 : 6,
+                    decoration: BoxDecoration(
+                      color: isActive ? KleanColors.primary : KleanColors.inactive,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  );
+                }),
               ),
-            );
-          }),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    SpecialOffersViewModel vm,
+    List<SpecialOfferItem> offers,
+  ) {
+    if (vm.isLoading) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+
+    if (vm.errorMessage != null) {
+      return Center(
+        child: Text(
+          vm.errorMessage!,
+          style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
         ),
-      ],
+      );
+    }
+
+    if (offers.isEmpty) {
+      return Center(
+        child: Text(
+          'No promotions yet',
+          style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+        ),
+      );
+    }
+
+    return PageView.builder(
+      controller: _pageController,
+      itemCount: offers.length,
+      onPageChanged: (index) {
+        setState(() {
+          _currentIndex = index;
+        });
+      },
+      itemBuilder: (context, index) {
+        final offer = offers[index];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: GestureDetector(
+            onTap: () {
+              final restaurantId = offer.restaurantId;
+              if (restaurantId == null || restaurantId.isEmpty) return;
+              context.push('${AppRouter.restaurantDetails}/$restaurantId');
+            },
+            child: SpecialOfferCard(offer: offer),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/models/menu.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/menu.dart';
 import 'package:klean_app/ui/theme/theme.dart';
@@ -6,7 +8,17 @@ import 'package:klean_app/ui/widgets/actions/button.dart';
 
 class MenuTile extends StatelessWidget {
   final List<Menu> menus;
-  const MenuTile({super.key, required this.menus});
+  final String? restaurantId;
+  final String? restaurantName;
+  final double? Function(Menu menu)? discountedPriceForMenu;
+
+  const MenuTile({
+    super.key,
+    required this.menus,
+    this.restaurantId,
+    this.restaurantName,
+    this.discountedPriceForMenu,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +40,22 @@ class MenuTile extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              AppButton(text: 'See more', onPressed: () {}, type: ButtonType.text),
+              AppButton(
+                text: 'See more',
+                onPressed: () {
+                  final id = restaurantId?.trim();
+                  if (id == null || id.isEmpty) return;
+
+                  context.push(
+                    AppRouter.menu,
+                    extra: {
+                      'restaurantId': id,
+                      'restaurantName': restaurantName,
+                    },
+                  );
+                },
+                type: ButtonType.text,
+              ),
             ],
           ),
           SizedBox(height: KleanSpacings.s),
@@ -40,11 +67,34 @@ class MenuTile extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: displayed
-                .map((m) => MenuCard(
-                      itemName: m.itemName,
-                      price: m.price,
-                      imageUrl: m.imageUrl,
-                    ))
+                .map((m) {
+                  final discounted = discountedPriceForMenu?.call(m);
+                  return MenuCard(
+                    itemName: m.itemName,
+                    price: m.price,
+                    discountedPrice: discounted,
+                    imageUrl: m.imageUrl,
+                    onTap: () {
+                      context.push(
+                        AppRouter.food,
+                        extra: {
+                          'title': m.itemName,
+                          'description': m.description.isNotEmpty
+                              ? m.description
+                              : (m.category ?? 'Menu item'),
+                          'imageUrl': (m.imageUrl?.trim().isNotEmpty ?? false)
+                              ? m.imageUrl!
+                              : 'assets/images/restaurant_test.png',
+                          'price': discounted ?? m.price,
+                          'foodRating': 0.0,
+                          'cookTime': '10 - 20 mins',
+                          'restaurantId': restaurantId,
+                          'menuId': m.menuId,
+                        },
+                      );
+                    },
+                  );
+                })
                 .toList(),
           ),
         ],

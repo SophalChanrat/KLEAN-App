@@ -9,6 +9,8 @@ class MenuImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isNetwork = imageUrl.startsWith('http');
+
     return Container(
       decoration: BoxDecoration(
         border: Border(left: BorderSide(color: color, width: 6)),
@@ -16,12 +18,31 @@ class MenuImage extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
-        child: Image.asset(
-          imageUrl,
-          fit: BoxFit.cover,
-          width: 140,
-          height: 140,
-        ),
+        child: isNetwork
+            ? Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                width: 140,
+                height: 140,
+                errorBuilder: (_, __, ___) => Image.asset(
+                  'assets/images/restaurant_test.png',
+                  fit: BoxFit.cover,
+                  width: 140,
+                  height: 140,
+                ),
+              )
+            : Image.asset(
+                imageUrl,
+                fit: BoxFit.cover,
+                width: 140,
+                height: 140,
+                errorBuilder: (_, __, ___) => Image.asset(
+                  'assets/images/restaurant_test.png',
+                  fit: BoxFit.cover,
+                  width: 140,
+                  height: 140,
+                ),
+              ),
       ),
     );
   }

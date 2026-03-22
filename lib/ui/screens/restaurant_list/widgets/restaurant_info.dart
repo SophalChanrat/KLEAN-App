@@ -39,9 +39,9 @@ class RestaurantInfo extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: KleanSpacings.s),
-          _buildInfoRow(context, FontAwesomeIcons.solidStar, '$rating'),
+          _buildInfoRow(context, Icons.star_rounded, _ratingText(rating)),
           const SizedBox(height: KleanSpacings.xs),
-          _buildInfoRow(context, FontAwesomeIcons.locationDot, '$distance Km'),
+          _buildInfoRow(context, FontAwesomeIcons.locationDot, '${distance.toStringAsFixed(1)} Km'),
           const SizedBox(height: KleanSpacings.xs),
           _buildInfoRow(context, FontAwesomeIcons.dollarSign, priceRange),
         ],
@@ -69,5 +69,10 @@ class RestaurantInfo extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _ratingText(double value) {
+    if (!value.isFinite || value < 0) return '0.0';
+    return value.toStringAsFixed(1);
   }
 }

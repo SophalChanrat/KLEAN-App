@@ -8,10 +8,12 @@ class MenuCard extends StatelessWidget {
   final String name;
   final String shortDescription;
   final double rating;
-  final String price;
+  final String discountedPrice;
+  final String? originalPrice;
   final String imageUrl;
   final Color color;
   final bool isFavourite;
+  final VoidCallback? onTap;
   final VoidCallback onFavouritePressed;
 
   const MenuCard({
@@ -19,10 +21,12 @@ class MenuCard extends StatelessWidget {
     required this.name,
     required this.shortDescription,
     required this.rating,
-    required this.price,
+    required this.discountedPrice,
+    this.originalPrice,
     required this.imageUrl,
     required this.color,
     required this.isFavourite,
+    this.onTap,
     required this.onFavouritePressed,
   });
 
@@ -33,13 +37,25 @@ class MenuCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          MenuImage(imageUrl: imageUrl, color: color),
-          const SizedBox(width: KleanSpacings.m),
-          MenuInfo(
-            name: name,
-            shortDescription: shortDescription,
-            rating: rating,
-            price: price,
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(KleanSpacings.radius),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  MenuImage(imageUrl: imageUrl, color: color),
+                  const SizedBox(width: KleanSpacings.m),
+                  MenuInfo(
+                    name: name,
+                    shortDescription: shortDescription,
+                    rating: rating,
+                    price: discountedPrice,
+                    originalPrice: originalPrice,
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(width: KleanSpacings.s),
           FavouriteButton(

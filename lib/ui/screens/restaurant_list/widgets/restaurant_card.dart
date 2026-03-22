@@ -14,6 +14,7 @@ class RestaurantCard extends StatelessWidget {
   final Color color;
   final bool isFavourite;
   final VoidCallback onFavouritePressed;
+  final VoidCallback onPressed;
 
   const RestaurantCard({
     super.key,
@@ -26,6 +27,7 @@ class RestaurantCard extends StatelessWidget {
     required this.color,
     required this.isFavourite,
     required this.onFavouritePressed,
+    required this.onPressed,
   });
 
   @override
@@ -35,17 +37,28 @@ class RestaurantCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          RestaurantImage(
-            imageUrl: imageUrl,
-            color: color,
-          ),
-          const SizedBox(width: KleanSpacings.m),
-          RestaurantInfo(
-            name: name,
-            shortDescription: shortDescription,
-            rating: rating,
-            distance: distance,
-            priceRange: priceRange,
+          Expanded(
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: BorderRadius.circular(KleanSpacings.radius),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  RestaurantImage(
+                    imageUrl: imageUrl,
+                    color: color,
+                  ),
+                  const SizedBox(width: KleanSpacings.m),
+                  RestaurantInfo(
+                    name: name,
+                    shortDescription: shortDescription,
+                    rating: rating,
+                    distance: distance,
+                    priceRange: priceRange,
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(width: KleanSpacings.s),
           FavouriteButton(

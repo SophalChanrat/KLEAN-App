@@ -14,12 +14,14 @@ class AddReviewScreen extends StatefulWidget {
   const AddReviewScreen({
     super.key,
     this.restaurantId,
+    this.menuId,
     this.restaurantName = 'Vegan Restaurant',
     this.reviewerName = 'Sok Kun',
     this.reviewerImagePath = 'assets/images/circle_image/circle1.jpg',
   });
 
   final String? restaurantId;
+  final String? menuId;
   final String restaurantName;
   final String reviewerName;
   final String reviewerImagePath;
@@ -30,11 +32,20 @@ class AddReviewScreen extends StatefulWidget {
 
 class _AddReviewScreenState extends State<AddReviewScreen> {
   final TextEditingController _reviewController = TextEditingController();
+  late final AddReviewViewModel _vm;
   int _rating = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _vm = AddReviewViewModel();
+    _vm.loadCurrentUserProfile();
+  }
 
   @override
   void dispose() {
     _reviewController.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
@@ -64,6 +75,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
     vm
         .submitReview(
           restaurantId: restaurantId,
+          menuId: widget.menuId,
           rating: _rating,
           comment: comment,
         )
@@ -94,8 +106,8 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   Widget build(BuildContext context) {
     final bool canPost = _rating > 0;
 
-    return ChangeNotifierProvider(
-      create: (_) => AddReviewViewModel(),
+    return ChangeNotifierProvider<AddReviewViewModel>.value(
+      value: _vm,
       child: Consumer<AddReviewViewModel>(
         builder: (context, vm, _) {
           return Scaffold(
@@ -107,7 +119,10 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ReviewerInfoTile(
-                      reviewerName: widget.reviewerName,
+                      reviewerName: vm.reviewerName.isEmpty
+                          ? widget.reviewerName
+                          : vm.reviewerName,
+                      avatarImageUrl: vm.reviewerAvatarUrl,
                       avatarImagePath: widget.reviewerImagePath,
                     ),
                     const SizedBox(height: KleanSpacings.xl),

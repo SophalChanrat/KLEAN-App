@@ -7,6 +7,7 @@ class MenuInfo extends StatelessWidget {
   final String shortDescription;
   final double rating;
   final String price;
+  final String? originalPrice;
 
   const MenuInfo({
     super.key,
@@ -14,6 +15,7 @@ class MenuInfo extends StatelessWidget {
     required this.shortDescription,
     required this.rating,
     required this.price,
+    this.originalPrice,
   });
 
   @override
@@ -39,9 +41,44 @@ class MenuInfo extends StatelessWidget {
           const SizedBox(height: KleanSpacings.s),
           _buildInfoRow(context, FontAwesomeIcons.solidStar, '$rating'),
           const SizedBox(height: KleanSpacings.xs),
-          _buildInfoRow(context, FontAwesomeIcons.dollarSign, price),
+          _buildPriceRow(context),
         ],
       ),
+    );
+  }
+
+  Widget _buildPriceRow(BuildContext context) {
+    if (originalPrice == null || originalPrice == price) {
+      return _buildInfoRow(context, FontAwesomeIcons.dollarSign, price);
+    }
+
+    return Row(
+      children: [
+        SizedBox(
+          width: 16,
+          child: Icon(
+            FontAwesomeIcons.dollarSign,
+            size: 12,
+            color: KleanColors.primary,
+          ),
+        ),
+        const SizedBox(width: KleanSpacings.xs),
+        Text(
+          originalPrice!,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: KleanColors.textSecondary,
+            decoration: TextDecoration.lineThrough,
+          ),
+        ),
+        const SizedBox(width: KleanSpacings.xs),
+        Text(
+          price,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: KleanColors.primary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 

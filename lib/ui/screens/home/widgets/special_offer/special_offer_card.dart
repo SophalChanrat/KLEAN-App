@@ -9,6 +9,8 @@ class SpecialOfferItem {
   final List<Color> gradient;
   final Color badgeColor;
   final Color imageTint;
+  final String? restaurantId;
+  final String? menuItemId;
 
   const SpecialOfferItem({
     required this.title,
@@ -18,6 +20,8 @@ class SpecialOfferItem {
     required this.gradient,
     required this.badgeColor,
     required this.imageTint,
+    this.restaurantId,
+    this.menuItemId,
   });
 }
 

@@ -40,11 +40,36 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRouter.food,
-      builder: (context, state) => const FoodScreen(),
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return FoodScreen(
+          title: extra?['title']?.toString() ?? 'Food Item',
+          description:
+              extra?['description']?.toString() ?? 'No description available.',
+          imageUrl:
+              extra?['imageUrl']?.toString() ?? 'assets/images/restaurant_test.png',
+          price: (extra?['price'] is num)
+              ? (extra!['price'] as num).toDouble()
+              : double.tryParse(extra?['price']?.toString() ?? '') ?? 0,
+          initialFoodRating: (extra?['foodRating'] is num)
+              ? (extra!['foodRating'] as num).toDouble()
+              : double.tryParse(extra?['foodRating']?.toString() ?? '') ?? 0,
+          cookTime: extra?['cookTime']?.toString() ?? '10 - 20 mins',
+          restaurantId: extra?['restaurantId']?.toString(),
+          menuId: extra?['menuId']?.toString(),
+        );
+      },
     ),
     GoRoute(
       path: AppRouter.menu,
-      builder: (context, state) => const MenuListScreen(),
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return MenuListScreen(
+          restaurantId: extra?['restaurantId']?.toString(),
+          restaurantName: extra?['restaurantName']?.toString(),
+          promotedMenuItemId: extra?['menuItemId']?.toString(),
+        );
+      },
     ),
     GoRoute(
       path: AppRouter.profile,
@@ -55,7 +80,8 @@ final GoRouter router = GoRouter(
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
         return AddReviewScreen(
-          restaurantId: extra?['restaurantId'] as String?,
+          restaurantId: extra?['restaurantId']?.toString(),
+          menuId: extra?['menuId']?.toString(),
           restaurantName: extra?['restaurantName'] ?? 'Restaurant',
         );
       },

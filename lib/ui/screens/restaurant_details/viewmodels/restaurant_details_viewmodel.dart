@@ -34,6 +34,43 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  double? discountedPriceForMenu(Menu menu) {
+    final activeDiscounts = _promotions.where((promotion) {
+      final type = _normalizeType(promotion.promotionType ?? '');
+      if (type != 'menu_discount' && type != 'menudiscount') {
+        return false;
+      }
+
+      if (!_isPromotionActive(promotion)) {
+        return false;
+      }
+
+      final targetMenuId = (promotion.menuItemId ?? '').trim();
+      if (targetMenuId.isEmpty) {
+        return true;
+      }
+
+      final currentMenuId = (menu.menuId ?? '').trim();
+      return currentMenuId.isNotEmpty && currentMenuId == targetMenuId;
+    }).toList();
+
+    if (activeDiscounts.isEmpty) {
+      return null;
+    }
+
+    final bestDiscount = activeDiscounts
+        .map((promotion) => promotion.discountPercentage ?? 0)
+        .fold<double>(0, (maxValue, value) => value > maxValue ? value : maxValue);
+
+    if (bestDiscount <= 0) {
+      return null;
+    }
+
+    final discounted = menu.price * (1 - (bestDiscount / 100));
+    if (discounted < 0) return 0;
+    return double.parse(discounted.toStringAsFixed(2));
+  }
+
   RestaurantDetailsViewModel(this.restaurantId) {
     fetchAll();
   }
@@ -95,5 +132,21 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
     } catch (_) {
       // Distance remains unavailable if location is slow or denied.
     }
+  }
+
+  bool _isPromotionActive(Promotion promotion) {
+    if (promotion.status != PromotionStatus.active) return false;
+
+    final now = DateTime.now();
+    final start = promotion.startDate;
+    final end = promotion.endDate;
+
+    if (start != null && now.isBefore(start)) return false;
+    if (end != null && now.isAfter(end)) return false;
+    return true;
+  }
+
+  String _normalizeType(String value) {
+    return value.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
   }
 }

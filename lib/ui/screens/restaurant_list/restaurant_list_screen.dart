@@ -122,26 +122,21 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                           const SizedBox(height: KleanSpacings.l),
                       itemBuilder: (context, index) {
                         final Restaurant r = vm.restaurants[index];
-                        return GestureDetector(
-                          onTap: () {
-                            context.push(
-                              '${AppRouter.restaurantDetails}/${r.uid!}',
-                            );
+                        return RestaurantCard(
+                          name: r.name,
+                          shortDescription: r.description.isNotEmpty
+                              ? r.description
+                              : r.address,
+                            rating: vm.ratingFor(r),
+                          distance: vm.distanceFor(r.uid),
+                          priceRange: r.affordability ?? r.avgSetPrice ?? 'N/A',
+                          imageUrl: r.coverImageUrl ?? '',
+                          color: _colorForCategory(r.cuisineType),
+                          isFavourite: vm.isFavourite(r.uid),
+                          onFavouritePressed: () => vm.toggleFavourite(r.uid),
+                          onPressed: () {
+                            context.push('${AppRouter.restaurantDetails}/${r.uid!}');
                           },
-                          child: RestaurantCard(
-                            name: r.name,
-                            shortDescription: r.description.isNotEmpty
-                                ? r.description
-                                : r.address,
-                            rating: r.avgRating ?? 0.0,
-                            distance: vm.distanceFor(r.uid),
-                            priceRange:
-                                r.affordability ?? r.avgSetPrice ?? 'N/A',
-                            imageUrl: r.coverImageUrl ?? '',
-                            color: _colorForCategory(r.cuisineType),
-                            isFavourite: vm.isFavourite(r.uid),
-                            onFavouritePressed: () => vm.toggleFavourite(r.uid),
-                          ),
                         );
                       },
                     );

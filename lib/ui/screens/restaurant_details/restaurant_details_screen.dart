@@ -34,6 +34,7 @@ class _RestaurantDetailsView extends StatefulWidget {
 
 class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
   bool _didShowLocationDialog = false;
+  bool _isFavourite = false;
 
   @override
   void didChangeDependencies() {
@@ -89,25 +90,66 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(24),
-                      bottomRight: Radius.circular(24),
-                    ),
-                    child: isNetwork
-                        ? Image.network(
-                            r.coverImageUrl!,
-                            width: double.infinity,
-                            height: 220,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _imagePlaceholder(),
-                          )
-                        : Image.asset(
-                            'assets/images/restaurant_test.png',
-                            width: double.infinity,
-                            height: 220,
-                            fit: BoxFit.cover,
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                          bottomLeft: Radius.circular(24),
+                          bottomRight: Radius.circular(24),
+                        ),
+                        child: isNetwork
+                            ? Image.network(
+                                r.coverImageUrl!,
+                                width: double.infinity,
+                                height: 220,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                              )
+                            : Image.asset(
+                                'assets/images/restaurant_test.png',
+                                width: double.infinity,
+                                height: 220,
+                                fit: BoxFit.cover,
+                              ),
+                      ),
+                      Positioned(
+                        top: KleanSpacings.s,
+                        left: KleanSpacings.s,
+                        child: Material(
+                          color: Colors.transparent,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                            color: KleanColors.textPrimary,
+                            onPressed: () => context.pop(),
                           ),
+                        ),
+                      ),
+                      Positioned(
+                        top: KleanSpacings.s,
+                        right: KleanSpacings.s,
+                        child: Material(
+                          color: Colors.transparent,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            icon: Icon(
+                              _isFavourite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: 22,
+                            ),
+                            color: _isFavourite
+                                ? KleanColors.primary
+                                : Colors.black,
+                            onPressed: () {
+                              setState(() {
+                                _isFavourite = !_isFavourite;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   Padding(
                     padding: const EdgeInsets.all(KleanSpacings.m),
@@ -168,7 +210,12 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                           },
                         ),
                         Offer(offerCount: vm.promotions.length),
-                        MenuTile(menus: vm.menus),
+                        MenuTile(
+                          menus: vm.menus,
+                          restaurantId: r.uid,
+                          restaurantName: r.name,
+                          discountedPriceForMenu: vm.discountedPriceForMenu,
+                        ),
                       ],
                     ),
                   ),

@@ -1,60 +1,135 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:klean_app/data/repository/restuarant_repository.dart';
+import 'package:klean_app/models/menu.dart';
+import 'package:klean_app/models/promotion.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class MenuListScreen extends StatefulWidget {
-  const MenuListScreen({super.key});
+  final String? restaurantId;
+  final String? restaurantName;
+  final String? promotedMenuItemId;
+
+  const MenuListScreen({
+    super.key,
+    this.restaurantId,
+    this.restaurantName,
+    this.promotedMenuItemId,
+  });
 
   @override
   State<MenuListScreen> createState() => _MenuListScreenState();
 }
 
 class _MenuListScreenState extends State<MenuListScreen> {
+  final RestaurantRepository _repository = RestaurantRepository();
   final Set<int> _favouriteIndexes = <int>{};
+  List<Menu> _menus = const [];
+  List<Promotion> _promotions = const [];
+  bool _isLoading = false;
+  String? _errorMessage;
 
-  final List<Map<String, dynamic>> _dummyMenus = [
-    {
-      'name': 'Roasted Veggie Bowl',
-      'shortDescription': 'A hearty bowl filled with roasted...',
-      'rating': 4.5,
-      'price': '8',
-      'imageUrl': 'assets/images/restaurant_image/image.png',
-      'color': Colors.amber,
-    },
-    {
-      'name': 'Vegan Breakfast Plate',
-      'shortDescription': 'A nutritious mix of scrambled tofu...',
-      'rating': 4.5,
-      'price': '10.00',
-      'imageUrl': 'assets/images/restaurant_image/image copy.png',
-      'color': Colors.green.shade700,
-    },
-    {
-      'name': 'Avocado & Egg Brunch Plate',
-      'shortDescription': 'Creamy avocado slices paired...',
-      'rating': 4.5,
-      'price': '5.50',
-      'imageUrl': 'assets/images/restaurant_image/image copy 2.png',
-      'color': Colors.brown.shade400,
-    },
-    {
-      'name': 'Green Goddess Veggie Plate',
-      'shortDescription': 'A vibrant dish featuring avocado...',
-      'rating': 4.5,
-      'price': '8.80',
-      'imageUrl': 'assets/images/restaurant_image/image copy 3.png',
-      'color': Colors.lightGreenAccent.shade400,
-    },
-    {
-      'name': 'Veggie Wrap Roll',
-      'shortDescription': 'A fresh whole-wheat wrap stuffed...',
-      'rating': 4.5,
-      'price': '9.00',
-      'imageUrl': 'assets/images/restaurant_image/image copy 4.png',
-      'color': Colors.purpleAccent,
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchMenus();
+  }
+
+  Future<void> _fetchMenus() async {
+    final restaurantId = widget.restaurantId;
+    if (restaurantId == null || restaurantId.isEmpty) {
+      setState(() {
+        _menus = const [];
+        _errorMessage = 'Restaurant is missing.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final items = await _repository.getMenuByRestaurant(restaurantId);
+      final promotions = await _repository.getPromotionsByRestaurant(restaurantId);
+      setState(() {
+        _menus = items;
+        _promotions = promotions;
+      });
+    } catch (_) {
+      setState(() {
+        _errorMessage = 'Failed to load menu.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  double? _discountedPriceFor(Menu menu) {
+    final activeDiscountPromotions = _promotions.where((promotion) {
+      final normalizedType = (promotion.promotionType ?? '')
+          .trim()
+          .toLowerCase()
+          .replaceAll('-', '_')
+          .replaceAll(' ', '_');
+
+      if (normalizedType != 'menu_discount' && normalizedType != 'menudiscount') {
+        return false;
+      }
+
+      if (promotion.status != PromotionStatus.active) {
+        return false;
+      }
+
+      final now = DateTime.now();
+      if (promotion.startDate != null && now.isBefore(promotion.startDate!)) {
+        return false;
+      }
+      if (promotion.endDate != null && now.isAfter(promotion.endDate!)) {
+        return false;
+      }
+
+      final targetMenuId = (promotion.menuItemId ?? '').trim();
+      if (targetMenuId.isEmpty) return true;
+
+      final currentMenuId = (menu.menuId ?? '').trim();
+      return currentMenuId.isNotEmpty && currentMenuId == targetMenuId;
+    }).toList();
+
+    if (activeDiscountPromotions.isEmpty) return null;
+
+    final bestDiscount = activeDiscountPromotions
+        .map((promotion) => promotion.discountPercentage ?? 0)
+        .fold<double>(0, (maxValue, value) => value > maxValue ? value : maxValue);
+
+    if (bestDiscount <= 0) return null;
+
+    final discounted = menu.price * (1 - (bestDiscount / 100));
+    if (discounted < 0) return 0;
+    return double.parse(discounted.toStringAsFixed(2));
+  }
+
+  Color _colorForMenu(String? category) {
+    switch ((category ?? '').toLowerCase()) {
+      case 'drink':
+      case 'beverage':
+        return Colors.lightBlue;
+      case 'dessert':
+        return Colors.pinkAccent;
+      case 'main':
+      case 'main_course':
+        return Colors.orange;
+      default:
+        return Colors.amber;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +154,9 @@ class _MenuListScreenState extends State<MenuListScreen> {
                     ),
                     const SizedBox(width: KleanSpacings.s),
                     Text(
-                      'Menu',
+                      widget.restaurantName?.trim().isNotEmpty == true
+                          ? '${widget.restaurantName} Menu'
+                          : 'Menu',
                       style: KleanTextStyles.heading.copyWith(
                         fontWeight: FontWeight.bold,
                         color: KleanColors.textPrimary,
@@ -99,38 +176,100 @@ class _MenuListScreenState extends State<MenuListScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(KleanSpacings.l),
-                  child: Column(
-                    children: List.generate(_dummyMenus.length, (index) {
-                      final menu = _dummyMenus[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: KleanSpacings.l),
-                        child: MenuCard(
-                          name: menu['name'],
-                          shortDescription: menu['shortDescription'],
-                          rating: menu['rating'],
-                          price: menu['price'],
-                          imageUrl: menu['imageUrl'],
-                          color: menu['color'],
-                          isFavourite: _favouriteIndexes.contains(index),
-                          onFavouritePressed: () {
-                            setState(() {
-                              if (_favouriteIndexes.contains(index)) {
-                                _favouriteIndexes.remove(index);
-                              } else {
-                                _favouriteIndexes.add(index);
-                              }
-                            });
-                          },
-                        ),
-                      );
-                    }),
-                  ),
+                  child: _buildBody(),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _errorMessage!,
+              style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+            ),
+            const SizedBox(height: KleanSpacings.s),
+            TextButton(onPressed: _fetchMenus, child: const Text('Retry')),
+          ],
+        ),
+      );
+    }
+
+    if (_menus.isEmpty) {
+      return Center(
+        child: Text(
+          'No menu items found.',
+          style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+        ),
+      );
+    }
+
+    return Column(
+      children: List.generate(_menus.length, (index) {
+        final menu = _menus[index];
+        final discounted = _discountedPriceFor(menu);
+        final originalPrice = menu.price.toStringAsFixed(menu.price % 1 == 0 ? 0 : 2);
+        final discountedPrice = (discounted ?? menu.price)
+            .toStringAsFixed(((discounted ?? menu.price) % 1 == 0) ? 0 : 2);
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: KleanSpacings.l),
+          child: MenuCard(
+            name: menu.itemName,
+            shortDescription: menu.description.isNotEmpty
+                ? menu.description
+                : (menu.category ?? 'Menu item'),
+            rating: 4.5,
+            discountedPrice: discountedPrice,
+            originalPrice: discounted == null ? null : originalPrice,
+            imageUrl: (menu.imageUrl?.trim().isNotEmpty ?? false)
+                ? menu.imageUrl!
+                : 'assets/images/restaurant_test.png',
+            color: _colorForMenu(menu.category),
+            isFavourite: _favouriteIndexes.contains(index),
+            onTap: () {
+              context.push(
+                AppRouter.food,
+                extra: {
+                  'title': menu.itemName,
+                  'description': menu.description.isNotEmpty
+                      ? menu.description
+                      : (menu.category ?? 'Menu item'),
+                  'imageUrl': (menu.imageUrl?.trim().isNotEmpty ?? false)
+                      ? menu.imageUrl!
+                      : 'assets/images/restaurant_test.png',
+                  'price': discounted ?? menu.price,
+                  'foodRating': 0.0,
+                  'cookTime': '10 - 20 mins',
+                  'restaurantId': widget.restaurantId,
+                  'menuId': menu.menuId,
+                },
+              );
+            },
+            onFavouritePressed: () {
+              setState(() {
+                if (_favouriteIndexes.contains(index)) {
+                  _favouriteIndexes.remove(index);
+                } else {
+                  _favouriteIndexes.add(index);
+                }
+              });
+            },
+          ),
+        );
+      }),
     );
   }
 }

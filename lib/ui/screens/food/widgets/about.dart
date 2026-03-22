@@ -2,11 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class About extends StatelessWidget {
-  const About({super.key});
+  final String title;
+  final String description;
+  final double rating;
+
+  const About({
+    super.key,
+    required this.title,
+    required this.description,
+    this.rating = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return  Padding(
+    return Padding(
       padding: const EdgeInsets.all(KleanSpacings.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -14,12 +23,25 @@ class About extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Dumpling", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: KleanColors.primary)),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: KleanColors.primary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               Row(
                 children: [
                   Icon(Icons.star, color: KleanColors.primary, size: 16),
                   SizedBox(width: KleanSpacings.xs),
-                  Text("4.8", style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary)),
+                  Text(
+                    rating.toStringAsFixed(1),
+                    style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary),
+                  ),
                 ],
               )
             ],
@@ -32,8 +54,9 @@ class About extends StatelessWidget {
               SizedBox(height: KleanSpacings.s),
               Center(
                 child: Text(
-                  "This is a good food",
+                  description,
                   style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],

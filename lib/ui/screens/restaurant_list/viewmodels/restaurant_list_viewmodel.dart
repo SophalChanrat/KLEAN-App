@@ -12,11 +12,22 @@ class RestaurantListViewModel extends ChangeNotifier {
   String? _errorMessage;
   final Set<String> _favouriteUids = {};
   final Map<String, double> _distanceByUid = {};
+  final Map<String, double> _ratingByUid = {};
+  int _ratingLoadVersion = 0;
 
   List<Restaurant> get restaurants => _restaurants;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   double distanceFor(String? uid) => uid == null ? 0.0 : (_distanceByUid[uid] ?? 0.0);
+  double ratingFor(Restaurant restaurant) {
+    final uid = restaurant.uid;
+    final raw = uid == null || uid.isEmpty
+        ? (restaurant.avgRating ?? 0.0)
+        : (_ratingByUid[uid] ?? (restaurant.avgRating ?? 0.0));
+
+    if (!raw.isFinite || raw < 0) return 0.0;
+    return raw;
+  }
 
   bool isFavourite(String? uid) => uid != null && _favouriteUids.contains(uid);
 
@@ -38,6 +49,7 @@ class RestaurantListViewModel extends ChangeNotifier {
     try {
       _restaurants = await _repository.getRestaurantsByCategory(category);
       await _updateDistances();
+      _refreshRatingsInBackground();
 
       _restaurants.sort((a, b) {
         final da = distanceFor(a.uid);
@@ -71,5 +83,32 @@ class RestaurantListViewModel extends ChangeNotifier {
         _distanceByUid[uid] = distance;
       }
     }
+  }
+
+  Future<void> _refreshRatingsInBackground() async {
+    final currentVersion = ++_ratingLoadVersion;
+    final Map<String, double> fetchedRatings = {};
+
+    for (final restaurant in _restaurants) {
+      final uid = restaurant.uid;
+      if (uid == null || uid.isEmpty) continue;
+
+      try {
+        final reviews = await _repository.getReviewsByRestaurant(uid);
+        if (reviews.isEmpty) continue;
+
+        final total = reviews.fold<int>(0, (sum, review) => sum + review.rating);
+        fetchedRatings[uid] = total / reviews.length;
+      } catch (_) {
+        // Keep fallback rating from restaurant document if review fetch fails.
+      }
+    }
+
+    if (currentVersion != _ratingLoadVersion) return;
+
+    _ratingByUid
+      ..clear()
+      ..addAll(fetchedRatings);
+    notifyListeners();
   }
 }

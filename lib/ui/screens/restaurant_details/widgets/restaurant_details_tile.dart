@@ -21,7 +21,10 @@ class RestaurantDetailsTile extends StatelessWidget {
                 children: [
                   Icon(Icons.star, color: KleanColors.primary, size: 16),
                   SizedBox(width: KleanSpacings.xs),
-                  Text("$rating", style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary)),
+                  Text(
+                    rating.toStringAsFixed(1),
+                    style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary),
+                  ),
                 ],
               )
             ],
