@@ -26,7 +26,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
 
     try {
       final promotions = await _repository.getLatestPromotions(limit: 3);
-      _offers = _mapPromotionsToOffers(promotions);
+      _offers = _mapPromotionsToOffers(promotions).take(3).toList();
     } catch (_) {
       _errorMessage = 'Unable to load special offers.';
     } finally {

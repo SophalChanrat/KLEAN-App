@@ -83,6 +83,9 @@ class SpecialOffersViewModel extends ChangeNotifier {
         final restaurantId = (promotion.restaurantId ?? '').trim();
         return restaurantId.isNotEmpty && _isValidPromotion(promotion);
       }).toList();
+
+      final ratingByRestaurantId = await _buildRatingMap(validPromotions, restaurantById);
+
       final palette = <Color>[
         const Color(0xFFFF4848),
         const Color(0xFF00CBE5),
@@ -110,7 +113,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
           name: restaurant?.name.isNotEmpty == true
               ? restaurant!.name
               : (promotion.title.trim().isEmpty ? 'Special Offer' : promotion.title.trim()),
-          rating: restaurant?.avgRating ?? 0.0,
+          rating: ratingByRestaurantId[promotion.restaurantId ?? ''] ?? 0.0,
           distance: distance,
           priceRange: restaurant?.affordability ?? restaurant?.avgSetPrice ?? 'N/A',
           imageUrl: (restaurant?.coverImageUrl?.trim().isNotEmpty ?? false)
@@ -176,6 +179,43 @@ class SpecialOffersViewModel extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<Map<String, double>> _buildRatingMap(
+    List<Promotion> promotions,
+    Map<String, Restaurant> restaurantById,
+  ) async {
+    final Map<String, double> ratingByRestaurantId = {};
+    final uniqueRestaurantIds = promotions
+        .map((promotion) => (promotion.restaurantId ?? '').trim())
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    for (final restaurantId in uniqueRestaurantIds) {
+      final fallback = _sanitizeRating(restaurantById[restaurantId]?.avgRating ?? 0.0);
+      var resolved = fallback;
+
+      if (fallback <= 0) {
+        try {
+          final reviews = await _repository.getReviewsByRestaurant(restaurantId);
+          if (reviews.isNotEmpty) {
+            final total = reviews.fold<int>(0, (sum, review) => sum + review.rating);
+            resolved = _sanitizeRating(total / reviews.length);
+          }
+        } catch (_) {
+          // Keep fallback if review read fails.
+        }
+      }
+
+      ratingByRestaurantId[restaurantId] = resolved;
+    }
+
+    return ratingByRestaurantId;
+  }
+
+  double _sanitizeRating(double value) {
+    if (!value.isFinite || value < 0) return 0.0;
+    return value;
   }
 
   bool _isValidPromotion(Promotion promotion) {

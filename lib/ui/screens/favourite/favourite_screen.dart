@@ -20,6 +20,16 @@ class FavouriteScreen extends StatefulWidget {
 class _FavouriteScreenState extends State<FavouriteScreen> {
   int _selectedTabIndex = 0;
   final List<String> _tabs = ['Menu', 'Restaurant'];
+
+  double _asDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
+  }
+
+  Color _asColor(dynamic value) {
+    if (value is Color) return value;
+    return Colors.amber;
+  }
   
   @override
   Widget build(BuildContext context) {
@@ -87,12 +97,13 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                 itemBuilder: (context, index) {
                                   final menu = vm.favouriteMenus[index];
                                   return MenuCard(
-                                    name: menu['name'],
-                                    shortDescription: menu['shortDescription'],
-                                    rating: menu['rating'],
-                                    price: menu['price'],
-                                    imageUrl: menu['imageUrl'],
-                                    color: menu['color'],
+                                    name: (menu['name'] ?? 'Menu').toString(),
+                                    shortDescription: (menu['shortDescription'] ?? '').toString(),
+                                    rating: _asDouble(menu['rating']),
+                                    discountedPrice: (menu['discountedPrice'] ?? menu['price'] ?? '0').toString(),
+                                    originalPrice: menu['originalPrice']?.toString(),
+                                    imageUrl: (menu['imageUrl'] ?? 'assets/images/restaurant_test.png').toString(),
+                                    color: _asColor(menu['color']),
                                     isFavourite: true,
                                     onFavouritePressed: () => vm.toggleMenuFavourite(menu),
                                   );
@@ -126,6 +137,11 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                     color: Colors.amber, // Fallback color
                                     isFavourite: true,
                                     onFavouritePressed: () => vm.toggleRestaurantFavourite(r),
+                                    onPressed: () {
+                                      final id = r.uid;
+                                      if (id == null || id.isEmpty) return;
+                                      context.push(AppRouter.restaurantDetailsById(id));
+                                    },
                                   );
                                 },
                               );

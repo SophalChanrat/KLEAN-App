@@ -74,7 +74,7 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
   Widget build(BuildContext context) {
     return Consumer<SpecialOffersViewModel>(
       builder: (context, vm, _) {
-        final offers = vm.offers;
+        final offers = vm.offers.take(3).toList();
 
         if (_currentIndex >= offers.length && offers.isNotEmpty) {
           _currentIndex = 0;

@@ -22,6 +22,11 @@ class SpecialOfferCard extends StatelessWidget {
     required this.discount,
   });
 
+  String get _formattedRating {
+    final safe = (!rating.isFinite || rating < 0) ? 0.0 : rating;
+    return safe.toStringAsFixed(1);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -111,7 +116,7 @@ class SpecialOfferCard extends StatelessWidget {
                         _buildInfoRow(
                           context,
                           FontAwesomeIcons.solidStar,
-                          '$rating',
+                          _formattedRating,
                         ),
                         const SizedBox(height: KleanSpacings.xs),
                         _buildInfoRow(
