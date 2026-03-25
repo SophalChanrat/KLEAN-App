@@ -1,0 +1,233 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:klean_app/models/user_preference.dart';
+import 'package:klean_app/router/app_router.dart';
+import 'package:klean_app/services/recommendation.dart';
+import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/actions/button.dart';
+
+class UserPreferencesIntroScreen extends StatefulWidget {
+  const UserPreferencesIntroScreen({super.key});
+
+  @override
+  State<UserPreferencesIntroScreen> createState() =>
+      _UserPreferencesIntroScreenState();
+}
+
+class _UserPreferencesIntroScreenState extends State<UserPreferencesIntroScreen> {
+  final RecommendationService _recommendationService = RecommendationService();
+
+  final Set<String> _selectedCuisines = {};
+  final Set<String> _selectedAmbience = {};
+  final Set<String> _selectedFeatures = {};
+  String _budgetTier = 'medium';
+  double _maxDistance = 5;
+  bool _isSaving = false;
+
+  Future<void> _submitPreferences() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || _isSaving) {
+      return;
+    }
+
+    if (_selectedCuisines.isEmpty || _selectedAmbience.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select at least one cuisine and one vibe.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final preference = UserPreference(
+        userId: user.uid,
+        preferredCuisines: _selectedCuisines.toList(),
+        preferredAmbience: _selectedAmbience.toList(),
+        budgetTier: _budgetTier,
+        favoriteFeatures: _selectedFeatures.toList(),
+        maxDistance: _maxDistance,
+      );
+
+      await _recommendationService.saveUserPreference(preference);
+
+      if (!mounted) {
+        return;
+      }
+
+      context.go(AppRouter.home);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to save preferences. Try again.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
+  }
+
+  Widget _chipSection({
+    required String title,
+    required List<String> options,
+    required Set<String> selected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: KleanTextStyles.body.copyWith(
+            fontWeight: FontWeight.w600,
+            color: KleanColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: KleanSpacings.s),
+        Wrap(
+          spacing: KleanSpacings.xs,
+          runSpacing: KleanSpacings.xs,
+          children: options.map((option) {
+            final isSelected = selected.contains(option);
+            return FilterChip(
+              selected: isSelected,
+              label: Text(option),
+              selectedColor: KleanColors.primary.withAlpha(80),
+              checkmarkColor: KleanColors.textPrimary,
+              onSelected: (value) {
+                setState(() {
+                  if (value) {
+                    selected.add(option);
+                  } else {
+                    selected.remove(option);
+                  }
+                });
+              },
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: KleanColors.textWhite,
+      appBar: AppBar(
+        title: const Text('Your Dining Preferences'),
+        backgroundColor: KleanColors.textWhite,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(KleanSpacings.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(KleanSpacings.m),
+                decoration: BoxDecoration(
+                  color: KleanColors.primary.withAlpha(35),
+                  borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Help us personalize your recommendations',
+                      style: KleanTextStyles.heading.copyWith(fontSize: 24),
+                    ),
+                    const SizedBox(height: KleanSpacings.s),
+                    Text(
+                      'Pick your favorite cuisines, vibes, budget, and must-have features.',
+                      style: KleanTextStyles.label.copyWith(
+                        color: KleanColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: KleanSpacings.l),
+              _chipSection(
+                title: 'Favorite Categories',
+                options: UserPreference.cuisineTypes,
+                selected: _selectedCuisines,
+              ),
+              const SizedBox(height: KleanSpacings.l),
+              _chipSection(
+                title: 'Vibe',
+                options: UserPreference.ambienceTypes,
+                selected: _selectedAmbience,
+              ),
+              const SizedBox(height: KleanSpacings.l),
+              _chipSection(
+                title: 'Features You Care About',
+                options: UserPreference.featureOptions,
+                selected: _selectedFeatures,
+              ),
+              const SizedBox(height: KleanSpacings.l),
+              Text(
+                'Budget',
+                style: KleanTextStyles.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: KleanColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: KleanSpacings.s),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment<String>(value: 'low', label: Text('Low')),
+                  ButtonSegment<String>(value: 'medium', label: Text('Medium')),
+                  ButtonSegment<String>(value: 'high', label: Text('High')),
+                ],
+                selected: {_budgetTier},
+                onSelectionChanged: (value) {
+                  setState(() {
+                    _budgetTier = value.first;
+                  });
+                },
+              ),
+              const SizedBox(height: KleanSpacings.l),
+              Text(
+                'Max distance: ${_maxDistance.round()} km',
+                style: KleanTextStyles.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: KleanColors.textPrimary,
+                ),
+              ),
+              Slider(
+                value: _maxDistance,
+                min: 1,
+                max: 30,
+                divisions: 29,
+                label: '${_maxDistance.round()} km',
+                activeColor: KleanColors.primary,
+                onChanged: (value) {
+                  setState(() {
+                    _maxDistance = value;
+                  });
+                },
+              ),
+              const SizedBox(height: KleanSpacings.m),
+              AppButton(
+                text: _isSaving ? 'Saving...' : 'Save & Continue',
+                onPressed: _isSaving ? () {} : _submitPreferences,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
