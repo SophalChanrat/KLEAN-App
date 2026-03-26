@@ -21,13 +21,34 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
   int _selectedTabIndex = 0;
   final List<String> _tabs = ['Menu', 'Restaurant'];
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<FavouriteViewModel>().loadFavourites();
+    });
+  }
+
   double _asDouble(dynamic value) {
     if (value is num) return value.toDouble();
     return double.tryParse(value?.toString() ?? '') ?? 0.0;
   }
 
+  String? _asNullableText(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
+  }
+
   Color _asColor(dynamic value) {
     if (value is Color) return value;
+    if (value is int) return Color(value);
+    if (value is num) return Color(value.toInt());
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null) return Color(parsed);
+    }
     return Colors.amber;
   }
   
@@ -101,10 +122,32 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                     shortDescription: (menu['shortDescription'] ?? '').toString(),
                                     rating: _asDouble(menu['rating']),
                                     discountedPrice: (menu['discountedPrice'] ?? menu['price'] ?? '0').toString(),
-                                    originalPrice: menu['originalPrice']?.toString(),
+                                    originalPrice: _asNullableText(menu['originalPrice']),
                                     imageUrl: (menu['imageUrl'] ?? 'assets/images/restaurant_test.png').toString(),
                                     color: _asColor(menu['color']),
                                     isFavourite: true,
+                                    onTap: () async {
+                                      await context.push(
+                                        AppRouter.food,
+                                        extra: {
+                                          'title': (menu['name'] ?? 'Menu').toString(),
+                                          'description':
+                                              (menu['shortDescription'] ?? '').toString(),
+                                          'imageUrl':
+                                              (menu['imageUrl'] ?? 'assets/images/restaurant_test.png')
+                                                  .toString(),
+                                          'price': _asDouble(
+                                            menu['price'] ?? menu['discountedPrice'],
+                                          ),
+                                          'foodRating': _asDouble(menu['rating']),
+                                          'cookTime': '10 - 20 mins',
+                                          'restaurantId': menu['restaurantId']?.toString(),
+                                          'menuId': menu['menuId']?.toString(),
+                                        },
+                                      );
+                                      if (!context.mounted) return;
+                                      await vm.loadFavourites();
+                                    },
                                     onFavouritePressed: () => vm.toggleMenuFavourite(menu),
                                   );
                                 },
@@ -130,17 +173,22 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                   return RestaurantCard(
                                     name: r.name,
                                     shortDescription: r.description.isNotEmpty ? r.description : r.address,
-                                    rating: r.avgRating ?? 0.0,
-                                    distance: 0.0,
+                                    rating: vm.ratingForRestaurant(
+                                      r.uid,
+                                      fallback: r.avgRating ?? 0.0,
+                                    ),
+                                    distance: vm.distanceForRestaurant(r.uid),
                                     priceRange: r.affordability ?? r.avgSetPrice ?? 'N/A',
                                     imageUrl: r.coverImageUrl ?? '',
                                     color: Colors.amber, // Fallback color
                                     isFavourite: true,
                                     onFavouritePressed: () => vm.toggleRestaurantFavourite(r),
-                                    onPressed: () {
+                                    onPressed: () async {
                                       final id = r.uid;
                                       if (id == null || id.isEmpty) return;
-                                      context.push(AppRouter.restaurantDetailsById(id));
+                                      await context.push(AppRouter.restaurantDetailsById(id));
+                                      if (!context.mounted) return;
+                                      await vm.loadFavourites();
                                     },
                                   );
                                 },

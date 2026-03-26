@@ -170,7 +170,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ),
                               ),
                             const SizedBox(height: KleanSpacings.xl),
-                            const BudgetInput(),
+                            BudgetInput(
+                              controller: _viewModel.budgetController,
+                              onSubmitted: (value) async {
+                                final success = await _viewModel.setBudgetFromInput(value);
+                                if (!context.mounted) return;
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      success
+                                          ? (value.trim().isEmpty
+                                              ? 'Budget cleared.'
+                                              : 'Budget saved.')
+                                          : 'Please enter a valid budget amount.',
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                             const SizedBox(height: 100),
                           ],
                         ),

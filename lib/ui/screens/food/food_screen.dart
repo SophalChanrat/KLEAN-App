@@ -3,9 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/review.dart' as model;
 import 'package:klean_app/router/app_router.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:klean_app/ui/screens/food/widgets/about.dart';
 import 'package:klean_app/ui/screens/food/widgets/cook_time.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
+import 'package:klean_app/ui/theme/theme.dart';
+import 'package:provider/provider.dart';
 
 class FoodScreen extends StatefulWidget {
   final String title;
@@ -93,6 +96,21 @@ class _FoodScreenState extends State<FoodScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final favouriteVm = context.watch<FavouriteViewModel>();
+    final favouriteMenu = <String, dynamic>{
+      'name': widget.title,
+      'shortDescription': widget.description,
+      'rating': _foodRating,
+      'discountedPrice': widget.price.toStringAsFixed(widget.price % 1 == 0 ? 0 : 2),
+      'originalPrice': null,
+      'imageUrl': widget.imageUrl,
+      'color': Colors.amber,
+      'restaurantId': widget.restaurantId,
+      'menuId': widget.menuId,
+      'price': widget.price,
+    };
+    final isFavourite = favouriteVm.isMenuFavourite(favouriteMenu);
+
     final screenHeight = MediaQuery.of(context).size.height;
     const bottomPanelHeightFactor = 0.62;
     final bottomPanelTop = screenHeight * (1 - bottomPanelHeightFactor);
@@ -133,8 +151,12 @@ class _FoodScreenState extends State<FoodScreen> {
                     onTap: () {
                       context.pop();
                     },
+                    color: Colors.black
                   ),
-                  _iconCircle(Icons.favorite_border),
+                  _iconCircle(
+                    isFavourite ? Icons.favorite : Icons.favorite_border,
+                    onTap: () => favouriteVm.toggleMenuFavourite(favouriteMenu),
+                  ),
                 ],
               ),
             ),
@@ -229,7 +251,7 @@ class _FoodScreenState extends State<FoodScreen> {
     );
   }
 
-  static Widget _iconCircle(IconData icon, {VoidCallback? onTap}) {
+  static Widget _iconCircle(IconData icon, {Color color = KleanColors.primary,VoidCallback? onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -240,7 +262,7 @@ class _FoodScreenState extends State<FoodScreen> {
           color: Colors.white.withOpacity(0.9),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 18, color: Colors.black87),
+        child: Icon(icon, size: 18, color: color),
       ),
     );
   }

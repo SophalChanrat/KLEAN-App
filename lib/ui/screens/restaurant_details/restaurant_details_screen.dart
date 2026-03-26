@@ -10,6 +10,7 @@ import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/dialogs/location_permission_dialog.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantDetailsScreen extends StatelessWidget {
@@ -34,7 +35,6 @@ class _RestaurantDetailsView extends StatefulWidget {
 
 class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
   bool _didShowLocationDialog = false;
-  bool _isFavourite = false;
 
   @override
   void didChangeDependencies() {
@@ -52,6 +52,8 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
   Widget build(BuildContext context) {
     return Consumer<RestaurantDetailsViewModel>(
       builder: (context, vm, _) {
+        final favouriteVm = context.watch<FavouriteViewModel>();
+
         if (vm.isLoading) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
@@ -82,6 +84,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
             body: Center(child: Text('Restaurant not found.')),
           );
         }
+        final isFavourite = favouriteVm.isRestaurantFavourite(r);
 
         final bool isNetwork = (r.coverImageUrl ?? '').startsWith('http');
 
@@ -133,19 +136,15 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                           shape: const CircleBorder(),
                           child: IconButton(
                             icon: Icon(
-                              _isFavourite
+                              isFavourite
                                   ? Icons.favorite
                                   : Icons.favorite_border,
                               size: 22,
                             ),
-                            color: _isFavourite
+                            color: isFavourite
                                 ? KleanColors.primary
                                 : Colors.black,
-                            onPressed: () {
-                              setState(() {
-                                _isFavourite = !_isFavourite;
-                              });
-                            },
+                            onPressed: () => favouriteVm.toggleRestaurantFavourite(r),
                           ),
                         ),
                       ),

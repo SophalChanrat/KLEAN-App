@@ -1,37 +1,100 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:klean_app/services/budget_service.dart';
 import 'package:klean_app/services/recent_search_service.dart';
 import 'package:klean_app/services/search_service.dart';
 
 class ExploreSearchViewModel extends ChangeNotifier {
-  static const int _maxRecentItems = 8;
+  static const int _maxRecentItems = 3;
 
   final SearchService _searchService;
   final RecentSearchService _recentSearchService;
+  final BudgetService _budgetService;
 
   ExploreSearchViewModel({
     SearchService? searchService,
     RecentSearchService? recentSearchService,
+    BudgetService? budgetService,
   })  : _searchService = searchService ?? SearchService(),
-        _recentSearchService = recentSearchService ?? RecentSearchService();
+        _recentSearchService = recentSearchService ?? RecentSearchService(),
+        _budgetService = budgetService ?? BudgetService();
 
   final TextEditingController searchController = TextEditingController();
+  final TextEditingController budgetController = TextEditingController();
 
   Timer? _searchDebounce;
   bool _isSearching = false;
   bool _isInitialized = false;
   List<SearchResultItem> _results = const [];
   List<String> _recentSearches = const [];
+  double? _budget;
 
   bool get isSearching => _isSearching;
   List<SearchResultItem> get results => _results;
   List<String> get recentSearches => _recentSearches;
+  double? get budget => _budget;
 
   Future<void> initialize() async {
     if (_isInitialized) return;
     _isInitialized = true;
     await loadRecentSearches();
+    await loadBudget();
+  }
+
+  Future<void> loadBudget() async {
+    try {
+      final value = await _budgetService.getBudget();
+      _budget = value;
+      budgetController.text = value == null ? '' : _formatBudget(value);
+    } catch (_) {
+      _budget = null;
+      budgetController.text = '';
+    }
+
+    notifyListeners();
+
+    final activeQuery = searchController.text.trim();
+    if (activeQuery.isNotEmpty) {
+      await runSearch(activeQuery);
+    }
+  }
+
+  Future<bool> setBudgetFromInput(String rawInput) async {
+    final parsed = _parseBudget(rawInput);
+    if (parsed == null) {
+      if (rawInput.trim().isEmpty) {
+        _budget = null;
+        budgetController.text = '';
+        notifyListeners();
+        final activeQuery = searchController.text.trim();
+        if (activeQuery.isNotEmpty) {
+          await runSearch(activeQuery);
+        }
+        await _budgetService.clearBudget();
+        return true;
+      }
+
+      budgetController.text = _budget == null ? '' : _formatBudget(_budget!);
+      notifyListeners();
+      return false;
+    }
+
+    _budget = parsed;
+    budgetController.text = _formatBudget(parsed);
+    notifyListeners();
+
+    final activeQuery = searchController.text.trim();
+    if (activeQuery.isNotEmpty) {
+      await runSearch(activeQuery);
+    }
+
+    try {
+      await _budgetService.setBudget(parsed);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   void onSearchChanged(String query) {
@@ -44,7 +107,7 @@ class ExploreSearchViewModel extends ChangeNotifier {
   Future<void> loadRecentSearches() async {
     try {
       final values = await _recentSearchService.getRecentSearches();
-      _recentSearches = values;
+      _recentSearches = values.take(_maxRecentItems).toList();
     } catch (_) {
       _recentSearches = const [];
     }
@@ -93,7 +156,10 @@ class ExploreSearchViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final matches = await _searchService.searchAll(trimmed);
+      final matches = await _searchService.searchAll(
+        trimmed,
+        maxBudget: _budget,
+      );
       _results = matches;
     } catch (_) {
       _results = const [];
@@ -151,10 +217,27 @@ class ExploreSearchViewModel extends ChangeNotifier {
     return 'Restaurant';
   }
 
+  String _formatBudget(double value) {
+    return value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+  }
+
+  double? _parseBudget(String input) {
+    final cleaned = input.replaceAll(RegExp(r'[^0-9.]'), '').trim();
+    if (cleaned.isEmpty) return null;
+
+    final parsed = double.tryParse(cleaned);
+    if (parsed == null || !parsed.isFinite || parsed < 0) {
+      return null;
+    }
+
+    return parsed;
+  }
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
     searchController.dispose();
+    budgetController.dispose();
     super.dispose();
   }
 }
