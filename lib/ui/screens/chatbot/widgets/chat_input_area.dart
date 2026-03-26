@@ -44,29 +44,7 @@ class ChatInputArea extends StatelessWidget {
           const SizedBox(height: KleanSpacings.s),
           
           // Bottom action buttons
-          Row(
-            children: [
-              _ActionButton(
-                icon: Icons.add,
-                label: 'Agent',
-                onTap: onAgentTap ?? () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Agent feature coming soon!')),
-                  );
-                },
-              ),
-              const Spacer(),
-              _ActionButton(
-                icon: Icons.attach_file,
-                label: 'Attach',
-                onTap: onAttachTap ?? () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Attach feature coming soon!')),
-                  );
-                },
-              ),
-            ],
-          ),
+          
         ],
       ),
     );

@@ -117,7 +117,7 @@ class ChatbotService {
     final uri = Uri.parse('$_baseUrl/chat/health');
     
     try {
-      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+      final response = await http.get(uri).timeout(const Duration(seconds: 4));
       return response.statusCode == 200;
     } catch (e) {
       if (kDebugMode) {
