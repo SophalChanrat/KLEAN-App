@@ -15,6 +15,7 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
   List<Menu> _menus = [];
   List<Promotion> _promotions = [];
   List<Review> _reviews = [];
+  List<Review> _latestReviews = [];
   double? _distanceKm;
   bool _isLoading = false;
   String? _errorMessage;
@@ -22,7 +23,7 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
   Restaurant? get restaurant => _restaurant;
   List<Menu> get menus => _menus;
   List<Promotion> get promotions => _promotions;
-  List<Review> get reviews => _reviews;
+  List<Review> get reviews => _latestReviews;
   double get displayRating {
     if (_reviews.isNotEmpty) {
       final total = _reviews.fold<int>(0, (sum, r) => sum + r.rating);
@@ -36,8 +37,24 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
 
   double? discountedPriceForMenu(Menu menu) {
     final activeDiscounts = _promotions.where((promotion) {
-      final type = _normalizeType(promotion.promotionType ?? '');
-      if (type != 'menu_discount' && type != 'menudiscount') {
+      final type = _normalizeType(promotion.scope ?? '');
+      final offerType = _normalizeType(promotion.benefitType ?? '');
+      final isDiscountOffer = offerType != 'non_discount';
+      final isRestaurantPromotion =
+          type == 'overall' ||
+          type == 'restaurant' ||
+          type == 'restaurant_discount' ||
+          type == 'restaurantdiscount';
+      final isMenuPromotion =
+          type == 'menu_item' ||
+          type == 'menuitem' ||
+          type == 'menu_discount' || type == 'menudiscount';
+
+      if (!isRestaurantPromotion && !isMenuPromotion) {
+        return false;
+      }
+
+      if (!isDiscountOffer) {
         return false;
       }
 
@@ -45,9 +62,13 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
         return false;
       }
 
+      if (isRestaurantPromotion) {
+        return true;
+      }
+
       final targetMenuId = (promotion.menuItemId ?? '').trim();
       if (targetMenuId.isEmpty) {
-        return true;
+        return false;
       }
 
       final currentMenuId = (menu.menuId ?? '').trim();
@@ -58,17 +79,42 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
       return null;
     }
 
-    final bestDiscount = activeDiscounts
-        .map((promotion) => promotion.discountPercentage ?? 0)
-        .fold<double>(0, (maxValue, value) => value > maxValue ? value : maxValue);
+    double? bestPrice;
+    for (final promotion in activeDiscounts) {
+      final normalizedBenefitType = _normalizeType(promotion.benefitType ?? '');
+      final value = promotion.benefitValue ?? promotion.discountValue;
 
-    if (bestDiscount <= 0) {
+      final candidates = <double>[];
+      if (value != null && value > 0) {
+        final isFixedAmountType =
+            normalizedBenefitType == 'amount' ||
+            normalizedBenefitType == 'fixed' ||
+            normalizedBenefitType == 'flat';
+
+        if (isFixedAmountType) {
+          candidates.add(menu.price - value);
+        } else {
+          candidates.add(menu.price * (1 - (value / 100)));
+        }
+      }
+
+      if (candidates.isEmpty) {
+        continue;
+      }
+
+      final candidatePrice = candidates.reduce((a, b) => a < b ? a : b);
+      final clamped = candidatePrice < 0 ? 0.0 : candidatePrice;
+
+      if (bestPrice == null || clamped < bestPrice) {
+        bestPrice = clamped;
+      }
+    }
+
+    if (bestPrice == null || bestPrice >= menu.price) {
       return null;
     }
 
-    final discounted = menu.price * (1 - (bestDiscount / 100));
-    if (discounted < 0) return 0;
-    return double.parse(discounted.toStringAsFixed(2));
+    return double.parse(bestPrice.toStringAsFixed(2));
   }
 
   RestaurantDetailsViewModel(this.restaurantId) {
@@ -88,6 +134,7 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
         _menus = [];
         _promotions = [];
         _reviews = [];
+        _latestReviews = [];
         return;
       }
 
@@ -105,8 +152,10 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
 
       try {
         _reviews = await _repository.getReviewsByRestaurant(restaurantId);
+        _latestReviews = _pickLatestReviews(_reviews);
       } catch (_) {
         _reviews = [];
+        _latestReviews = [];
       }
     } catch (e) {
       _errorMessage = 'Failed to load restaurant details. Please try again.';
@@ -148,5 +197,22 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
 
   String _normalizeType(String value) {
     return value.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+  }
+
+  List<Review> _pickLatestReviews(List<Review> reviews, {int max = 3}) {
+    if (reviews.isEmpty) return const [];
+
+    final sorted = [...reviews]..sort((a, b) {
+      final aDate = a.createdAt;
+      final bDate = b.createdAt;
+
+      if (aDate == null && bDate == null) return 0;
+      if (aDate == null) return 1;
+      if (bDate == null) return -1;
+      return bDate.compareTo(aDate);
+    });
+
+    if (sorted.length <= max) return sorted;
+    return sorted.take(max).toList();
   }
 }

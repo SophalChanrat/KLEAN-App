@@ -121,7 +121,18 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRouter.specialOffers,
-      builder: (context, state) => const SpecialOffersScreen(),
+      builder: (context, state) {
+        final extra = state.extra;
+        String? restaurantId;
+
+        if (extra is String) {
+          restaurantId = extra;
+        } else if (extra is Map<String, dynamic>) {
+          restaurantId = extra['restaurantId']?.toString();
+        }
+
+        return SpecialOffersScreen(restaurantId: restaurantId);
+      },
     ),
     GoRoute(
       path: AppRouter.restaurantLocation,

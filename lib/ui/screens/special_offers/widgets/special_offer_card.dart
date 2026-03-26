@@ -53,10 +53,13 @@ class SpecialOfferCard extends StatelessWidget {
                 child: Center(
                   child: Text(
                     discount,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: KleanTextStyles.heading.copyWith(
                       color: KleanColors.textWhite,
                       fontWeight: FontWeight.bold,
-                      fontSize: 20,
+                      fontSize: 16,
                     ),
                   ),
                 ),

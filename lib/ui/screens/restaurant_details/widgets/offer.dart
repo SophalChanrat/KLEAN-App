@@ -5,8 +5,9 @@ import 'package:klean_app/ui/theme/theme.dart';
 
 class Offer extends StatelessWidget {
   final int offerCount;
+  final String? restaurantId;
 
-  const Offer({super.key, this.offerCount = 0});
+  const Offer({super.key, this.offerCount = 0, this.restaurantId});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,10 @@ class Offer extends StatelessWidget {
         ),
       ),
       trailing: IconButton(
-        onPressed: () => context.push(AppRouter.specialOffers),
+        onPressed: () => context.push(
+          AppRouter.specialOffers,
+          extra: {'restaurantId': restaurantId},
+        ),
         icon: Icon(
           Icons.arrow_forward_ios,
           color: KleanColors.textPrimary,

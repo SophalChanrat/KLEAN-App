@@ -6,6 +6,7 @@ class SpecialOfferItem {
   final String subtitle;
   final String price;
   final String details;
+  final String? imageUrl;
   final List<Color> gradient;
   final Color badgeColor;
   final Color imageTint;
@@ -17,6 +18,7 @@ class SpecialOfferItem {
     required this.subtitle,
     required this.price,
     required this.details,
+    this.imageUrl,
     required this.gradient,
     required this.badgeColor,
     required this.imageTint,
@@ -32,108 +34,94 @@ class SpecialOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: offer.gradient,
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(KleanSpacings.m),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            offer.title,
-                            style: KleanTextStyles.heading.copyWith(
-                              color: KleanColors.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            offer.subtitle,
-                            style: KleanTextStyles.label.copyWith(
-                              color: KleanColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            offer.details,
-                            style: KleanTextStyles.label.copyWith(
-                              color: KleanColors.textSecondary,
-                            ),
-                          ),
-                        ],
+    final hasImage = offer.imageUrl != null && offer.imageUrl!.trim().isNotEmpty;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: hasImage
+                ? Image.network(
+                    offer.imageUrl!,
+                    fit: BoxFit.cover,
+                  )
+                : Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: offer.gradient,
                       ),
                     ),
-                    const SizedBox(width: KleanSpacings.s),
-                    Expanded(
-                      flex: 2,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          height: 110,
-                          width: 110,
-                          decoration: BoxDecoration(
-                            color: offer.imageTint,
-                            borderRadius: BorderRadius.circular(56),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 14,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.restaurant,
-                            color: KleanColors.textWhite.withOpacity(0.8),
-                            size: 48,
-                          ),
-                        ),
-                      ),
-                    ),
+                  ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withOpacity(0.15),
+                    Colors.black.withOpacity(0.5),
                   ],
                 ),
               ),
             ),
-            Positioned(
-              right: 16,
-              top: 70,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: offer.badgeColor,
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Text(
-                  offer.price,
-                  style: KleanTextStyles.button.copyWith(
+          ),
+          Padding(
+            padding: const EdgeInsets.all(KleanSpacings.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(
+                  offer.title,
+                  style: KleanTextStyles.heading.copyWith(
                     color: KleanColors.textWhite,
+                    fontWeight: FontWeight.w700,
                   ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  offer.subtitle,
+                  style: KleanTextStyles.label.copyWith(
+                    color: KleanColors.textWhite.withOpacity(0.9),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  offer.details,
+                  style: KleanTextStyles.label.copyWith(
+                    color: KleanColors.textWhite.withOpacity(0.9),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 16,
+            top: 16,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: offer.badgeColor,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Text(
+                offer.price,
+                style: KleanTextStyles.button.copyWith(
+                  color: KleanColors.textWhite,
                 ),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        ],
+      ),   
     );
   }
 }

@@ -10,6 +10,10 @@ class RestaurantRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+  String _normalizeSearch(String input) {
+    return input.trim().toLowerCase();
+  }
+
   // ── Restaurants ──────────────────────────────────────────────────────────
 
   /// Fetch all restaurants.
@@ -74,6 +78,31 @@ class RestaurantRepository {
     }).toList();
   }
 
+  Future<List<Restaurant>> searchRestaurantsByKeyword(
+    String keyword, {
+    int limit = 20,
+  }) async {
+    final normalizedKeyword = _normalizeSearch(keyword);
+    if (normalizedKeyword.isEmpty) return const [];
+
+    final restaurants = await getRestaurants();
+    final matches = restaurants.where((restaurant) {
+      final name = _normalizeSearch(restaurant.name);
+      final category = _normalizeSearch(restaurant.cuisineType ?? '');
+      final address = _normalizeSearch(restaurant.address);
+
+      return name.contains(normalizedKeyword) ||
+          category.contains(normalizedKeyword) ||
+          address.contains(normalizedKeyword);
+    }).toList();
+
+    if (limit <= 0 || matches.length <= limit) {
+      return matches;
+    }
+
+    return matches.take(limit).toList();
+  }
+
   // ── Menus ─────────────────────────────────────────────────────────────────
 
   /// Fetch all menu items for a given restaurant.
@@ -100,6 +129,76 @@ class RestaurantRepository {
     return legacySnapshot.docs
       .map((doc) => Menu.fromMap({...doc.data(), 'menu_id': doc.id}))
       .toList();
+  }
+
+  Future<List<Menu>> searchFoodsByKeyword(
+    String keyword, {
+    int limit = 20,
+  }) async {
+    final normalizedKeyword = _normalizeSearch(keyword);
+    if (normalizedKeyword.isEmpty) return const [];
+
+    final results = <Menu>[];
+
+    Future<void> _appendFromCollectionGroup(String collectionName) async {
+      final snapshot = await _firestore.collectionGroup(collectionName).get();
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final itemName = _normalizeSearch(
+          (data['item_name'] ?? data['itemName'] ?? data['name'] ?? '').toString(),
+        );
+        final description = _normalizeSearch((data['description'] ?? '').toString());
+        final category = _normalizeSearch((data['category'] ?? '').toString());
+
+        final shouldInclude = itemName.contains(normalizedKeyword) ||
+            description.contains(normalizedKeyword) ||
+            category.contains(normalizedKeyword);
+        if (!shouldInclude) continue;
+
+        final restaurantId =
+            doc.reference.parent.parent?.id ??
+            (data['restaurant_id']?.toString()) ??
+            (data['restaurantId']?.toString());
+        results.add(
+          Menu.fromMap({
+            ...data,
+            'menu_id': doc.id,
+            'restaurant_id': restaurantId,
+          }),
+        );
+
+        if (limit > 0 && results.length >= limit) {
+          return;
+        }
+      }
+    }
+
+    try {
+      await _appendFromCollectionGroup('menu_items');
+    } catch (_) {
+      // Continue to legacy fallback.
+    }
+
+    if (limit <= 0 || results.length < limit) {
+      try {
+        await _appendFromCollectionGroup('menus');
+      } catch (_) {
+        // Ignore legacy fallback errors.
+      }
+    }
+
+    final deduped = <String, Menu>{};
+    for (final item in results) {
+      final key = '${item.restaurantId ?? ''}|${item.menuId ?? ''}';
+      deduped[key] = item;
+    }
+
+    final merged = deduped.values.toList();
+    if (limit <= 0 || merged.length <= limit) {
+      return merged;
+    }
+
+    return merged.take(limit).toList();
   }
 
   /// Stream menu items for a given restaurant (real-time updates).

@@ -25,8 +25,12 @@ class SpecialOffersViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final promotions = await _repository.getLatestPromotions(limit: 3);
-      _offers = _mapPromotionsToOffers(promotions).take(3).toList();
+      final promotions = await _repository.getLatestPromotions();
+      final restaurantPromotions = promotions
+          .where((promotion) => _isRestaurantPromotion(promotion.scope))
+          .take(3)
+          .toList();
+      _offers = _mapPromotionsToOffers(restaurantPromotions);
     } catch (_) {
       _errorMessage = 'Unable to load special offers.';
     } finally {
@@ -66,24 +70,42 @@ class SpecialOffersViewModel extends ChangeNotifier {
           ? 'Limited offer available now.'
           : promotion.description.trim();
 
-      final discount = promotion.discountPercentage;
-        final normalizedType = (promotion.promotionType ?? '')
+      final discountBadge = _discountBadge(promotion);
+      final normalizedType = (promotion.scope ?? '')
           .trim()
           .toLowerCase()
           .replaceAll('-', '_')
           .replaceAll(' ', '_');
-        final isMenuDiscount =
-          normalizedType == 'menu_discount' || normalizedType == 'menudiscount';
+        final normalizedOfferType = (promotion.benefitType ?? '')
+          .trim()
+          .toLowerCase()
+          .replaceAll('-', '_')
+          .replaceAll(' ', '_');
+        final isNonDiscountOffer = normalizedOfferType == 'non_discount';
+        final offerDetails = (promotion.benefitText ?? '').trim();
+      final isMenuDiscount =
+          normalizedType == 'menu_item' ||
+          normalizedType == 'menuitem' ||
+          normalizedType == 'menu_discount' ||
+          normalizedType == 'menudiscount';
+      final isRestaurantDiscount =
+          normalizedType == 'overall' ||
+          normalizedType == 'restaurant' ||
+          normalizedType == 'restaurant_discount' ||
+          normalizedType == 'restaurantdiscount';
 
-        final priceBadge = (isMenuDiscount && discount != null)
-          ? '${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}%'
-          : 'Offer';
+        final priceBadge = (isNonDiscountOffer && offerDetails.isNotEmpty)
+          ? offerDetails
+          : ((isMenuDiscount || isRestaurantDiscount) && discountBadge != null)
+          ? discountBadge
+            : 'Offer';
 
       return SpecialOfferItem(
         title: safeTitle,
         subtitle: 'Limited time promotion',
         price: priceBadge,
         details: safeDescription,
+        imageUrl: promotion.restaurantImageUrl,
         gradient: gradients[index % gradients.length],
         badgeColor: badgeColors[index % badgeColors.length],
         imageTint: imageTints[index % imageTints.length],
@@ -91,5 +113,27 @@ class SpecialOffersViewModel extends ChangeNotifier {
         menuItemId: promotion.menuItemId,
       );
     }).toList();
+  }
+
+  bool _isRestaurantPromotion(String? type) {
+    final normalized = (type ?? '')
+        .trim()
+        .toLowerCase()
+        .replaceAll('-', '_')
+        .replaceAll(' ', '_');
+
+    return normalized == 'overall' ||
+      normalized == 'restaurant' ||
+        normalized == 'restaurant_discount' ||
+        normalized == 'restaurantdiscount';
+  }
+
+  String? _discountBadge(Promotion promotion) {
+    final value = promotion.benefitValue;
+    if (value != null && value > 0) {
+      return "${value.toStringAsFixed(value % 1 == 0 ? 0 : 1)}%";
+    }
+
+    return null;
   }
 }

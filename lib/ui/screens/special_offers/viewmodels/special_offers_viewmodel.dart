@@ -33,22 +33,27 @@ class SpecialOfferListItem {
 class SpecialOfferTab {
   final String label;
   final String filterType;
+  final String? discountFilter;
 
   const SpecialOfferTab({
     required this.label,
     required this.filterType,
+    this.discountFilter,
   });
 }
 
 class SpecialOffersViewModel extends ChangeNotifier {
   final RestaurantRepository _repository;
   final LocationService _locationService;
+  final String? _restaurantId;
 
   SpecialOffersViewModel({
     RestaurantRepository? repository,
     LocationService? locationService,
+    String? restaurantId,
   })  : _repository = repository ?? RestaurantRepository(),
-        _locationService = locationService ?? LocationService() {
+        _locationService = locationService ?? LocationService(),
+        _restaurantId = restaurantId?.trim() {
     fetchOffers();
   }
 
@@ -79,12 +84,25 @@ class SpecialOffersViewModel extends ChangeNotifier {
           if (r.uid != null && r.uid!.isNotEmpty) r.uid!: r,
       };
 
+      final filterRestaurantId = (_restaurantId ?? '').trim();
+
       final validPromotions = promotions.where((promotion) {
         final restaurantId = (promotion.restaurantId ?? '').trim();
-        return restaurantId.isNotEmpty && _isValidPromotion(promotion);
+        if (restaurantId.isEmpty || !_isValidPromotion(promotion)) {
+          return false;
+        }
+
+        if (filterRestaurantId.isNotEmpty && restaurantId != filterRestaurantId) {
+          return false;
+        }
+
+        return true;
       }).toList();
 
-      final ratingByRestaurantId = await _buildRatingMap(validPromotions, restaurantById);
+      final deduplicatedPromotions = _deduplicatePromotions(validPromotions);
+
+      final ratingByRestaurantId =
+          await _buildRatingMap(deduplicatedPromotions, restaurantById);
 
       final palette = <Color>[
         const Color(0xFFFF4848),
@@ -92,7 +110,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
         const Color(0xFFFF9533),
       ];
 
-      _allOffers = validPromotions.asMap().entries.map((entry) {
+      _allOffers = deduplicatedPromotions.asMap().entries.map((entry) {
         final index = entry.key;
         final promotion = entry.value;
         final restaurant = restaurantById[promotion.restaurantId];
@@ -101,18 +119,31 @@ class SpecialOffersViewModel extends ChangeNotifier {
             ? (restaurant.distanceTo(coordinate.latitude, coordinate.longitude) ?? 0.0)
             : 0.0;
 
-        final promotionType = (promotion.promotionType ?? '').trim();
+        final promotionType = (promotion.scope ?? '').trim();
         final normalizedType = _normalizeType(promotionType);
+        final normalizedOfferType = _normalizeType(promotion.benefitType ?? '');
+        final isNonDiscountOffer = normalizedOfferType == 'non_discount';
+        final offerDetails = (promotion.benefitText ?? '').trim();
         final isMenuDiscount =
-          normalizedType == 'menu_discount' || normalizedType == 'menudiscount';
-        final discount = promotion.discountPercentage;
+          normalizedType == 'menu_item' ||
+          normalizedType == 'menuitem' ||
+          normalizedType == 'menu_discount' ||
+          normalizedType == 'menudiscount';
+        final isRestaurantDiscount =
+          normalizedType == 'overall' ||
+            normalizedType == 'restaurant' ||
+                normalizedType == 'restaurant_discount' ||
+                normalizedType == 'restaurantdiscount';
+        final discountBadge = _discountBadge(promotion);
 
         return SpecialOfferListItem(
           restaurantId: promotion.restaurantId ?? '',
           menuItemId: promotion.menuItemId,
           name: restaurant?.name.isNotEmpty == true
               ? restaurant!.name
-              : (promotion.title.trim().isEmpty ? 'Special Offer' : promotion.title.trim()),
+              : (promotion.title.trim().isEmpty
+                  ? 'Special Offer'
+                  : promotion.title.trim()),
           rating: ratingByRestaurantId[promotion.restaurantId ?? ''] ?? 0.0,
           distance: distance,
           priceRange: restaurant?.affordability ?? restaurant?.avgSetPrice ?? 'N/A',
@@ -120,9 +151,11 @@ class SpecialOffersViewModel extends ChangeNotifier {
               ? restaurant!.coverImageUrl!
               : 'assets/images/restaurant_test.png',
           badgeColor: palette[index % palette.length],
-            discount: (isMenuDiscount && discount != null)
-              ? '${discount.toStringAsFixed(discount % 1 == 0 ? 0 : 1)}%'
-              : 'Offer',
+          discount: (isNonDiscountOffer && offerDetails.isNotEmpty)
+              ? offerDetails
+              : ((isMenuDiscount || isRestaurantDiscount) && discountBadge != null)
+                  ? discountBadge
+                  : 'Offer',
           promotionType: promotionType,
         );
       }).toList();
@@ -136,31 +169,38 @@ class SpecialOffersViewModel extends ChangeNotifier {
 
       final dynamicTabs = <SpecialOfferTab>[];
       for (final type in typeSet) {
-        if (type == 'menu_discount' || type == 'menudiscount') {
-          final sampleDiscount = _allOffers
-              .firstWhere(
-                (offer) => _normalizeType(offer.promotionType) == type,
-                orElse: () => const SpecialOfferListItem(
-                  restaurantId: '',
-                  menuItemId: null,
-                  name: '',
-                  rating: 0,
-                  distance: 0,
-                  priceRange: '',
-                  imageUrl: '',
-                  badgeColor: Colors.transparent,
-                  discount: 'Offer',
-                  promotionType: '',
-                ),
-              )
-              .discount;
+        if (type == 'menu_item' || type == 'menuitem') {
+          final discountTabs = _allOffers
+              .where((offer) =>
+                  _normalizeType(offer.promotionType) == type &&
+                  offer.discount != 'Offer')
+              .map((offer) => offer.discount)
+              .toSet()
+              .toList()
+            ..sort((a, b) {
+              final aNum = double.tryParse(a.replaceAll('%', '')) ?? 0;
+              final bNum = double.tryParse(b.replaceAll('%', '')) ?? 0;
+              return aNum.compareTo(bNum);
+            });
 
-          dynamicTabs.add(
-            SpecialOfferTab(
-              label: sampleDiscount == 'Offer' ? 'Discount' : sampleDiscount,
-              filterType: type,
-            ),
-          );
+          if (discountTabs.isEmpty) {
+            dynamicTabs.add(
+              SpecialOfferTab(
+                label: 'Discount',
+                filterType: type,
+              ),
+            );
+          } else {
+            for (final discountLabel in discountTabs) {
+              dynamicTabs.add(
+                SpecialOfferTab(
+                  label: discountLabel,
+                  filterType: type,
+                  discountFilter: discountLabel,
+                ),
+              );
+            }
+          }
           continue;
         }
 
@@ -234,9 +274,16 @@ class SpecialOffersViewModel extends ChangeNotifier {
     final filterType = _tabFilterType(tab);
     if (filterType == 'all') return _allOffers;
 
-    final selected = filterType;
+    final selectedDiscount = _tabDiscountFilter(tab);
     return _allOffers.where((offer) {
-      return _normalizeType(offer.promotionType) == selected;
+      final isTypeMatch = _normalizeType(offer.promotionType) == filterType;
+      if (!isTypeMatch) return false;
+
+      if (selectedDiscount == null || selectedDiscount.isEmpty) {
+        return true;
+      }
+
+      return offer.discount == selectedDiscount;
     }).toList();
   }
 
@@ -255,7 +302,59 @@ class SpecialOffersViewModel extends ChangeNotifier {
     return 'all';
   }
 
+  String? _tabDiscountFilter(Object tab) {
+    if (tab is SpecialOfferTab) return tab.discountFilter;
+    return null;
+  }
+
   String _normalizeType(String type) {
     return type.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+  }
+
+  List<Promotion> _deduplicatePromotions(List<Promotion> promotions) {
+    final seen = <String>{};
+    final result = <Promotion>[];
+
+    for (final promotion in promotions) {
+      final normalizedType = _normalizeType(promotion.scope ?? '');
+      final isMenuDiscount =
+          normalizedType == 'menu_item' ||
+          normalizedType == 'menuitem' ||
+          normalizedType == 'menu_discount' ||
+          normalizedType == 'menudiscount';
+
+      if (!isMenuDiscount) {
+        result.add(promotion);
+        continue;
+      }
+
+        final restaurantId = (promotion.restaurantId ?? '').trim();
+        final discountKey = _discountKey(promotion);
+      final key = '$restaurantId|$discountKey';
+
+      if (seen.add(key)) {
+        result.add(promotion);
+      }
+    }
+
+    return result;
+  }
+
+  String? _discountBadge(Promotion promotion) {
+    final value = promotion.benefitValue;
+    if (value != null && value > 0) {
+      return "${value.toStringAsFixed(value % 1 == 0 ? 0 : 1)}%";
+    }
+
+    return null;
+  }
+
+  String _discountKey(Promotion promotion) {
+    final value = promotion.benefitValue;
+    if (value != null && value > 0) {
+      return 'v:${value.toStringAsFixed(value % 1 == 0 ? 0 : 2)}';
+    }
+
+    return 'none';
   }
 }

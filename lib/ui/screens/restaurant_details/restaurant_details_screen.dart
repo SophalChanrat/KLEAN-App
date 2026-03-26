@@ -196,7 +196,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                             );
                           },
                           onAddReview: () async {
-                            final posted = await context.push<bool>(
+                            await context.push<bool>(
                               AppRouter.addReview,
                               extra: {
                                 'restaurantName': r.name,
@@ -204,12 +204,14 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                               },
                             );
 
-                            if (posted == true && context.mounted) {
-                              vm.fetchAll();
-                            }
+                            if (!context.mounted) return;
+                            await vm.fetchAll();
                           },
                         ),
-                        Offer(offerCount: vm.promotions.length),
+                        Offer(
+                          offerCount: vm.promotions.length,
+                          restaurantId: r.uid,
+                        ),
                         MenuTile(
                           menus: vm.menus,
                           restaurantId: r.uid,

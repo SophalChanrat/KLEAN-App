@@ -75,13 +75,33 @@ class _MenuListScreenState extends State<MenuListScreen> {
 
   double? _discountedPriceFor(Menu menu) {
     final activeDiscountPromotions = _promotions.where((promotion) {
-      final normalizedType = (promotion.promotionType ?? '')
+      final normalizedType = (promotion.scope ?? '')
           .trim()
           .toLowerCase()
           .replaceAll('-', '_')
           .replaceAll(' ', '_');
+      final normalizedOfferType = (promotion.benefitType ?? '')
+        .trim()
+        .toLowerCase()
+        .replaceAll('-', '_')
+        .replaceAll(' ', '_');
+      final isDiscountOffer = normalizedOfferType != 'non_discount';
 
-      if (normalizedType != 'menu_discount' && normalizedType != 'menudiscount') {
+      final isRestaurantPromotion =
+          normalizedType == 'overall' ||
+          normalizedType == 'restaurant' ||
+          normalizedType == 'restaurant_discount' ||
+          normalizedType == 'restaurantdiscount';
+      final isMenuPromotion =
+          normalizedType == 'menu_item' ||
+          normalizedType == 'menuitem' ||
+          normalizedType == 'menu_discount' || normalizedType == 'menudiscount';
+
+      if (!isRestaurantPromotion && !isMenuPromotion) {
+        return false;
+      }
+
+      if (!isDiscountOffer) {
         return false;
       }
 
@@ -97,8 +117,12 @@ class _MenuListScreenState extends State<MenuListScreen> {
         return false;
       }
 
+      if (isRestaurantPromotion) {
+        return true;
+      }
+
       final targetMenuId = (promotion.menuItemId ?? '').trim();
-      if (targetMenuId.isEmpty) return true;
+      if (targetMenuId.isEmpty) return false;
 
       final currentMenuId = (menu.menuId ?? '').trim();
       return currentMenuId.isNotEmpty && currentMenuId == targetMenuId;
@@ -106,15 +130,46 @@ class _MenuListScreenState extends State<MenuListScreen> {
 
     if (activeDiscountPromotions.isEmpty) return null;
 
-    final bestDiscount = activeDiscountPromotions
-        .map((promotion) => promotion.discountPercentage ?? 0)
-        .fold<double>(0, (maxValue, value) => value > maxValue ? value : maxValue);
+    double? bestPrice;
+    for (final promotion in activeDiscountPromotions) {
+      final normalizedBenefitType = (promotion.benefitType ?? '')
+          .trim()
+          .toLowerCase()
+          .replaceAll('-', '_')
+          .replaceAll(' ', '_');
+      final value = promotion.benefitValue ?? promotion.discountValue;
 
-    if (bestDiscount <= 0) return null;
+      final candidates = <double>[];
+      if (value != null && value > 0) {
+        final isFixedAmountType =
+            normalizedBenefitType == 'amount' ||
+            normalizedBenefitType == 'fixed' ||
+            normalizedBenefitType == 'flat';
 
-    final discounted = menu.price * (1 - (bestDiscount / 100));
-    if (discounted < 0) return 0;
-    return double.parse(discounted.toStringAsFixed(2));
+        if (isFixedAmountType) {
+          candidates.add(menu.price - value);
+        } else {
+          candidates.add(menu.price * (1 - (value / 100)));
+        }
+      }
+
+      if (candidates.isEmpty) {
+        continue;
+      }
+
+      final candidatePrice = candidates.reduce((a, b) => a < b ? a : b);
+      final clamped = candidatePrice < 0 ? 0.0 : candidatePrice;
+
+      if (bestPrice == null || clamped < bestPrice) {
+        bestPrice = clamped;
+      }
+    }
+
+    if (bestPrice == null || bestPrice >= menu.price) {
+      return null;
+    }
+
+    return double.parse(bestPrice.toStringAsFixed(2));
   }
 
   Color _colorForMenu(String? category) {

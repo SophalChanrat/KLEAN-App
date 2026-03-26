@@ -8,7 +8,9 @@ import 'package:klean_app/ui/screens/special_offers/widgets/special_offer_card.d
 import 'package:provider/provider.dart';
 
 class SpecialOffersScreen extends StatefulWidget {
-  const SpecialOffersScreen({super.key});
+  final String? restaurantId;
+
+  const SpecialOffersScreen({super.key, this.restaurantId});
 
   @override
   State<SpecialOffersScreen> createState() => _SpecialOffersScreenState();
@@ -20,7 +22,9 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => SpecialOffersViewModel(),
+      create: (_) => SpecialOffersViewModel(
+        restaurantId: widget.restaurantId,
+      ),
       child: Scaffold(
         backgroundColor: KleanColors.primary,
         body: SafeArea(
@@ -123,33 +127,34 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                                 ),
                               )
                             else
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: offers.length,
-                                itemBuilder: (context, index) {
-                                  final offer = offers[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: KleanSpacings.m),
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        if (offer.restaurantId.isEmpty) return;
-                                        context.push(
-                                          '${AppRouter.restaurantDetails}/${offer.restaurantId}',
-                                        );
-                                      },
-                                      child: SpecialOfferCard(
-                                        name: offer.name,
-                                        rating: offer.rating,
-                                        distance: offer.distance,
-                                        priceRange: offer.priceRange,
-                                        imageUrl: offer.imageUrl,
-                                        badgeColor: offer.badgeColor,
-                                        discount: offer.discount,
+                              Expanded(
+                                child: ListView.builder(
+                                  itemCount: offers.length,
+                                  padding: const EdgeInsets.only(bottom: KleanSpacings.l),
+                                  itemBuilder: (context, index) {
+                                    final offer = offers[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: KleanSpacings.m),
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          if (offer.restaurantId.isEmpty) return;
+                                          context.push(
+                                            '${AppRouter.restaurantDetails}/${offer.restaurantId}',
+                                          );
+                                        },
+                                        child: SpecialOfferCard(
+                                          name: offer.name,
+                                          rating: offer.rating,
+                                          distance: offer.distance,
+                                          priceRange: offer.priceRange,
+                                          imageUrl: offer.imageUrl,
+                                          badgeColor: offer.badgeColor,
+                                          discount: offer.discount,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
+                                    );
+                                  },
+                                ),
                               ),
                           ],
                         );

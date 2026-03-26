@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/category.dart';
 
 class CategoryRowViewModel extends ChangeNotifier {
-  final RestaurantRepository _repository;
+  static const List<String> _categoryOptions = [
+    'BBQ',
+    'Buffet',
+    'Café',
+    'Chinese',
+    'Fast Food',
+    'Fine Dining',
+    'Italian',
+    'Japanese',
+    'Khmer',
+    'Korean',
+    'Seafood',
+    'Vegetarian',
+  ];
 
-  CategoryRowViewModel({RestaurantRepository? repository})
-      : _repository = repository ?? RestaurantRepository() {
+  CategoryRowViewModel() {
     fetchCategories();
   }
 
@@ -24,13 +35,12 @@ class CategoryRowViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final fetched = await _repository.getCategories();
-      _categories = fetched
+      _categories = _categoryOptions
           .map(
-            (category) => Category(
-              name: category.name,
-              assetPath: _assetForCategory(category.name),
-              imageUrl: category.imageUrl,
+            (name) => Category(
+              name: name,
+              assetPath: _assetForCategory(name),
+              imageUrl: null,
             ),
           )
           .toList();
@@ -44,20 +54,23 @@ class CategoryRowViewModel extends ChangeNotifier {
 
   String _assetForCategory(String categoryName) {
     switch (categoryName.toLowerCase()) {
-      case 'burger':
-        return 'assets/images/burger.png';
-      case 'pizza':
-        return 'assets/images/pizza.png';
-      case 'asian':
+      case 'bbq':
+      case 'buffet':
+      case 'chinese':
+      case 'fast food':
+      case 'fine dining':
+      case 'italian':
+      case 'japanese':
+      case 'korean':
+      case 'seafood':
+      case 'vegetarian':
         return 'assets/images/asian.png';
       case 'khmer':
-      case 'khmer food':
-      case 'khmer foods':
         return 'assets/images/khmer_foods.png';
+      case 'cafe':
+      case 'café':
       case 'coffee':
         return 'assets/images/coffee.png';
-      case 'western':
-        return 'assets/images/western.png';
       default:
         return 'assets/images/restaurant_test.png';
     }

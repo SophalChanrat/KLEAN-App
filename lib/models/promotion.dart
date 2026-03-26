@@ -10,10 +10,14 @@ class Promotion {
   final String? promotionId;
   final String? restaurantId;
   final String? menuItemId;
+  final String? restaurantImageUrl;
+  final String? benefitType;
+  final String? benefitText;
   final String title;
   final String description;
-  final double? discountPercentage;
-  final String? promotionType;
+  final double? discountValue;
+  final double? benefitValue;
+  final String? scope;
   final DateTime? startDate;
   final DateTime? endDate;
   final DateTime? createdAt;
@@ -24,10 +28,14 @@ class Promotion {
     this.promotionId,
     this.restaurantId,
     this.menuItemId,
+    this.restaurantImageUrl,
+    this.benefitType,
+    this.benefitText,
     required this.title,
     required this.description,
-    this.discountPercentage,
-    this.promotionType,
+    this.discountValue,
+    this.benefitValue,
+    this.scope,
     required this.startDate,
     required this.endDate,
     this.createdAt,
@@ -40,11 +48,19 @@ class Promotion {
       promotionId: _parseString(map['promotion_id'] ?? map['promotionId']),
       restaurantId: _parseString(map['restaurant_id'] ?? map['restaurantId']),
       menuItemId: _parseString(map['menu_item_id'] ?? map['menuItemId']),
+      restaurantImageUrl: _parseString(
+        map['restaurant_image'] ??
+            map['restaurantImage'] ??
+            map['image'] ??
+            map['coverImageUrl'],
+      ),
+      benefitType: _parseString(map['benefit_type'] ?? map['benefitType']),
+      benefitText: _parseString(map['benefit_text'] ?? map['benefitText']),
       title: (map['title'] ?? '').toString(),
       description: (map['description'] ?? '').toString(),
-      discountPercentage:
-          _parseDouble(map['discount_percentage'] ?? map['discountPercentage']),
-      promotionType: _parseString(map['promotion_type'] ?? map['promotionType']),
+      discountValue: _parseDouble(map['discount_value'] ?? map['discountValue']),
+      benefitValue: _parseDouble(map['benefit_value'] ?? map['benefitValue']),
+      scope: _parseString(map['scope'] ?? map['Scope']),
       startDate: _parseDateTime(map['start_date'] ?? map['startDate']),
       endDate: _parseDateTime(map['end_date'] ?? map['endDate']),
       createdAt: _parseDateTime(map['created_at'] ?? map['createdAt']),
@@ -58,10 +74,14 @@ class Promotion {
       'promotion_id': promotionId,
       'restaurant_id': restaurantId,
       'menu_item_id': menuItemId,
+      'restaurant_image': restaurantImageUrl,
+      'benefit_type': benefitType,
+      'benefit_text': benefitText,
       'title': title,
       'description': description,
-      'discount_percentage': discountPercentage,
-      'promotion_type': promotionType,
+      'discount_value': discountValue,
+      'benefit_value': benefitValue,
+      'scope': scope,
       'start_date': startDate,
       'end_date': endDate,
       'created_at': createdAt,

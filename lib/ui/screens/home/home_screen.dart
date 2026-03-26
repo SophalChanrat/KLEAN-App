@@ -78,7 +78,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 TopBar(),
                                 SizedBox(height: KleanSpacings.m),
-                                KleanSearchBar(),
+                                KleanSearchBar(
+                                  readOnly: true,
+                                  onTap: () {
+                                    context.go(AppRouter.explore);
+                                  },
+                                ),
                                 SizedBox(height: KleanSpacings.l),
                                 SpecialOffersSection(),
                                 SizedBox(height: KleanSpacings.l),
