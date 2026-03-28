@@ -81,6 +81,8 @@ class Review extends StatelessWidget {
             (r) => ReviewTile(
               reviewContent: r.comment,
               reviewRating: r.rating.toDouble(),
+              name: r.userName,
+              avatarImageUrl: r.userAvatarUrl,
             ),
           ),
       ],

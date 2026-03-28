@@ -37,7 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     const navBarVisualHeight = 64.0;
     const navBarVerticalPadding = KleanSpacings.s;
-    final navBarReservedSpace = navBarVisualHeight + navBarVerticalPadding + bottomInset;
+    final navBarReservedSpace =
+        navBarVisualHeight + navBarVerticalPadding + bottomInset;
 
     return Scaffold(
       backgroundColor: KleanColors.textWhite,
@@ -49,52 +50,64 @@ class _HomeScreenState extends State<HomeScreen> {
                 return SingleChildScrollView(
                   padding: EdgeInsets.only(bottom: navBarReservedSpace),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: SafeArea(
-                      bottom: false,
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            child: Container(height: 150, color: KleanColors.primary),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          child: Container(
+                            height: 220,
+                            color: KleanColors.primary,
                           ),
-                          Positioned.fill(
-                            top: 140,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: KleanColors.textWhite,
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(KleanSpacings.radiusLarge),
-                                  topRight: Radius.circular(KleanSpacings.radiusLarge),
+                        ),
+                        Positioned.fill(
+                          top: 200,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: KleanColors.textWhite,
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(
+                                  KleanSpacings.radiusLarge,
+                                ),
+                                topRight: Radius.circular(
+                                  KleanSpacings.radiusLarge,
                                 ),
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(KleanSpacings.m),
-                            child: Column(
-                              children: [
-                                TopBar(),
-                                SizedBox(height: KleanSpacings.m),
-                                KleanSearchBar(
-                                  readOnly: true,
-                                  onTap: () {
-                                    context.go(AppRouter.explore);
-                                  },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(KleanSpacings.m),
+                          child: Column(
+                            children: [
+                              SafeArea(
+                                bottom: false,
+                                minimum: const EdgeInsets.only(
+                                  top: KleanSpacings.xs,
                                 ),
-                                SizedBox(height: KleanSpacings.l),
-                                SpecialOffersSection(),
-                                SizedBox(height: KleanSpacings.l),
-                                CategoryRow(),
-                                SizedBox(height: KleanSpacings.l),
-                                RestaurantSection(),
-                              ],
-                            ),
+                                child: TopBar(),
+                              ),
+                              SizedBox(height: KleanSpacings.m),
+                              KleanSearchBar(
+                                readOnly: true,
+                                onTap: () {
+                                  context.go(AppRouter.explore);
+                                },
+                              ),
+                              SizedBox(height: KleanSpacings.l),
+                              SpecialOffersSection(),
+                              SizedBox(height: KleanSpacings.l),
+                              CategoryRow(),
+                              SizedBox(height: KleanSpacings.l),
+                              RestaurantSection(),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:klean_app/models/user_profile.dart';
 import 'package:klean_app/ui/screens/profile/viewmodels/profile_viewmodel.dart';
 import 'package:klean_app/ui/screens/profile/widgets/account_binding_tile.dart';
 import 'package:klean_app/ui/screens/profile/widgets/profile_header.dart';
@@ -19,7 +20,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  int _navIndex = 4; // profile tab active
+  final int _navIndex = 4; // profile tab active
 
   static const List<NavBarItem> _navItems = [
     NavBarItem(icon: Icons.home, label: 'Home'),
@@ -34,7 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ProfileViewModel vm, {
     required String label,
     required String currentValue,
-    required void Function(String) onSave,
+    required Future<void> Function(String) onSave,
     TextInputType keyboardType = TextInputType.text,
   }) {
     final controller = TextEditingController(text: currentValue);
@@ -86,10 +87,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: double.infinity,
               child: AppButton(
                 text: 'Save',
-                onPressed: () {
+                onPressed: () async {
                   final value = controller.text.trim();
-                  if (value.isNotEmpty) onSave(value);
+                  if (value.isNotEmpty) {
+                    await onSave(value);
+                  }
+                  if (!ctx.mounted) {
+                    return;
+                  }
                   Navigator.pop(ctx);
+
+                  final error = vm.errorMessage;
+                  if (error != null && context.mounted) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(error)));
+                  }
                 },
                 type: ButtonType.primary,
               ),
@@ -112,22 +125,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ListTile(
               leading: const Icon(Icons.camera_alt),
               title: const Text('Take a photo'),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                vm.pickAvatar(ImageSource.camera);
+                final saved = await vm.pickAvatar(ImageSource.camera);
+                if (!context.mounted) {
+                  return;
+                }
+
+                final error = vm.errorMessage;
+                if (error != null) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(error)));
+                  return;
+                }
+
+                if (saved) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Profile image updated.')),
+                  );
+                }
               },
             ),
             ListTile(
               leading: const Icon(Icons.photo_library),
               title: const Text('Choose from gallery'),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                vm.pickAvatar(ImageSource.gallery);
+                final saved = await vm.pickAvatar(ImageSource.gallery);
+                if (!context.mounted) {
+                  return;
+                }
+
+                final error = vm.errorMessage;
+                if (error != null) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(error)));
+                  return;
+                }
+
+                if (saved) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Profile image updated.')),
+                  );
+                }
               },
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _handleProviderTileTap(
+    BuildContext context,
+    ProfileViewModel vm,
+    AccountBinding binding,
+  ) async {
+    if (binding.isLinked) {
+      return;
+    }
+
+    await vm.linkProvider(binding.provider);
+
+    if (!context.mounted) {
+      return;
+    }
+
+    final error = vm.errorMessage;
+    if (error != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${binding.provider.label} linked successfully.')),
     );
   }
 
@@ -143,116 +218,152 @@ class _ProfileScreenState extends State<ProfileScreen> {
             body: Column(
               children: [
                 // ── Yellow Header ────────────────────────────────────────
-                  ProfileHeader(
-                    name: user.name,
-                    avatarUrl: user.avatarUrl,
-                    localAvatarPath: vm.localAvatarPath,
-                    onCameraPressed: () => _showPickerSheet(context, vm),
-                  ),
+                ProfileHeader(
+                  name: user.name,
+                  avatarUrl: user.avatarUrl,
+                  localAvatarPath: vm.localAvatarPath,
+                  isSavingAvatar: vm.isSavingAvatar,
+                  onCameraPressed: () => _showPickerSheet(context, vm),
+                ),
 
-                  // ── Scrollable content ───────────────────────────────────
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: KleanSpacings.m,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // ── Profile Info ───────────────────────────────
-                          ProfileInfoTile(
-                            label: 'Name',
-                            value: user.name,
-                            onTap: () => _showEditSheet(
-                              context,
-                              vm,
-                              label: 'Name',
-                              currentValue: user.name,
-                              onSave: (v) => vm.updateProfile(name: v),
-                            ),
+                // ── Scrollable content ───────────────────────────────────
+                Expanded(
+                  child: vm.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: KleanSpacings.m,
                           ),
-                          ProfileInfoTile(
-                            label: 'Email',
-                            value: user.email,
-                            onTap: () => _showEditSheet(
-                              context,
-                              vm,
-                              label: 'Email',
-                              currentValue: user.email,
-                              keyboardType: TextInputType.emailAddress,
-                              onSave: (v) => vm.updateProfile(email: v),
-                            ),
-                          ),
-                          ProfileInfoTile(
-                            label: 'Phone Number',
-                            value: user.phone,
-                            onTap: () => _showEditSheet(
-                              context,
-                              vm,
-                              label: 'Phone Number',
-                              currentValue: user.phone ?? '',
-                              keyboardType: TextInputType.phone,
-                              onSave: (v) => vm.updateProfile(phone: v),
-                            ),
-                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (vm.errorMessage != null)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: KleanSpacings.m,
+                                  ),
+                                  child: Text(
+                                    vm.errorMessage!,
+                                    style: KleanTextStyles.label.copyWith(
+                                      color: Colors.redAccent,
+                                    ),
+                                  ),
+                                ),
+                              if (vm.errorMessage != null)
+                                const SizedBox(height: KleanSpacings.s),
 
-                          const SizedBox(height: KleanSpacings.l),
-
-                          // ── Account Binding ────────────────────────────
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: KleanSpacings.m,
-                            ),
-                            child: Text(
-                              'Account Binding',
-                              style: KleanTextStyles.body.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: KleanColors.textPrimary,
+                              // ── Profile Info ───────────────────────────────
+                              ProfileInfoTile(
+                                label: 'Name',
+                                value: user.name,
+                                onTap: () => _showEditSheet(
+                                  context,
+                                  vm,
+                                  label: 'Name',
+                                  currentValue: user.name,
+                                  onSave: (v) => vm.updateProfile(name: v),
+                                ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: KleanSpacings.s),
-                          ...vm.accountBindings.map(
-                            (b) => AccountBindingTile(
-                              provider: b.provider,
-                              linkedValue: b.linkedValue,
-                            ),
-                          ),
+                              ProfileInfoTile(
+                                label: 'Email',
+                                value: user.email.isEmpty ? null : user.email,
+                              ),
+                              ProfileInfoTile(
+                                label: 'Phone Number',
+                                value: user.phone,
+                                onTap: () => _showEditSheet(
+                                  context,
+                                  vm,
+                                  label: 'Phone Number',
+                                  currentValue: user.phone ?? '',
+                                  keyboardType: TextInputType.phone,
+                                  onSave: (v) => vm.updateProfile(phone: v),
+                                ),
+                              ),
 
-                          const SizedBox(height: KleanSpacings.xl),
+                              const SizedBox(height: KleanSpacings.l),
 
-                          // ── Log out ────────────────────────────────────
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: KleanSpacings.l,
-                            ),
-                            child: AppButton(
-                              text: 'Log out',
-                              onPressed: vm.logout,
-                              type: ButtonType.secondary,
-                              color: Colors.redAccent,
-                            ),
+                              // ── Account Binding ────────────────────────────
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: KleanSpacings.m,
+                                ),
+                                child: Text(
+                                  'Account Binding',
+                                  style: KleanTextStyles.body.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: KleanColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: KleanSpacings.s),
+                              ...vm.accountBindings.map(
+                                (b) => AccountBindingTile(
+                                  provider: b.provider,
+                                  linkedValue: b.linkedValue,
+                                  onTap: b.isLinked
+                                      ? null
+                                      : () => _handleProviderTileTap(
+                                          context,
+                                          vm,
+                                          b,
+                                        ),
+                                ),
+                              ),
+
+                              const SizedBox(height: KleanSpacings.xl),
+
+                              // ── Log out ────────────────────────────────────
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: KleanSpacings.l,
+                                ),
+                                child: AppButton(
+                                  text: 'Log out',
+                                  onPressed: () async {
+                                    try {
+                                      await vm.logout();
+                                      if (!context.mounted) {
+                                        return;
+                                      }
+                                      context.go(AppRouter.login);
+                                    } catch (_) {
+                                      if (!context.mounted) {
+                                        return;
+                                      }
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Failed to log out'),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  type: ButtonType.secondary,
+                                  color: Colors.redAccent,
+                                ),
+                              ),
+
+                              const SizedBox(height: KleanSpacings.l),
+                            ],
                           ),
+                        ),
+                ),
 
-                          const SizedBox(height: KleanSpacings.l),
-                        ],
-                      ),
-                    ),
+                // ── Bottom Nav Bar ───────────────────────────────────────
+                SafeArea(
+                  top: false,
+                  child: KleanNavBar(
+                    items: _navItems,
+                    currentIndex: _navIndex,
+                    onTap: (index) {
+                      context.go(AppRouter.routeForBottomTab(index));
+                    },
                   ),
-
-                  // ── Bottom Nav Bar ───────────────────────────────────────
-                  SafeArea(
-                    top: false,
-                    child: KleanNavBar(
-                      items: _navItems,
-                      currentIndex: _navIndex,
-                      onTap: (index) {
-                        context.go(AppRouter.routeForBottomTab(index));
-                      },
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
           );
         },
       ),

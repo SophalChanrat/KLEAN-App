@@ -92,8 +92,9 @@ class Auth {
 
       final normalizedEmail = email.toLowerCase();
       if (normalizedEmail != email) {
-        final usernameFromNormalizedEmail =
-            await _findUsernameByEmail(normalizedEmail);
+        final usernameFromNormalizedEmail = await _findUsernameByEmail(
+          normalizedEmail,
+        );
         if (usernameFromNormalizedEmail != null) {
           return usernameFromNormalizedEmail;
         }
@@ -127,29 +128,76 @@ class Auth {
     return 'User';
   }
 
+  Future<String?> getCurrentUserAvatarUrl() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      return null;
+    }
+
+    final authPhoto = user.photoURL?.trim();
+    if (authPhoto != null && authPhoto.isNotEmpty) {
+      return authPhoto;
+    }
+
+    try {
+      final userDoc = await _firestore.collection('users').doc(user.uid).get();
+      final data = userDoc.data();
+      if (data == null) {
+        return null;
+      }
+
+      final candidates = <String?>[
+        data['avatar_url']?.toString(),
+        data['avatarUrl']?.toString(),
+        data['profile_image']?.toString(),
+        data['profileImage']?.toString(),
+        data['photo_url']?.toString(),
+        data['photoUrl']?.toString(),
+        data['image_url']?.toString(),
+        data['image']?.toString(),
+      ];
+
+      for (final value in candidates) {
+        final trimmed = value?.trim();
+        if (trimmed != null && trimmed.isNotEmpty) {
+          return trimmed;
+        }
+      }
+    } catch (_) {
+      // Keep fallback behavior resilient when read/rules fail.
+    }
+
+    return null;
+  }
+
   Future<void> _upsertUserProfile(
     User user, {
     String? username,
     String? phoneNumber,
   }) async {
     final normalizedUsername = (username ?? user.displayName)?.trim();
+    final normalizedPhone = (phoneNumber ?? user.phoneNumber)?.trim();
 
     final payload = <String, dynamic>{
       'uid': user.uid,
       'email': user.email,
-      'phone_num': phoneNumber ?? user.phoneNumber ?? '',
       'createdAt': FieldValue.serverTimestamp(),
       'providerIds': user.providerData.map((e) => e.providerId).toList(),
+      'phone': FieldValue.delete(),
     };
 
     if (normalizedUsername != null && normalizedUsername.isNotEmpty) {
       payload['username'] = normalizedUsername;
     }
 
-    await _firestore.collection('users').doc(user.uid).set(
-      payload,
-      SetOptions(merge: true),
-    );
+    if (normalizedPhone != null && normalizedPhone.isNotEmpty) {
+      payload['phone_num'] = normalizedPhone;
+    }
+
+    await _firestore
+        .collection('users')
+        .doc(user.uid)
+        .set(payload, SetOptions(merge: true));
   }
 
   Future<void> _ensureGoogleInitialized() {
@@ -285,6 +333,99 @@ class Auth {
         throw Exception(result.message ?? 'Facebook sign-in failed.');
       case LoginStatus.operationInProgress:
         throw Exception('Facebook sign-in is already in progress.');
+    }
+  }
+
+  Future<void> linkWithGoogle() async {
+    await _ensureGoogleInitialized();
+
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('No authenticated user to link Google.');
+    }
+
+    final alreadyLinked = user.providerData.any(
+      (info) => info.providerId.toLowerCase() == 'google.com',
+    );
+    if (alreadyLinked) {
+      return;
+    }
+
+    final googleUser = await GoogleSignIn.instance.authenticate();
+    final googleAuth = googleUser.authentication;
+
+    if (googleAuth.idToken == null) {
+      throw Exception('Google ID token is missing.');
+    }
+
+    final credential = GoogleAuthProvider.credential(
+      idToken: googleAuth.idToken,
+    );
+
+    await user.linkWithCredential(credential);
+    await user.reload();
+
+    final refreshedUser = _auth.currentUser;
+    if (refreshedUser == null) {
+      throw Exception('Unable to refresh user after linking Google.');
+    }
+
+    await _upsertUserProfile(
+      refreshedUser,
+      username: refreshedUser.displayName,
+      phoneNumber: refreshedUser.phoneNumber,
+    );
+  }
+
+  Future<void> linkWithFacebook() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('No authenticated user to link Facebook.');
+    }
+
+    final alreadyLinked = user.providerData.any(
+      (info) => info.providerId.toLowerCase() == 'facebook.com',
+    );
+    if (alreadyLinked) {
+      return;
+    }
+
+    final result = await FacebookAuth.instance.login(
+      permissions: ['email', 'public_profile'],
+    );
+
+    switch (result.status) {
+      case LoginStatus.success:
+        final token = result.accessToken;
+        if (token == null) {
+          throw Exception('Facebook access token is missing.');
+        }
+
+        final credential = FacebookAuthProvider.credential(token.tokenString);
+        await user.linkWithCredential(credential);
+        await user.reload();
+
+        final refreshedUser = _auth.currentUser;
+        if (refreshedUser == null) {
+          throw Exception('Unable to refresh user after linking Facebook.');
+        }
+
+        final userData = await FacebookAuth.instance.getUserData(
+          fields: 'name,email,picture.width(200)',
+        );
+
+        await _upsertUserProfile(
+          refreshedUser,
+          username: (userData['name'] as String?) ?? refreshedUser.displayName,
+          phoneNumber: refreshedUser.phoneNumber,
+        );
+        return;
+      case LoginStatus.cancelled:
+        throw Exception('Facebook linking was cancelled.');
+      case LoginStatus.failed:
+        throw Exception(result.message ?? 'Facebook linking failed.');
+      case LoginStatus.operationInProgress:
+        throw Exception('Facebook linking is already in progress.');
     }
   }
 

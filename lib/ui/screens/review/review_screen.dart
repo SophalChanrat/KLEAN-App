@@ -51,10 +51,7 @@ class ReviewScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              vm.errorMessage!,
-              style: const TextStyle(color: Colors.red),
-            ),
+            Text(vm.errorMessage!, style: const TextStyle(color: Colors.red)),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: vm.fetchReviews,
@@ -113,7 +110,9 @@ class ReviewScreen extends StatelessWidget {
               ),
               if (vm.reviews.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: KleanSpacings.m),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: KleanSpacings.m,
+                  ),
                   child: Text(
                     'No reviews yet. Be the first to review this restaurant.',
                     style: KleanTextStyles.label.copyWith(
@@ -127,6 +126,7 @@ class ReviewScreen extends StatelessWidget {
                     reviewContent: r.comment,
                     reviewRating: r.rating.toDouble(),
                     name: r.userName,
+                    avatarImageUrl: r.userAvatarUrl,
                   ),
                 ),
             ],

@@ -8,17 +8,38 @@ class ReviewTile extends StatelessWidget {
     required this.reviewRating,
     this.hasTrailing = false,
     this.name,
+    this.avatarImageUrl,
   });
   final String? name;
+  final String? avatarImageUrl;
   final String reviewContent;
   final double reviewRating;
   final bool hasTrailing;
 
+  ImageProvider<Object>? _avatarProvider() {
+    final url = avatarImageUrl?.trim();
+    if (url == null || url.isEmpty) {
+      return null;
+    }
+
+    if (url.startsWith('http')) {
+      return NetworkImage(url);
+    }
+
+    return AssetImage(url);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final avatarProvider = _avatarProvider();
+
     return ListTile(
       leading: CircleAvatar(
-        backgroundImage: AssetImage('assets/images/coffee.png'),
+        backgroundImage: avatarProvider,
+        backgroundColor: Colors.grey.shade200,
+        child: avatarProvider == null
+            ? Icon(Icons.person, color: KleanColors.textSecondary)
+            : null,
       ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,11 +47,16 @@ class ReviewTile extends StatelessWidget {
           if (name != null)
             Text(
               name!,
-              style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold),
+              style: KleanTextStyles.label.copyWith(
+                color: KleanColors.textPrimary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           Text(
             reviewContent,
-            style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+            style: KleanTextStyles.label.copyWith(
+              color: KleanColors.textPrimary,
+            ),
           ),
         ],
       ),
@@ -44,7 +70,13 @@ class ReviewTile extends StatelessWidget {
           ),
         ),
       ),
-      trailing: hasTrailing ? Icon(Icons.arrow_forward_ios, color: KleanColors.textPrimary, size: 16,) : null,
+      trailing: hasTrailing
+          ? Icon(
+              Icons.arrow_forward_ios,
+              color: KleanColors.textPrimary,
+              size: 16,
+            )
+          : null,
     );
   }
 }

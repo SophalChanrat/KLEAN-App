@@ -203,30 +203,9 @@ class _LoginViewState extends State<_LoginView> {
                   ),
                 ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Row(
-                      children: [
-                        Checkbox(
-                          checkColor: KleanColors.primary,
-                          fillColor:
-                              WidgetStateProperty.all(KleanColors.textWhite),
-                          value: isCheck,
-                          onChanged: vm.isLoading
-                              ? null
-                              : (bool? value) {
-                                  setState(() {
-                                    isCheck = value;
-                                  });
-                                },
-                          side: BorderSide(
-                            color: KleanColors.textSecondary,
-                            width: 1.5,
-                          ),
-                        ),
-                        Text("Remember me", style: KleanTextStyles.label),
-                      ],
-                    ),
+    
                     Text("Forget Password"),
                   ],
                 ),
