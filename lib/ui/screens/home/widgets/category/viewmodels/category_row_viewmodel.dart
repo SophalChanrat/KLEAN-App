@@ -55,16 +55,25 @@ class CategoryRowViewModel extends ChangeNotifier {
   String _assetForCategory(String categoryName) {
     switch (categoryName.toLowerCase()) {
       case 'bbq':
+        return 'assets/images/bbq.png';
       case 'buffet':
+        return 'assets/images/buffet.png';
       case 'chinese':
+          return 'assets/images/chinese.jpg';
       case 'fast food':
+        return 'assets/images/pizza.png';
       case 'fine dining':
+        return 'assets/images/fine_dining.jpg';
       case 'italian':
+        return 'assets/images/italian.jpg';
       case 'japanese':
+        return 'assets/images/japanese.jpg';
       case 'korean':
+        return 'assets/images/korean.jpg';
       case 'seafood':
+        return 'assets/images/seafood.jpg';
       case 'vegetarian':
-        return 'assets/images/asian.png';
+        return 'assets/images/vegeterian.jpg';
       case 'khmer':
         return 'assets/images/khmer_foods.png';
       case 'cafe':

@@ -18,12 +18,14 @@ class ProfileInfoTile extends StatelessWidget {
     return Column(
       children: [
         ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: KleanSpacings.m),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: KleanSpacings.m,
+          ),
           title: Text(
             label,
-            style: KleanTextStyles.body
-                .copyWith(color: KleanColors.textPrimary),
+            style: KleanTextStyles.body.copyWith(
+              color: KleanColors.textPrimary,
+            ),
           ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -31,12 +33,17 @@ class ProfileInfoTile extends StatelessWidget {
               if (value != null)
                 Text(
                   value!,
-                  style: KleanTextStyles.body
-                      .copyWith(color: KleanColors.textSecondary),
+                  style: KleanTextStyles.body.copyWith(
+                    color: KleanColors.textSecondary,
+                  ),
                 ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right,
-                  color: KleanColors.textSecondary, size: 20),
+              if (onTap != null) const SizedBox(width: 4),
+              if (onTap != null)
+                Icon(
+                  Icons.chevron_right,
+                  color: KleanColors.textSecondary,
+                  size: 20,
+                ),
             ],
           ),
           onTap: onTap,

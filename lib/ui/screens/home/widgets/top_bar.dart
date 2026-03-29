@@ -10,9 +10,9 @@ class TopBar extends StatelessWidget {
 
   void _handleLogout(BuildContext context) {
     _auth.signOut();
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (ctx) => Login())
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (ctx) => Login()));
   }
 
   String _greetingForName(String name) {
@@ -29,6 +29,19 @@ class TopBar extends StatelessWidget {
     return 'Let\'s order food, $trimmed!';
   }
 
+  ImageProvider<Object>? _avatarProvider(String? url) {
+    final normalized = url?.trim();
+    if (normalized == null || normalized.isEmpty) {
+      return null;
+    }
+
+    if (normalized.startsWith('http')) {
+      return NetworkImage(normalized);
+    }
+
+    return AssetImage(normalized);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -36,9 +49,18 @@ class TopBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            CircleAvatar(
-              backgroundColor: KleanColors.textWhite,
-              child: Icon(Icons.person, color: KleanColors.textPrimary),
+            FutureBuilder<String?>(
+              future: _auth.getCurrentUserAvatarUrl(),
+              builder: (context, snapshot) {
+                final imageProvider = _avatarProvider(snapshot.data);
+                return CircleAvatar(
+                  backgroundColor: KleanColors.textWhite,
+                  backgroundImage: imageProvider,
+                  child: imageProvider == null
+                      ? Icon(Icons.person, color: KleanColors.textPrimary)
+                      : null,
+                );
+              },
             ),
             const SizedBox(width: 10),
             FutureBuilder<String>(
@@ -53,9 +75,13 @@ class TopBar extends StatelessWidget {
         Icon(Icons.notifications, color: KleanColors.textPrimary),
 
         // Only for testing, should be removed in production
-        IconButton(icon: Icon(Icons.logout), color: KleanColors.textPrimary, onPressed: () {
-          _handleLogout(context);
-        }),
+        IconButton(
+          icon: Icon(Icons.logout),
+          color: KleanColors.textPrimary,
+          onPressed: () {
+            _handleLogout(context);
+          },
+        ),
       ],
     );
   }

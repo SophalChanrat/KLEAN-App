@@ -1,15 +1,14 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/services/location_service.dart';
+import 'package:klean_app/services/recommendation.dart';
 
 class RestaurantSectionViewModel extends ChangeNotifier {
   final RestaurantRepository _repository;
   final LocationService _locationService;
+  final RecommendationService _recommendationService;
 
-  StreamSubscription<List<Restaurant>>? _subscription;
   List<Restaurant> _restaurants = [];
   final Map<String, double> _distanceByUid = {};
   final Map<String, double> _ratingByUid = {};
@@ -25,8 +24,11 @@ class RestaurantSectionViewModel extends ChangeNotifier {
   RestaurantSectionViewModel({
     RestaurantRepository? repository,
     LocationService? locationService,
-  })  : _repository = repository ?? RestaurantRepository(),
-        _locationService = locationService ?? LocationService() {
+    RecommendationService? recommendationService,
+  }) : _repository = repository ?? RestaurantRepository(),
+       _locationService = locationService ?? LocationService(),
+       _recommendationService =
+           recommendationService ?? RecommendationService() {
     _init();
   }
 
@@ -35,32 +37,43 @@ class RestaurantSectionViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    // Start restaurant stream immediately so UI can render even if location is slow.
-    _subscription = _repository.streamRestaurants().listen(
-      (items) {
-        _restaurants = List<Restaurant>.from(items);
-        _refreshDistancesAndSort();
-        _isLoading = false;
-        notifyListeners();
-        _refreshRatingsInBackground();
-      },
-      onError: (_) {
-        _errorMessage = 'Unable to load restaurants';
-        _isLoading = false;
-        notifyListeners();
-      },
-    );
-
-    // Fetch location in background and apply distance sorting when available.
     try {
       _currentCoordinate = await _locationService.getCurrentCoordinate();
 
-      if (_currentCoordinate != null) {
-        _refreshDistancesAndSort();
+      if (_currentCoordinate == null) {
+        _errorMessage = 'Location is required to show nearby restaurants';
+        _isLoading = false;
         notifyListeners();
+        return;
       }
+
+      final nearby = await _recommendationService.getNearbyRestaurants(
+        latitude: _currentCoordinate!.latitude,
+        longitude: _currentCoordinate!.longitude,
+        limit: 20,
+      );
+
+      _restaurants = nearby.map((item) {
+        final uid = (item['uid'] ?? item['id'])?.toString();
+        return Restaurant.fromMap({...item, 'uid': uid});
+      }).toList();
+
+      for (var i = 0; i < nearby.length && i < _restaurants.length; i++) {
+        final uid = _restaurants[i].uid;
+        final distance = (nearby[i]['distanceKm'] as num?)?.toDouble();
+        if (uid != null && uid.isNotEmpty && distance != null) {
+          _distanceByUid[uid] = distance;
+        }
+      }
+
+      _refreshDistancesAndSort();
+      _isLoading = false;
+      notifyListeners();
+      _refreshRatingsInBackground();
     } catch (_) {
-      // Keep showing restaurant data without distance if location is unavailable.
+      _errorMessage = 'Unable to load nearby restaurants';
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -80,20 +93,18 @@ class RestaurantSectionViewModel extends ChangeNotifier {
   }
 
   void _refreshDistancesAndSort() {
-    _distanceByUid.clear();
-
     if (_currentCoordinate != null) {
       for (final restaurant in _restaurants) {
         final uid = restaurant.uid;
         if (uid == null || uid.isEmpty) continue;
 
-        final distance = restaurant.distanceTo(
+        final calculatedDistance = restaurant.distanceTo(
           _currentCoordinate!.latitude,
           _currentCoordinate!.longitude,
         );
 
-        if (distance != null) {
-          _distanceByUid[uid] = distance;
+        if (calculatedDistance != null) {
+          _distanceByUid.putIfAbsent(uid, () => calculatedDistance);
         }
       }
 
@@ -132,11 +143,5 @@ class RestaurantSectionViewModel extends ChangeNotifier {
       ..clear()
       ..addAll(fetchedRatings);
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    super.dispose();
   }
 }

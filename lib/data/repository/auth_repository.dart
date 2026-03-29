@@ -29,6 +29,14 @@ class AuthRepository {
     return _authService.signInWithFacebook();
   }
 
+  Future<void> linkGoogleProvider() {
+    return _authService.linkWithGoogle();
+  }
+
+  Future<void> linkFacebookProvider() {
+    return _authService.linkWithFacebook();
+  }
+
   Future<void> resendVerificationEmail() {
     return _authService.resendEmailVerification();
   }

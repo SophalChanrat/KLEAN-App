@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Message model for chat conversations
@@ -34,45 +34,58 @@ class ChatMessage {
 
 /// Service for communicating with the chatbot API
 class ChatbotService {
-  // Toggle this for development vs production
-  // Set CHATBOT_USE_LOCAL_EMULATOR=true to use base URL, false for production URL
-  static bool get _useLocalEmulator =>
-    (dotenv.env['CHATBOT_USE_LOCAL_EMULATOR'] ?? 'true').toLowerCase() == 'true';
+  static String _normalizePath(String base, String suffix) {
+    final b = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    final s = suffix.startsWith('/') ? suffix : '/$suffix';
+    return '$b$s';
+  }
 
-  // Base URL (typically local emulator URL)
-  static String get _baseEnvUrl =>
-    dotenv.env['CHATBOT_BASE_URL'] ??
-    (kIsWeb
-      ? 'http://127.0.0.1:5001/klean-ba62e/us-central1/api'
-      : 'http://10.0.2.2:5001/klean-ba62e/us-central1/api');
+  static String _expandEnvTemplate(String? value) {
+    if (value == null) return '';
+    final apiBase = dotenv.env['API_BASE_URL'] ?? '';
+    return value.replaceAll(r'${API_BASE_URL}', apiBase);
+  }
 
-  // Production URL
-  static String get _productionUrl =>
-    dotenv.env['CHATBOT_PRODUCTION_URL'] ??
-    'https://us-central1-klean-ba62e.cloudfunctions.net/api';
-  
-  // Get the appropriate base URL
-  static String get _baseUrl {
-    if (!_useLocalEmulator) {
-      return _productionUrl;
-    }
-    return _baseEnvUrl;
+  static String get _chatEndpoint {
+    final explicit = _expandEnvTemplate(dotenv.env['CHAT_ENDPOINT']);
+    if (explicit.trim().isNotEmpty) return explicit.trim();
+
+    final apiBase = (dotenv.env['API_BASE_URL'] ?? '').trim();
+    if (apiBase.isNotEmpty) return _normalizePath(apiBase, '/chat');
+
+    final direct = (dotenv.env['CHAT_DIRECT_URL'] ?? '').trim();
+    if (direct.isNotEmpty) return _normalizePath(direct, '/chat');
+
+    return 'https://us-central1-klean-ba62e.cloudfunctions.net/api/chat';
+  }
+
+  static String get _chatHealthEndpoint {
+    final explicit = _expandEnvTemplate(dotenv.env['CHAT_HEALTH_ENDPOINT']);
+    if (explicit.trim().isNotEmpty) return explicit.trim();
+
+    final apiBase = (dotenv.env['API_BASE_URL'] ?? '').trim();
+    if (apiBase.isNotEmpty) return _normalizePath(apiBase, '/chat/health');
+
+    final direct = (dotenv.env['CHAT_DIRECT_URL'] ?? '').trim();
+    if (direct.isNotEmpty) return _normalizePath(direct, '/chat/health');
+
+    return 'https://us-central1-klean-ba62e.cloudfunctions.net/api/chat/health';
   }
 
   /// Send a message to the chatbot and get a response
-  Future<String> sendMessage(String message, {String? userId, double? latitude, double? longitude}) async {
-    final uri = Uri.parse('$_baseUrl/chat');
-    
-    final body = <String, dynamic>{
-      'message': message,
-    };
-    
+  Future<String> sendMessage(
+    String message, {
+    String? userId,
+    double? latitude,
+    double? longitude,
+  }) async {
+    final uri = Uri.parse(_chatEndpoint);
+
+    final body = <String, dynamic>{'message': message};
+
     if (userId != null) body['userId'] = userId;
     if (latitude != null && longitude != null) {
-      body['location'] = {
-        'latitude': latitude,
-        'longitude': longitude,
-      };
+      body['location'] = {'latitude': latitude, 'longitude': longitude};
     }
 
     if (kDebugMode) {
@@ -81,14 +94,16 @@ class ChatbotService {
     }
 
     try {
-      final response = await http.post(
-        uri,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: json.encode(body),
-      ).timeout(const Duration(seconds: 30));
+      final response = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: json.encode(body),
+          )
+          .timeout(const Duration(seconds: 30));
 
       if (kDebugMode) {
         print('📥 Response status: ${response.statusCode}');
@@ -97,7 +112,10 @@ class ChatbotService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        return data['reply'] ?? data['response'] ?? data['message'] ?? 'No response received';
+        return data['reply'] ??
+            data['response'] ??
+            data['message'] ??
+            'No response received';
       } else if (response.statusCode == 400) {
         final data = json.decode(response.body);
         return data['message'] ?? 'Invalid request. Please try again.';
@@ -114,8 +132,8 @@ class ChatbotService {
 
   /// Check if the chatbot service is healthy
   Future<bool> healthCheck() async {
-    final uri = Uri.parse('$_baseUrl/chat/health');
-    
+    final uri = Uri.parse(_chatHealthEndpoint);
+
     try {
       final response = await http.get(uri).timeout(const Duration(seconds: 4));
       return response.statusCode == 200;

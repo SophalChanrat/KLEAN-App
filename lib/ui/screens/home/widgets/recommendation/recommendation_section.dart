@@ -7,8 +7,27 @@ import 'package:klean_app/ui/screens/home/widgets/restaurant/restaurant_card.dar
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:provider/provider.dart';
 
-class RecommendationSection extends StatelessWidget {
+class RecommendationSection extends StatefulWidget {
   const RecommendationSection({super.key});
+
+  @override
+  State<RecommendationSection> createState() => _RecommendationSectionState();
+}
+
+class _RecommendationSectionState extends State<RecommendationSection> {
+  late final PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.5);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,22 +98,26 @@ class RecommendationSection extends StatelessWidget {
 
     final visibleRestaurants = restaurants.take(10).toList();
 
-    return ListView.separated(
-      scrollDirection: Axis.horizontal,
+    return PageView.builder(
+      controller: _pageController,
+      padEnds: false,
       itemCount: visibleRestaurants.length,
-      separatorBuilder: (_, _) => const SizedBox(width: KleanSpacings.s),
       itemBuilder: (context, index) {
         final Restaurant restaurant = visibleRestaurants[index];
-        final imagePath = (restaurant.coverImageUrl != null &&
+        final imagePath =
+            (restaurant.coverImageUrl != null &&
                 restaurant.coverImageUrl!.trim().isNotEmpty)
             ? restaurant.coverImageUrl!
             : 'assets/images/restaurant_test.png';
 
-        return RestaurantCard(
-          restaurantId: restaurant.uid ?? '',
-          name: restaurant.name,
-          imagePath: imagePath,
-          rating: vm.ratingFor(restaurant),
+        return Padding(
+          padding: const EdgeInsets.only(right: KleanSpacings.s),
+          child: RestaurantCard(
+            restaurantId: restaurant.uid ?? '',
+            name: restaurant.name,
+            imagePath: imagePath,
+            rating: vm.ratingFor(restaurant),
+          ),
         );
       },
     );

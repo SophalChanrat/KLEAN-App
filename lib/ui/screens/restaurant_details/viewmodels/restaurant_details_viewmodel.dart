@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/menu.dart';
@@ -9,6 +10,7 @@ import 'package:klean_app/services/location_service.dart';
 class RestaurantDetailsViewModel extends ChangeNotifier {
   final RestaurantRepository _repository = RestaurantRepository();
   final LocationService _locationService = LocationService();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final String restaurantId;
 
   Restaurant? _restaurant;
@@ -31,6 +33,7 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
     }
     return _restaurant?.avgRating ?? 0.0;
   }
+
   double? get distanceKm => _distanceKm;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -48,7 +51,8 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
       final isMenuPromotion =
           type == 'menu_item' ||
           type == 'menuitem' ||
-          type == 'menu_discount' || type == 'menudiscount';
+          type == 'menu_discount' ||
+          type == 'menudiscount';
 
       if (!isRestaurantPromotion && !isMenuPromotion) {
         return false;
@@ -151,7 +155,10 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
       }
 
       try {
-        _reviews = await _repository.getReviewsByRestaurant(restaurantId);
+        final fetchedReviews = await _repository.getReviewsByRestaurant(
+          restaurantId,
+        );
+        _reviews = await _hydrateReviewerAvatars(fetchedReviews);
         _latestReviews = _pickLatestReviews(_reviews);
       } catch (_) {
         _reviews = [];
@@ -202,17 +209,104 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
   List<Review> _pickLatestReviews(List<Review> reviews, {int max = 3}) {
     if (reviews.isEmpty) return const [];
 
-    final sorted = [...reviews]..sort((a, b) {
-      final aDate = a.createdAt;
-      final bDate = b.createdAt;
+    final sorted = [...reviews]
+      ..sort((a, b) {
+        final aDate = a.createdAt;
+        final bDate = b.createdAt;
 
-      if (aDate == null && bDate == null) return 0;
-      if (aDate == null) return 1;
-      if (bDate == null) return -1;
-      return bDate.compareTo(aDate);
-    });
+        if (aDate == null && bDate == null) return 0;
+        if (aDate == null) return 1;
+        if (bDate == null) return -1;
+        return bDate.compareTo(aDate);
+      });
 
     if (sorted.length <= max) return sorted;
     return sorted.take(max).toList();
+  }
+
+  Future<List<Review>> _hydrateReviewerAvatars(List<Review> reviews) async {
+    final missingAvatarUserIds = reviews
+        .where((review) {
+          final hasAvatar = review.userAvatarUrl?.trim().isNotEmpty ?? false;
+          final userId = review.userId?.trim();
+          return !hasAvatar && userId != null && userId.isNotEmpty;
+        })
+        .map((review) => review.userId!.trim())
+        .toSet();
+
+    if (missingAvatarUserIds.isEmpty) {
+      return reviews;
+    }
+
+    final avatarByUserId = <String, String>{};
+
+    for (final userId in missingAvatarUserIds) {
+      try {
+        final userDoc = await _firestore.collection('users').doc(userId).get();
+        final data = userDoc.data();
+        if (data == null) {
+          continue;
+        }
+
+        final avatar = _firstNonEmptyString([
+          data['avatar_url']?.toString(),
+          data['avatarUrl']?.toString(),
+          data['profile_image']?.toString(),
+          data['profileImage']?.toString(),
+          data['photo_url']?.toString(),
+          data['photoUrl']?.toString(),
+          data['image_url']?.toString(),
+          data['image']?.toString(),
+        ]);
+
+        if (avatar != null) {
+          avatarByUserId[userId] = avatar;
+        }
+      } catch (_) {
+        // Keep review loading resilient when profile lookups fail.
+      }
+    }
+
+    if (avatarByUserId.isEmpty) {
+      return reviews;
+    }
+
+    return reviews.map((review) {
+      final hasAvatar = review.userAvatarUrl?.trim().isNotEmpty ?? false;
+      if (hasAvatar) {
+        return review;
+      }
+
+      final userId = review.userId?.trim();
+      if (userId == null || userId.isEmpty) {
+        return review;
+      }
+
+      final resolvedAvatar = avatarByUserId[userId];
+      if (resolvedAvatar == null || resolvedAvatar.isEmpty) {
+        return review;
+      }
+
+      return Review(
+        reviewId: review.reviewId,
+        restaurantId: review.restaurantId,
+        userId: review.userId,
+        userName: review.userName,
+        userAvatarUrl: resolvedAvatar,
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.createdAt,
+      );
+    }).toList();
+  }
+
+  String? _firstNonEmptyString(List<String?> values) {
+    for (final value in values) {
+      final trimmed = value?.trim();
+      if (trimmed != null && trimmed.isNotEmpty) {
+        return trimmed;
+      }
+    }
+    return null;
   }
 }

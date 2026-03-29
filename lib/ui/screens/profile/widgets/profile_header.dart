@@ -4,8 +4,9 @@ import 'package:klean_app/ui/theme/theme.dart';
 
 class ProfileHeader extends StatelessWidget {
   final String name;
-  final String? avatarUrl;       // remote URL
+  final String? avatarUrl; // remote URL
   final String? localAvatarPath; // local file path from image_picker
+  final bool isSavingAvatar;
   final VoidCallback? onCameraPressed;
 
   const ProfileHeader({
@@ -13,6 +14,7 @@ class ProfileHeader extends StatelessWidget {
     required this.name,
     this.avatarUrl,
     this.localAvatarPath,
+    this.isSavingAvatar = false,
     this.onCameraPressed,
   });
 
@@ -38,47 +40,65 @@ class ProfileHeader extends StatelessWidget {
             vertical: KleanSpacings.l,
           ),
           child: Row(
-        children: [
-          Stack(
             children: [
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: Colors.grey[300],
-                backgroundImage: _imageProvider,
-                child: _imageProvider == null
-                    ? const Icon(Icons.person, size: 36, color: Colors.white)
-                    : null,
-              ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: GestureDetector(
-                  onTap: onCameraPressed,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      border:
-                          Border.all(color: KleanColors.primary, width: 1),
-                    ),
-                    child: const Icon(Icons.camera_alt,
-                        size: 14, color: Colors.black87),
+              Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 36,
+                    backgroundColor: Colors.grey[300],
+                    backgroundImage: _imageProvider,
+                    child: _imageProvider == null
+                        ? const Icon(
+                            Icons.person,
+                            size: 36,
+                            color: Colors.white,
+                          )
+                        : null,
                   ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: GestureDetector(
+                      onTap: isSavingAvatar ? null : onCameraPressed,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: KleanColors.primary,
+                            width: 1,
+                          ),
+                        ),
+                        child: isSavingAvatar
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.black87,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.camera_alt,
+                                size: 14,
+                                color: Colors.black87,
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: KleanSpacings.m),
+              Text(
+                name,
+                style: KleanTextStyles.heading.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: KleanColors.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(width: KleanSpacings.m),
-          Text(
-            name,
-            style: KleanTextStyles.heading.copyWith(
-              fontWeight: FontWeight.bold,
-              color: KleanColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
         ),
       ),
     );
