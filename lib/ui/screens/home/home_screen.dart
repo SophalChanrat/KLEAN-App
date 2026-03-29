@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/ui/screens/home/widgets/category/category_row.dart';
+import 'package:klean_app/ui/screens/home/widgets/recommendation/recommendation_section.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/restaurant_section.dart';
 import 'package:klean_app/ui/screens/home/widgets/top_bar.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offers_section.dart';
@@ -102,6 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               SpecialOffersSection(),
                               SizedBox(height: KleanSpacings.l),
                               CategoryRow(),
+                              SizedBox(height: KleanSpacings.l),
+                              RecommendationSection(),
                               SizedBox(height: KleanSpacings.l),
                               RestaurantSection(),
                             ],

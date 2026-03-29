@@ -8,14 +8,17 @@ import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 
 class UserPreferencesIntroScreen extends StatefulWidget {
-  const UserPreferencesIntroScreen({super.key});
+  final bool returnToPrevious;
+
+  const UserPreferencesIntroScreen({super.key, this.returnToPrevious = false});
 
   @override
   State<UserPreferencesIntroScreen> createState() =>
       _UserPreferencesIntroScreenState();
 }
 
-class _UserPreferencesIntroScreenState extends State<UserPreferencesIntroScreen> {
+class _UserPreferencesIntroScreenState
+    extends State<UserPreferencesIntroScreen> {
   final RecommendationService _recommendationService = RecommendationService();
 
   final Set<String> _selectedCuisines = {};
@@ -24,6 +27,50 @@ class _UserPreferencesIntroScreenState extends State<UserPreferencesIntroScreen>
   String _budgetTier = 'medium';
   double _maxDistance = 5;
   bool _isSaving = false;
+  bool _isLoadingExisting = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingPreferences();
+  }
+
+  Future<void> _loadExistingPreferences() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingExisting = false;
+      });
+      return;
+    }
+
+    try {
+      final existing = await _recommendationService.getUserPreference(user.uid);
+      if (!mounted) return;
+
+      if (existing != null) {
+        _selectedCuisines
+          ..clear()
+          ..addAll(existing.preferredCuisines);
+        _selectedAmbience
+          ..clear()
+          ..addAll(existing.preferredAmbience);
+        _selectedFeatures
+          ..clear()
+          ..addAll(existing.favoriteFeatures);
+        _budgetTier = existing.budgetTier;
+        _maxDistance = existing.maxDistance;
+      }
+    } catch (_) {
+      // Keep defaults when existing preferences cannot be loaded.
+    } finally {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingExisting = false;
+      });
+    }
+  }
 
   Future<void> _submitPreferences() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -60,7 +107,15 @@ class _UserPreferencesIntroScreenState extends State<UserPreferencesIntroScreen>
         return;
       }
 
-      context.go(AppRouter.home);
+      if (widget.returnToPrevious) {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        } else {
+          context.go(AppRouter.profile);
+        }
+      } else {
+        context.go(AppRouter.home);
+      }
     } catch (_) {
       if (!mounted) {
         return;
@@ -129,104 +184,116 @@ class _UserPreferencesIntroScreenState extends State<UserPreferencesIntroScreen>
         backgroundColor: KleanColors.textWhite,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(KleanSpacings.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
+        child: _isLoadingExisting
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
                 padding: const EdgeInsets.all(KleanSpacings.m),
-                decoration: BoxDecoration(
-                  color: KleanColors.primary.withAlpha(35),
-                  borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(KleanSpacings.m),
+                      decoration: BoxDecoration(
+                        color: KleanColors.primary.withAlpha(35),
+                        borderRadius: BorderRadius.circular(
+                          KleanSpacings.radiusLarge,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Help us personalize your recommendations',
+                            style: KleanTextStyles.heading.copyWith(
+                              fontSize: 24,
+                            ),
+                          ),
+                          const SizedBox(height: KleanSpacings.s),
+                          Text(
+                            'Pick your favorite cuisines, vibes, budget, and must-have features.',
+                            style: KleanTextStyles.label.copyWith(
+                              color: KleanColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: KleanSpacings.l),
+                    _chipSection(
+                      title: 'Favorite Categories',
+                      options: UserPreference.cuisineTypes,
+                      selected: _selectedCuisines,
+                    ),
+                    const SizedBox(height: KleanSpacings.l),
+                    _chipSection(
+                      title: 'Vibe',
+                      options: UserPreference.ambienceTypes,
+                      selected: _selectedAmbience,
+                    ),
+                    const SizedBox(height: KleanSpacings.l),
+                    _chipSection(
+                      title: 'Features You Care About',
+                      options: UserPreference.featureOptions,
+                      selected: _selectedFeatures,
+                    ),
+                    const SizedBox(height: KleanSpacings.l),
                     Text(
-                      'Help us personalize your recommendations',
-                      style: KleanTextStyles.heading.copyWith(fontSize: 24),
+                      'Budget',
+                      style: KleanTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: KleanColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: KleanSpacings.s),
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment<String>(value: 'low', label: Text('Low')),
+                        ButtonSegment<String>(
+                          value: 'medium',
+                          label: Text('Medium'),
+                        ),
+                        ButtonSegment<String>(
+                          value: 'high',
+                          label: Text('High'),
+                        ),
+                      ],
+                      selected: {_budgetTier},
+                      onSelectionChanged: (value) {
+                        setState(() {
+                          _budgetTier = value.first;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: KleanSpacings.l),
                     Text(
-                      'Pick your favorite cuisines, vibes, budget, and must-have features.',
-                      style: KleanTextStyles.label.copyWith(
-                        color: KleanColors.textSecondary,
+                      'Max distance: ${_maxDistance.round()} km',
+                      style: KleanTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: KleanColors.textPrimary,
                       ),
+                    ),
+                    Slider(
+                      value: _maxDistance,
+                      min: 1,
+                      max: 30,
+                      divisions: 29,
+                      label: '${_maxDistance.round()} km',
+                      activeColor: KleanColors.primary,
+                      onChanged: (value) {
+                        setState(() {
+                          _maxDistance = value;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: KleanSpacings.m),
+                    AppButton(
+                      text: _isSaving ? 'Saving...' : 'Save & Continue',
+                      onPressed: _isSaving ? () {} : _submitPreferences,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: KleanSpacings.l),
-              _chipSection(
-                title: 'Favorite Categories',
-                options: UserPreference.cuisineTypes,
-                selected: _selectedCuisines,
-              ),
-              const SizedBox(height: KleanSpacings.l),
-              _chipSection(
-                title: 'Vibe',
-                options: UserPreference.ambienceTypes,
-                selected: _selectedAmbience,
-              ),
-              const SizedBox(height: KleanSpacings.l),
-              _chipSection(
-                title: 'Features You Care About',
-                options: UserPreference.featureOptions,
-                selected: _selectedFeatures,
-              ),
-              const SizedBox(height: KleanSpacings.l),
-              Text(
-                'Budget',
-                style: KleanTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: KleanColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: KleanSpacings.s),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment<String>(value: 'low', label: Text('Low')),
-                  ButtonSegment<String>(value: 'medium', label: Text('Medium')),
-                  ButtonSegment<String>(value: 'high', label: Text('High')),
-                ],
-                selected: {_budgetTier},
-                onSelectionChanged: (value) {
-                  setState(() {
-                    _budgetTier = value.first;
-                  });
-                },
-              ),
-              const SizedBox(height: KleanSpacings.l),
-              Text(
-                'Max distance: ${_maxDistance.round()} km',
-                style: KleanTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: KleanColors.textPrimary,
-                ),
-              ),
-              Slider(
-                value: _maxDistance,
-                min: 1,
-                max: 30,
-                divisions: 29,
-                label: '${_maxDistance.round()} km',
-                activeColor: KleanColors.primary,
-                onChanged: (value) {
-                  setState(() {
-                    _maxDistance = value;
-                  });
-                },
-              ),
-              const SizedBox(height: KleanSpacings.m),
-              AppButton(
-                text: _isSaving ? 'Saving...' : 'Save & Continue',
-                onPressed: _isSaving ? () {} : _submitPreferences,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

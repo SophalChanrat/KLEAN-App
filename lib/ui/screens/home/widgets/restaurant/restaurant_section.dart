@@ -7,8 +7,27 @@ import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:provider/provider.dart';
 
-class RestaurantSection extends StatelessWidget {
-  RestaurantSection({super.key});
+class RestaurantSection extends StatefulWidget {
+  const RestaurantSection({super.key});
+
+  @override
+  State<RestaurantSection> createState() => _RestaurantSectionState();
+}
+
+class _RestaurantSectionState extends State<RestaurantSection> {
+  late final PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.5);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +62,7 @@ class RestaurantSection extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: KleanSpacings.s),
-              SizedBox(
-                height: 340,
-                child: _buildBody(context, vm),
-              ),
+              SizedBox(height: 220, child: _buildBody(context, vm)),
             ],
           );
         },
@@ -82,28 +98,29 @@ class RestaurantSection extends StatelessWidget {
       );
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.only(right: KleanSpacings.xs),
-      itemCount: restaurants.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: KleanSpacings.s,
-        mainAxisSpacing: KleanSpacings.s,
-        childAspectRatio: 0.95,
-      ),
+    final visibleRestaurants = restaurants.take(10).toList();
+
+    return PageView.builder(
+      controller: _pageController,
+      padEnds: false,
+      itemCount: visibleRestaurants.length,
       itemBuilder: (context, index) {
-        final Restaurant restaurant = restaurants[index];
-        final imagePath = (restaurant.coverImageUrl != null &&
+        final Restaurant restaurant = visibleRestaurants[index];
+        final imagePath =
+            (restaurant.coverImageUrl != null &&
                 restaurant.coverImageUrl!.trim().isNotEmpty)
             ? restaurant.coverImageUrl!
             : 'assets/images/restaurant_test.png';
 
-        return RestaurantCard(
-          restaurantId: restaurant.uid ?? '',
-          name: restaurant.name,
-          imagePath: imagePath,
-          rating: vm.ratingFor(restaurant),
-          distanceKm: vm.distanceFor(restaurant),
+        return Padding(
+          padding: const EdgeInsets.only(right: KleanSpacings.s),
+          child: RestaurantCard(
+            restaurantId: restaurant.uid ?? '',
+            name: restaurant.name,
+            imagePath: imagePath,
+            rating: vm.ratingFor(restaurant),
+            distanceKm: vm.distanceFor(restaurant),
+          ),
         );
       },
     );

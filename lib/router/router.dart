@@ -18,6 +18,7 @@ import 'package:klean_app/ui/screens/restaurant_location/restaurant_location_scr
 import 'package:klean_app/ui/screens/restaurant_location/restaurant_map_screen.dart';
 import 'package:klean_app/ui/screens/review/review_screen.dart';
 import 'package:klean_app/ui/screens/special_offers/special_offers_screen.dart';
+import 'package:klean_app/ui/screens/user_preferences/user_preferences_intro_screen.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: AppRouter.start,
@@ -48,7 +49,8 @@ final GoRouter router = GoRouter(
           description:
               extra?['description']?.toString() ?? 'No description available.',
           imageUrl:
-              extra?['imageUrl']?.toString() ?? 'assets/images/restaurant_test.png',
+              extra?['imageUrl']?.toString() ??
+              'assets/images/restaurant_test.png',
           price: (extra?['price'] is num)
               ? (extra!['price'] as num).toDouble()
               : double.tryParse(extra?['price']?.toString() ?? '') ?? 0,
@@ -161,10 +163,17 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRouter.emailVerification,
-      builder: (context, state) { 
+      builder: (context, state) {
         final email = state.extra as String;
         return EmailVerificationScreen(email: email);
       },
-    )
+    ),
+    GoRoute(
+      path: AppRouter.userPreferences,
+      builder: (context, state) {
+        final returnToPrevious = state.extra as bool? ?? false;
+        return UserPreferencesIntroScreen(returnToPrevious: returnToPrevious);
+      },
+    ),
   ],
 );

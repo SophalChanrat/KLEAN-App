@@ -283,6 +283,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                               const SizedBox(height: KleanSpacings.l),
 
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: KleanSpacings.m,
+                                ),
+                                child: Text(
+                                  'Personalization',
+                                  style: KleanTextStyles.body.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: KleanColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              ProfileInfoTile(
+                                label: 'Dining Preferences',
+                                value: 'Cuisines, vibe, budget, and features',
+                                onTap: () {
+                                  context.push(
+                                    AppRouter.userPreferences,
+                                    extra: true,
+                                  );
+                                },
+                              ),
+
+                              const SizedBox(height: KleanSpacings.l),
+
                               // ── Account Binding ────────────────────────────
                               Padding(
                                 padding: const EdgeInsets.symmetric(
