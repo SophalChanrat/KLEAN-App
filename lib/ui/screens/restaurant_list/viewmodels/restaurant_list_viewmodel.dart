@@ -17,15 +17,19 @@ class RestaurantListViewModel extends ChangeNotifier {
   List<Restaurant> get restaurants => _restaurants;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  double distanceFor(String? uid) => uid == null ? 0.0 : (_distanceByUid[uid] ?? 0.0);
-  double ratingFor(Restaurant restaurant) {
-    final uid = restaurant.uid;
-    final raw = uid == null || uid.isEmpty
-        ? (restaurant.avgRating ?? 0.0)
-        : (_ratingByUid[uid] ?? (restaurant.avgRating ?? 0.0));
+  double distanceFor(String? uid) =>
+      uid == null ? 0.0 : (_distanceByUid[uid] ?? 0.0);
 
-    if (!raw.isFinite || raw < 0) return 0.0;
-    return raw;
+  double ratingFor(Restaurant restaurant) {
+    final fallback = restaurant.avgRating ?? 0.0;
+    for (final id in _ratingCandidateIds(restaurant)) {
+      final resolved = _ratingByUid[id];
+      if (resolved != null) {
+        return _sanitizeRating(resolved);
+      }
+    }
+
+    return _sanitizeRating(fallback);
   }
 
   Future<void> fetchRestaurantsByCategory(String category) async {
@@ -34,20 +38,49 @@ class RestaurantListViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _restaurants = await _repository.getRestaurantsByCategory(category);
-      await _updateDistances();
-      _refreshRatingsInBackground();
-
-      _restaurants.sort((a, b) {
-        final da = distanceFor(a.uid);
-        final db = distanceFor(b.uid);
-        return da.compareTo(db);
-      });
+      final loaded = await _repository.getRestaurantsByCategory(category);
+      await _applyRestaurants(loaded, sortByDistance: true);
     } catch (e) {
       _errorMessage = 'Failed to load restaurants. Please try again.';
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> useProvidedRestaurants(List<Restaurant> restaurants) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _applyRestaurants(restaurants, sortByDistance: false);
+    } catch (e) {
+      _errorMessage = 'Failed to load restaurants. Please try again.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _applyRestaurants(
+    List<Restaurant> restaurants, {
+    bool sortByDistance = true,
+  }) async {
+    ++_ratingLoadVersion;
+    _restaurants = List<Restaurant>.from(restaurants);
+    _distanceByUid.clear();
+    _ratingByUid.clear();
+
+    await _updateDistances();
+    _refreshRatingsInBackground();
+
+    if (sortByDistance) {
+      _restaurants.sort((a, b) {
+        final da = distanceFor(a.uid);
+        final db = distanceFor(b.uid);
+        return da.compareTo(db);
+      });
     }
   }
 
@@ -74,28 +107,68 @@ class RestaurantListViewModel extends ChangeNotifier {
 
   Future<void> _refreshRatingsInBackground() async {
     final currentVersion = ++_ratingLoadVersion;
-    final Map<String, double> fetchedRatings = {};
+    final restaurantsSnapshot = List<Restaurant>.from(_restaurants);
 
-    for (final restaurant in _restaurants) {
-      final uid = restaurant.uid;
-      if (uid == null || uid.isEmpty) continue;
+    for (final restaurant in restaurantsSnapshot) {
+      if (currentVersion != _ratingLoadVersion) return;
 
-      try {
-        final reviews = await _repository.getReviewsByRestaurant(uid);
-        if (reviews.isEmpty) continue;
+      final ids = _ratingCandidateIds(restaurant);
+      if (ids.isEmpty) continue;
 
-        final total = reviews.fold<int>(0, (sum, review) => sum + review.rating);
-        fetchedRatings[uid] = total / reviews.length;
-      } catch (_) {
-        // Keep fallback rating from restaurant document if review fetch fails.
+      for (final lookupId in ids) {
+        if (currentVersion != _ratingLoadVersion) return;
+
+        // Skip if we already successfully loaded it this session
+        if (_ratingByUid.containsKey(lookupId)) break;
+
+        try {
+          final reviews = await _repository.getReviewsByRestaurant(lookupId);
+          if (currentVersion != _ratingLoadVersion) return;
+          if (reviews.isEmpty) continue;
+
+          final total = reviews.fold<double>(
+            0.0,
+            (sum, review) => sum + review.rating.toDouble(),
+          );
+          final average = total / reviews.length;
+          if (!average.isFinite || average < 0) continue;
+
+          for (final id in ids) {
+            _ratingByUid[id] = average;
+          }
+          // Incrementally update UI as each rating lands
+          notifyListeners();
+          break;
+        } catch (e, st) {
+          debugPrint('List rating fetch failed for $lookupId: $e\n$st');
+        }
       }
     }
+  }
 
-    if (currentVersion != _ratingLoadVersion) return;
+  List<String> _ratingCandidateIds(Restaurant restaurant) {
+    final ids = <String>{};
 
-    _ratingByUid
-      ..clear()
-      ..addAll(fetchedRatings);
-    notifyListeners();
+    final uid = restaurant.uid?.trim();
+    if (uid != null && uid.isNotEmpty) {
+      ids.add(uid);
+    }
+
+    final restaurantId = restaurant.restaurantId?.toString().trim();
+    if (restaurantId != null && restaurantId.isNotEmpty) {
+      ids.add(restaurantId);
+    }
+
+    final ownerId = restaurant.ownerId?.toString().trim();
+    if (ownerId != null && ownerId.isNotEmpty) {
+      ids.add(ownerId);
+    }
+
+    return ids.toList(growable: false);
+  }
+
+  double _sanitizeRating(double value) {
+    if (!value.isFinite || value < 0) return 0.0;
+    return value;
   }
 }

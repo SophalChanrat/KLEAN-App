@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:klean_app/models/restaurant.dart';
+import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/restaurant_card.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/viewmodels/restaurant_section_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
-import 'package:go_router/go_router.dart';
-import 'package:klean_app/router/app_router.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantSection extends StatefulWidget {
@@ -48,21 +48,26 @@ class _RestaurantSectionState extends State<RestaurantSection> {
                       color: KleanColors.textPrimary,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      context.push(AppRouter.restaurantList);
-                    },
-                    child: Text(
-                      'See more',
-                      style: KleanTextStyles.label.copyWith(
-                        color: KleanColors.textSecondary,
+                  if (vm.restaurants.length > 2)
+                    GestureDetector(
+                      onTap: () => context.push(
+                        AppRouter.restaurantList,
+                        extra: {
+                          'title': 'Restaurant Nearby',
+                          'restaurants': vm.restaurants,
+                        },
+                      ),
+                      child: Text(
+                        'See more',
+                        style: KleanTextStyles.label.copyWith(
+                          color: KleanColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: KleanSpacings.s),
-              SizedBox(height: 220, child: _buildBody(context, vm)),
+              SizedBox(height: 220, child: _buildBody(vm)),
             ],
           );
         },
@@ -70,7 +75,7 @@ class _RestaurantSectionState extends State<RestaurantSection> {
     );
   }
 
-  Widget _buildBody(BuildContext context, RestaurantSectionViewModel vm) {
+  Widget _buildBody(RestaurantSectionViewModel vm) {
     if (vm.isLoading) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
@@ -98,7 +103,7 @@ class _RestaurantSectionState extends State<RestaurantSection> {
       );
     }
 
-    final visibleRestaurants = restaurants.take(10).toList();
+    final visibleRestaurants = restaurants.take(2).toList();
 
     return PageView.builder(
       controller: _pageController,

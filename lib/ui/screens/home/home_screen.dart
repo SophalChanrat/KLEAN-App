@@ -105,7 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               CategoryRow(),
                               SizedBox(height: KleanSpacings.l),
                               RecommendationSection(),
-                              SizedBox(height: KleanSpacings.l),
                               RestaurantSection(),
                             ],
                           ),

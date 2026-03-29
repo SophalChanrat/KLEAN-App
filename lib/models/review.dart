@@ -35,7 +35,15 @@ class Review {
             map['image_url'] ??
             map['image'],
       ),
-      rating: _parseInt(map['rating']) ?? 0,
+      rating:
+          _parseRating(
+            map['rating'] ??
+                map['stars'] ??
+                map['score'] ??
+                map['food_rating'] ??
+                map['foodRating'],
+          ) ??
+          0,
       comment: (map['comment'] ?? '').toString(),
       createdAt: _parseDateTime(map['created_at'] ?? map['createdAt']),
     );
@@ -59,11 +67,33 @@ class Review {
     return value.toString();
   }
 
-  static int? _parseInt(dynamic value) {
+  static int? _parseRating(dynamic value) {
+    final parsed = _parseDouble(value);
+    if (parsed == null) return null;
+
+    final clamped = parsed.clamp(0.0, 5.0);
+    return clamped.round();
+  }
+
+  static double? _parseDouble(dynamic value) {
     if (value == null) return null;
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    return int.tryParse(value.toString());
+    if (value is double) return value;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+
+      final direct = double.tryParse(trimmed);
+      if (direct != null) return direct;
+
+      final normalized = trimmed.replaceAll(',', '.');
+      final extracted = RegExp(r'-?\d+(\.\d+)?').firstMatch(normalized);
+      if (extracted != null) {
+        return double.tryParse(extracted.group(0)!);
+      }
+    }
+
+    return null;
   }
 
   static DateTime? _parseDateTime(dynamic value) {

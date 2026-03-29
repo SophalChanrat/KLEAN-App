@@ -107,6 +107,8 @@ class FavouriteViewModel extends ChangeNotifier {
                 address: (data['address'] ?? '').toString(),
                 phone: (data['phone'] ?? '').toString(),
                 description: (data['description'] ?? '').toString(),
+                latitude: _asNullableDouble(data['latitude']),
+                longitude: _asNullableDouble(data['longitude']),
                 coverImageUrl:
                     (data['image_url'] ?? data['imageUrl'] ?? '').toString(),
                 cuisineType:
@@ -220,6 +222,8 @@ class FavouriteViewModel extends ChangeNotifier {
         'address': restaurant.address,
         'phone': restaurant.phone,
         'description': restaurant.description,
+        'latitude': restaurant.latitude,
+        'longitude': restaurant.longitude,
         'image_url': restaurant.coverImageUrl ?? '',
         'cuisine_type': restaurant.cuisineType ?? '',
         'affordability': restaurant.affordability ?? '',
@@ -356,7 +360,7 @@ class FavouriteViewModel extends ChangeNotifier {
       try {
         final reviews = await _repository.getReviewsByRestaurant(id);
         if (reviews.isNotEmpty) {
-          final total = reviews.fold<int>(0, (sum, review) => sum + review.rating);
+          final total = reviews.fold<double>(0.0, (acc, review) => acc + review.rating.toDouble());
           rating = total / reviews.length;
         }
       } catch (_) {

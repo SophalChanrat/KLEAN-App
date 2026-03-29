@@ -1,177 +1,227 @@
 import 'dart:math' as math;
 
 class Restaurant {
-	final String? uid;          // Firestore owner uid / doc reference
-	final int? restaurantId;
-	final int? ownerId;
-	final String name;
-	final String address;
-	final String? coverImageUrl;
-	final String? googleMapLink;
-	final double? latitude;
-	final double? longitude;
-	final String phone;
-	final String? contactInfo;
-	final String description;
-	final String ambience;
-	final String? cuisineType;   // mapped from Firestore "category"
-	final String? affordability;
-	final String? spending;
-	final String? avgSetPrice;
-	final bool offersFixedSets;
-	final List<String> targetCustomers;
-	final List<String> features;
-	final String status;
-	final double? avgRating;
-	final int? priceTierId;
-	final int? openHourId;
-	final String? openingHours;
+  final String? uid; // Firestore owner uid / doc reference
+  final int? restaurantId;
+  final int? ownerId;
+  final String name;
+  final String address;
+  final String? coverImageUrl;
+  final String? googleMapLink;
+  final double? latitude;
+  final double? longitude;
+  final String phone;
+  final String? contactInfo;
+  final String description;
+  final String ambience;
+  final String? cuisineType; // mapped from Firestore "category"
+  final String? affordability;
+  final String? spending;
+  final String? avgSetPrice;
+  final bool offersFixedSets;
+  final List<String> targetCustomers;
+  final List<String> features;
+  final String status;
+  final double? avgRating;
+  final int? priceTierId;
+  final int? openHourId;
+  final String? openingHours;
 
-	static const List<String> featureOptions = [
-		'wifi', 'parking', 'privateRoom', 'outdoor', 'liveMusic',
-		'petFriendly', 'wheelchairAccessible', 'delivery', 'takeaway',
-		'reservation', 'creditCard', 'airConditioning'
-	];
+  static const List<String> featureOptions = [
+    'wifi',
+    'parking',
+    'privateRoom',
+    'outdoor',
+    'liveMusic',
+    'petFriendly',
+    'wheelchairAccessible',
+    'delivery',
+    'takeaway',
+    'reservation',
+    'creditCard',
+    'airConditioning',
+  ];
 
-	const Restaurant({
-		this.uid,
-		this.restaurantId,
-		this.ownerId,
-		required this.name,
-		required this.address,
-		this.coverImageUrl,
-		this.googleMapLink,
-		this.latitude,
-		this.longitude,
-		required this.phone,
-		this.contactInfo,
-		this.description = '',
-		this.ambience = '',
-		this.cuisineType,
-		this.affordability,
-		this.spending,
-		this.avgSetPrice,
-		this.offersFixedSets = false,
-		this.targetCustomers = const [],
-		this.features = const [],
-		this.status = 'open',
-		this.avgRating,
-		this.priceTierId,
-		this.openHourId,
-		this.openingHours,
-	});
+  const Restaurant({
+    this.uid,
+    this.restaurantId,
+    this.ownerId,
+    required this.name,
+    required this.address,
+    this.coverImageUrl,
+    this.googleMapLink,
+    this.latitude,
+    this.longitude,
+    required this.phone,
+    this.contactInfo,
+    this.description = '',
+    this.ambience = '',
+    this.cuisineType,
+    this.affordability,
+    this.spending,
+    this.avgSetPrice,
+    this.offersFixedSets = false,
+    this.targetCustomers = const [],
+    this.features = const [],
+    this.status = 'open',
+    this.avgRating,
+    this.priceTierId,
+    this.openHourId,
+    this.openingHours,
+  });
 
-	factory Restaurant.fromMap(Map<String, dynamic> map) {
-		final ambienceValues = _asStringList(map['ambience'] ?? map['ambitence']);
-		final featureValues = _asStringList(map['features'] ?? map['amenities']);
+  factory Restaurant.fromMap(Map<String, dynamic> map) {
+    final ambienceValues = _asStringList(map['ambience'] ?? map['ambitence']);
+    final featureValues = _asStringList(map['features'] ?? map['amenities']);
 
-		return Restaurant(
-			uid: _asString(map['uid']) ?? _asString(map['ownerId']) ?? _asString(map['owner_id']),
-			restaurantId: _asInt(map['restaurant_id'] ?? map['restaurantId']),
-			ownerId: _asInt(map['owner_id'] ?? map['ownerId']),
-			// Firestore uses "restaurantName"; fallback to "name" for older docs
-			name: (map['restaurantName'] ?? map['name'] ?? '').toString(),
-			address: (map['address'] ?? map['location'] ?? '').toString(),
-			coverImageUrl: _asString(map['coverImageUrl']),
-			googleMapLink: _asString(map['googleMapLink']),
-			latitude: _asDouble(map['latitude']),
-			longitude: _asDouble(map['longitude']),
-			phone: (map['phone'] ?? '').toString(),
-			contactInfo: _asString(map['contactInfo'] ?? map['email']),
-			description: (map['description'] ?? '').toString(),
-			ambience: ambienceValues.join(', '),
-			// Firestore uses "category"; fallback to "cuisineType" for older docs
-			cuisineType: _asString(map['category'] ?? map['cuisineType']),
-			affordability: _asString(map['affordability']),
-			spending: _asString(map['spending']),
-			avgSetPrice: _asString(map['avgSetPrice']),
-			offersFixedSets: _asBool(map['offersFixedSets']),
-			targetCustomers: _asStringList(map['targetCustomers'] ?? map['dinerTypes']),
-			features: featureValues,
-			status: (map['status'] ?? 'open').toString(),
-			avgRating: _asDouble(map['avgRating'] ?? map['rating']),
-			priceTierId: _asInt(map['price_tier_id'] ?? map['priceTierId']),
-			openHourId: _asInt(map['open_hour_id'] ?? map['openHourId']),
-			openingHours: _asString(map['openingHours'] ?? map['opening_hours']),
-		);
-	}
+    return Restaurant(
+      uid:
+          _asString(
+            map['id'] ??
+                map['_id'] ??
+                map['doc_id'] ??
+                map['docId'] ??
+                map['document_id'] ??
+                map['documentId'] ??
+                map['restaurant_id'] ??
+                map['restaurantId'] ??
+                map['restaurant_uid'] ??
+                map['restaurantUid'] ??
+                map['uid'],
+          ) ??
+          _asString(map['ownerId']) ??
+          _asString(map['owner_id']),
+      restaurantId: _asInt(map['restaurant_id'] ?? map['restaurantId']),
+      ownerId: _asInt(map['owner_id'] ?? map['ownerId']),
+      // Firestore uses "restaurantName"; fallback to "name" for older docs
+      name:
+          (map['restaurantName'] ?? map['restaurant_name'] ?? map['name'] ?? '')
+              .toString(),
+      address: (map['address'] ?? map['location'] ?? '').toString(),
+      coverImageUrl: _asString(
+        map['coverImageUrl'] ?? map['imageUrl'] ?? map['image_url'],
+      ),
+      googleMapLink: _asString(map['googleMapLink']),
+      latitude: _asDouble(map['latitude']),
+      longitude: _asDouble(map['longitude']),
+      phone: (map['phone'] ?? '').toString(),
+      contactInfo: _asString(map['contactInfo'] ?? map['email']),
+      description: (map['description'] ?? '').toString(),
+      ambience: ambienceValues.join(', '),
+      // Firestore uses "category"; fallback to "cuisineType" for older docs
+      cuisineType: _asString(map['category'] ?? map['cuisineType']),
+      affordability: _asString(map['affordability']),
+      spending: _asString(map['spending']),
+      avgSetPrice: _asString(map['avgSetPrice']),
+      offersFixedSets: _asBool(map['offersFixedSets']),
+      targetCustomers: _asStringList(
+        map['targetCustomers'] ?? map['dinerTypes'],
+      ),
+      features: featureValues,
+      status: (map['status'] ?? 'open').toString(),
+      avgRating: _asDouble(
+        map['avgRating'] ??
+            map['avg_rating'] ??
+            map['averageRating'] ??
+            map['average_rating'] ??
+            map['rating'],
+      ),
+      priceTierId: _asInt(map['price_tier_id'] ?? map['priceTierId']),
+      openHourId: _asInt(map['open_hour_id'] ?? map['openHourId']),
+      openingHours: _asString(map['openingHours'] ?? map['opening_hours']),
+    );
+  }
 
-	Map<String, dynamic> toMap() {
-		return {
-			'restaurant_id': restaurantId,
-			'owner_id': ownerId,
-			'name': name,
-			'address': address,
-			'googleMapLink': googleMapLink,
-			'latitude': latitude,
-			'longitude': longitude,
-			'phone': phone,
-			'description': description,
-			'ambience': ambience,
-			'cuisineType': cuisineType,
-			'features': features,
-			'status': status,
-			'avgRating': avgRating,
-			'price_tier_id': priceTierId,
-			'open_hour_id': openHourId,
-			'openingHours': openingHours,
-		};
-	}
+  Map<String, dynamic> toMap() {
+    return {
+      'restaurant_id': restaurantId,
+      'owner_id': ownerId,
+      'name': name,
+      'address': address,
+      'googleMapLink': googleMapLink,
+      'latitude': latitude,
+      'longitude': longitude,
+      'phone': phone,
+      'description': description,
+      'ambience': ambience,
+      'cuisineType': cuisineType,
+      'features': features,
+      'status': status,
+      'avgRating': avgRating,
+      'price_tier_id': priceTierId,
+      'open_hour_id': openHourId,
+      'openingHours': openingHours,
+    };
+  }
 
-	/// Calculate distance to a given location in kilometers using Haversine formula
-	double? distanceTo(double lat, double lng) {
-		if (latitude == null || longitude == null) return null;
-		
-		const double earthRadius = 6371; // km
-		final double dLat = _toRadians(lat - latitude!);
-		final double dLng = _toRadians(lng - longitude!);
-		
-		final double a = 
-			math.sin(dLat / 2) * math.sin(dLat / 2) +
-			math.cos(_toRadians(latitude!)) * math.cos(_toRadians(lat)) *
-			math.sin(dLng / 2) * math.sin(dLng / 2);
-		
-		final double c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
-		
-		return earthRadius * c;
-	}
+  /// Calculate distance to a given location in kilometers using Haversine formula
+  double? distanceTo(double lat, double lng) {
+    if (latitude == null || longitude == null) return null;
 
-	static double _toRadians(double degrees) => degrees * math.pi / 180;
+    const double earthRadius = 6371; // km
+    final double dLat = _toRadians(lat - latitude!);
+    final double dLng = _toRadians(lng - longitude!);
 
-	static String? _asString(dynamic value) {
-		if (value == null) return null;
-		return value.toString();
-	}
+    final double a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(_toRadians(latitude!)) *
+            math.cos(_toRadians(lat)) *
+            math.sin(dLng / 2) *
+            math.sin(dLng / 2);
 
-	static int? _asInt(dynamic value) {
-		if (value == null) return null;
-		if (value is int) return value;
-		if (value is num) return value.toInt();
-		if (value is String) return int.tryParse(value);
-		return null;
-	}
+    final double c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
 
-	static double? _asDouble(dynamic value) {
-		if (value == null) return null;
-		if (value is double) return value;
-		if (value is num) return value.toDouble();
-		if (value is String) return double.tryParse(value);
-		return null;
-	}
+    return earthRadius * c;
+  }
 
-	static bool _asBool(dynamic value) {
-		if (value is bool) return value;
-		if (value is String) return value.toLowerCase() == 'true';
-		return false;
-	}
+  static double _toRadians(double degrees) => degrees * math.pi / 180;
 
-	static List<String> _asStringList(dynamic value) {
-		if (value is List) {
-			return value.map((item) => item.toString()).toList();
-		}
-		if (value is String && value.trim().isNotEmpty) {
-			return [value.trim()];
-		}
-		return const [];
-	}
+  static String? _asString(dynamic value) {
+    if (value == null) return null;
+    return value.toString();
+  }
+
+  static int? _asInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  static double? _asDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is double) return value;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+
+      final direct = double.tryParse(trimmed);
+      if (direct != null) return direct;
+
+      final normalized = trimmed.replaceAll(',', '.');
+      final extracted = RegExp(r'-?\d+(\.\d+)?').firstMatch(normalized);
+      if (extracted != null) {
+        return double.tryParse(extracted.group(0)!);
+      }
+    }
+    return null;
+  }
+
+  static bool _asBool(dynamic value) {
+    if (value is bool) return value;
+    if (value is String) return value.toLowerCase() == 'true';
+    return false;
+  }
+
+  static List<String> _asStringList(dynamic value) {
+    if (value is List) {
+      return value.map((item) => item.toString()).toList();
+    }
+    if (value is String && value.trim().isNotEmpty) {
+      return [value.trim()];
+    }
+    return const [];
+  }
 }

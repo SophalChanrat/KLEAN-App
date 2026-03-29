@@ -295,27 +295,35 @@ class RestaurantRepository {
 
   /// Fetch all reviews for a given restaurant.
   Future<List<Review>> getReviewsByRestaurant(String restaurantId) async {
-    Future<List<Review>> _fromRootCollection() async {
+    final lookup = restaurantId.trim();
+    if (lookup.isEmpty) return const [];
+
+    Future<List<Review>> readRestaurantSubcollection(String docId) async {
       try {
-        final bySnakeCase = await _firestore
+        final ordered = await _firestore
+            .collection('restaurants')
+            .doc(docId)
             .collection('reviews')
-            .where('restaurant_id', isEqualTo: restaurantId)
+            .orderBy('rating', descending: true)
             .get();
 
-        if (bySnakeCase.docs.isNotEmpty) {
-          return bySnakeCase.docs
-              .map(
-                (doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}),
-              )
+        if (ordered.docs.isNotEmpty) {
+          return ordered.docs
+              .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
               .toList();
         }
+      } catch (_) {
+        // Fallback to unordered read below.
+      }
 
-        final byCamelCase = await _firestore
+      try {
+        final raw = await _firestore
+            .collection('restaurants')
+            .doc(docId)
             .collection('reviews')
-            .where('restaurantId', isEqualTo: restaurantId)
             .get();
 
-        return byCamelCase.docs
+        return raw.docs
             .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
             .toList();
       } catch (_) {
@@ -323,42 +331,58 @@ class RestaurantRepository {
       }
     }
 
-    try {
-      final snapshot = await _firestore
-          .collection('restaurants')
-          .doc(restaurantId)
-          .collection('reviews')
-          .orderBy('rating', descending: true)
-          .get();
+    Future<List<String>> resolveRestaurantDocIds(String input) async {
+      final ids = <String>{input};
 
-      if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs
-            .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
-            .toList();
+      try {
+        final doc = await _firestore.collection('restaurants').doc(input).get();
+        if (doc.exists) {
+          ids.add(doc.id);
+        }
+      } catch (_) {
+        // Keep best-effort IDs.
       }
 
-      return _fromRootCollection();
-    } catch (_) {
       try {
-        final snapshot = await _firestore
+        final uidMatches = await _firestore
             .collection('restaurants')
-            .doc(restaurantId)
-            .collection('reviews')
+            .where('uid', isEqualTo: input)
+            .limit(5)
             .get();
-
-        if (snapshot.docs.isNotEmpty) {
-          return snapshot.docs
-              .map(
-                (doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}),
-              )
-              .toList();
+        for (final doc in uidMatches.docs) {
+          ids.add(doc.id);
         }
-
-        return _fromRootCollection();
       } catch (_) {
-        return _fromRootCollection();
+        // Keep best-effort IDs.
+      }
+
+      try {
+        final legacyUidMatches = await _firestore
+            .collection('restaurants')
+            .where('restaurant_uid', isEqualTo: input)
+            .limit(5)
+            .get();
+        for (final doc in legacyUidMatches.docs) {
+          ids.add(doc.id);
+        }
+      } catch (_) {
+        // Keep best-effort IDs.
+      }
+
+      return ids.toList(growable: false);
+    }
+
+    final lookupIds = await resolveRestaurantDocIds(lookup);
+
+    for (final id in lookupIds) {
+      final reviews = await readRestaurantSubcollection(id);
+      if (reviews.isNotEmpty) {
+        return reviews;
       }
     }
+
+    // Root `reviews` is blocked by current Firestore rules; stop at subcollection paths.
+    return const [];
   }
 
   /// Stream reviews for a given restaurant (real-time updates).

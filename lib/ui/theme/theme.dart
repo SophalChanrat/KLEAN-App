@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/utils/animation.dart';
 
 class KleanColors {
   static const Color primary = Color(0xFFFFC107);
@@ -43,8 +44,17 @@ class KleanSpacings {
   static const double radiusLarge = 24; 
 }
 
-ThemeData kleanTheme =  ThemeData(
+ThemeData kleanTheme = ThemeData(
   fontFamily: 'Poppins',
   scaffoldBackgroundColor: Colors.white,
+  pageTransitionsTheme: PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: KleanPageTransitionBuilder(),
+      TargetPlatform.iOS: KleanPageTransitionBuilder(),
+      TargetPlatform.macOS: KleanPageTransitionBuilder(),
+      TargetPlatform.windows: KleanPageTransitionBuilder(),
+      TargetPlatform.linux: KleanPageTransitionBuilder(),
+    },
+  ),
 );
  

@@ -48,19 +48,27 @@ class _RecommendationSectionState extends State<RecommendationSection> {
                       color: KleanColors.textPrimary,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () => context.push(AppRouter.restaurantList),
-                    child: Text(
-                      'See more',
-                      style: KleanTextStyles.label.copyWith(
-                        color: KleanColors.textSecondary,
+                  if (vm.restaurants.length > 2)
+                    GestureDetector(
+                      onTap: () => context.push(
+                        AppRouter.restaurantList,
+                        extra: {
+                          'title': 'Recommended For You',
+                          'restaurants': vm.restaurants,
+                        },
+                      ),
+                      child: Text(
+                        'See more',
+                        style: KleanTextStyles.label.copyWith(
+                          color: KleanColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
+              if (vm.isRefreshingRatings && !vm.isLoading)
               const SizedBox(height: KleanSpacings.s),
-              SizedBox(height: 220, child: _buildBody(vm)),
+              SizedBox(height: 200, child: _buildBody(vm)),
             ],
           );
         },
@@ -96,7 +104,7 @@ class _RecommendationSectionState extends State<RecommendationSection> {
       );
     }
 
-    final visibleRestaurants = restaurants.take(10).toList();
+    final visibleRestaurants = restaurants.take(2).toList();
 
     return PageView.builder(
       controller: _pageController,

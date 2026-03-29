@@ -9,8 +9,16 @@ import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dar
 import 'package:provider/provider.dart';
 
 class RestaurantListScreen extends StatefulWidget {
-  final String category;
-  const RestaurantListScreen({super.key, this.category = 'BBQ'});
+  final String title;
+  final String? category;
+  final List<Restaurant>? initialRestaurants;
+
+  const RestaurantListScreen({
+    super.key,
+    required this.title,
+    this.category,
+    this.initialRestaurants,
+  });
 
   @override
   State<RestaurantListScreen> createState() => _RestaurantListScreenState();
@@ -22,9 +30,13 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
     super.initState();
     // Fetch on first frame so context is available
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<RestaurantListViewModel>().fetchRestaurantsByCategory(
-        widget.category,
-      );
+      final vm = context.read<RestaurantListViewModel>();
+
+      if (widget.initialRestaurants != null) {
+        vm.useProvidedRestaurants(widget.initialRestaurants!);
+      } else {
+        vm.fetchRestaurantsByCategory(widget.category ?? 'BBQ');
+      }
     });
   }
 
@@ -69,11 +81,14 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                       color: KleanColors.textPrimary,
                     ),
                     const SizedBox(width: KleanSpacings.s),
-                    Text(
-                      widget.category,
-                      style: KleanTextStyles.heading.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: KleanColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: KleanColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -104,9 +119,17 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                             ),
                             const SizedBox(height: 12),
                             ElevatedButton(
-                              onPressed: () => vm.fetchRestaurantsByCategory(
-                                widget.category,
-                              ),
+                              onPressed: () {
+                                if (widget.initialRestaurants != null) {
+                                  vm.useProvidedRestaurants(
+                                    widget.initialRestaurants!,
+                                  );
+                                } else {
+                                  vm.fetchRestaurantsByCategory(
+                                    widget.category ?? 'BBQ',
+                                  );
+                                }
+                              },
                               child: const Text('Retry'),
                             ),
                           ],
@@ -137,7 +160,9 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                           onFavouritePressed: () =>
                               favouriteVm.toggleRestaurantFavourite(r),
                           onPressed: () {
-                            context.push('${AppRouter.restaurantDetails}/${r.uid!}');
+                            final id = r.uid;
+                            if (id == null || id.isEmpty) return;
+                            context.push('${AppRouter.restaurantDetails}/$id');
                           },
                         );
                       },

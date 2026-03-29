@@ -44,7 +44,7 @@ class UserPreference {
   static const List<String> budgetTiers = ['low', 'medium', 'high'];
   static const List<String> ambienceTypes = ['romantic', 'family', 'casual'];
   static const List<String> cuisineTypes = [
-    'Japanese', 'Italian', 'Cambodian', 'American', 'Thai',
+    'Japanese', 'Italian', 'Cambodian', 'American', 'Buffet',
     'Chinese', 'Vietnamese', 'Korean', 'Indian', 'French',
     'Mediterranean', 'Mexican', 'Seafood', 'BBQ', 'Vegetarian'
   ];

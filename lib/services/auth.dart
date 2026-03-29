@@ -12,48 +12,6 @@ class Auth {
   User? get currentUser => _auth.currentUser;
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  Future<String?> _findUsernameByEmail(String email) async {
-    try {
-      final byEmailSnapshot = await _firestore
-          .collection('users')
-          .where('email', isEqualTo: email)
-          .limit(5)
-          .get();
-
-      for (final doc in byEmailSnapshot.docs) {
-        final username = _readUsernameFromData(doc.data());
-        if (username != null) {
-          return username;
-        }
-      }
-    } catch (_) {
-      // Keep fallback behavior resilient when query/index/rules fail.
-    }
-
-    return null;
-  }
-
-  Future<String?> _findUsernameByUidField(String uid) async {
-    try {
-      final byUidSnapshot = await _firestore
-          .collection('users')
-          .where('uid', isEqualTo: uid)
-          .limit(5)
-          .get();
-
-      for (final doc in byUidSnapshot.docs) {
-        final username = _readUsernameFromData(doc.data());
-        if (username != null) {
-          return username;
-        }
-      }
-    } catch (_) {
-      // Keep fallback behavior resilient when query/index/rules fail.
-    }
-
-    return null;
-  }
-
   String? _readUsernameFromData(Map<String, dynamic>? data) {
     if (data == null) {
       return null;
@@ -83,29 +41,6 @@ class Auth {
       return 'Guest';
     }
 
-    final email = (user.email ?? '').trim();
-    if (email.isNotEmpty) {
-      final usernameFromEmail = await _findUsernameByEmail(email);
-      if (usernameFromEmail != null) {
-        return usernameFromEmail;
-      }
-
-      final normalizedEmail = email.toLowerCase();
-      if (normalizedEmail != email) {
-        final usernameFromNormalizedEmail = await _findUsernameByEmail(
-          normalizedEmail,
-        );
-        if (usernameFromNormalizedEmail != null) {
-          return usernameFromNormalizedEmail;
-        }
-      }
-    }
-
-    final usernameFromUidField = await _findUsernameByUidField(user.uid);
-    if (usernameFromUidField != null) {
-      return usernameFromUidField;
-    }
-
     try {
       final uidDoc = await _firestore.collection('users').doc(user.uid).get();
       final usernameFromUidDoc = _readUsernameFromData(uidDoc.data());
@@ -121,6 +56,7 @@ class Auth {
       return displayName;
     }
 
+    final email = (user.email ?? '').trim();
     if (email.contains('@')) {
       return email.split('@').first;
     }

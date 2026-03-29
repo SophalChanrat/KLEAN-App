@@ -65,16 +65,24 @@ class _UserPreferencesIntroScreenState
     } catch (_) {
       // Keep defaults when existing preferences cannot be loaded.
     } finally {
-      if (!mounted) return;
-      setState(() {
-        _isLoadingExisting = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoadingExisting = false;
+        });
+      }
     }
   }
 
   Future<void> _submitPreferences() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null || _isSaving) {
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please sign in again and try saving.')),
+      );
+      return;
+    }
+
+    if (_isSaving) {
       return;
     }
 
@@ -116,13 +124,13 @@ class _UserPreferencesIntroScreenState
       } else {
         context.go(AppRouter.home);
       }
-    } catch (_) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to save preferences. Try again.')),
+        SnackBar(content: Text(_mapPreferenceSaveError(error))),
       );
     } finally {
       if (mounted) {
@@ -131,6 +139,22 @@ class _UserPreferencesIntroScreenState
         });
       }
     }
+  }
+
+  String _mapPreferenceSaveError(Object error) {
+    final errorText = error.toString().toLowerCase();
+
+    if (errorText.contains('permission-denied')) {
+      return 'Permission denied while saving. Please sign out and sign in again.';
+    }
+
+    if (errorText.contains('unavailable') ||
+        errorText.contains('network') ||
+        errorText.contains('timeout')) {
+      return 'Network issue while saving preferences. Please try again.';
+    }
+
+    return 'Failed to save preferences. Please try again.';
   }
 
   Widget _chipSection({

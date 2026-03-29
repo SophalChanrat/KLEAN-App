@@ -297,7 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               ProfileInfoTile(
                                 label: 'Dining Preferences',
-                                value: 'Cuisines, vibe, budget, and features',
+                                value: 'select your preferences',
                                 onTap: () {
                                   context.push(
                                     AppRouter.userPreferences,

@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/add_review/add_review_screen.dart';
 import 'package:klean_app/ui/screens/chatbot/chatbot_screen.dart';
@@ -110,8 +111,34 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: AppRouter.restaurantList,
       builder: (context, state) {
-        final category = state.extra as String? ?? 'BBQ';
-        return RestaurantListScreen(category: category);
+        final extra = state.extra;
+
+        if (extra is Map) {
+          final payload = Map<String, dynamic>.from(extra);
+          final title = payload['title']?.toString() ?? 'Restaurants';
+          final rawRestaurants = payload['restaurants'];
+
+          final List<Restaurant> restaurants =
+              rawRestaurants is List<Restaurant>
+              ? rawRestaurants
+              : rawRestaurants is List
+              ? rawRestaurants
+                    .whereType<Map>()
+                    .map(
+                      (map) =>
+                          Restaurant.fromMap(Map<String, dynamic>.from(map)),
+                    )
+                    .toList()
+              : const [];
+
+          return RestaurantListScreen(
+            title: title,
+            initialRestaurants: restaurants,
+          );
+        }
+
+        final category = extra as String? ?? 'BBQ';
+        return RestaurantListScreen(title: category, category: category);
       },
     ),
     GoRoute(

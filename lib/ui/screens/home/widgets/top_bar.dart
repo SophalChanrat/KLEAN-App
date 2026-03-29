@@ -72,16 +72,6 @@ class TopBar extends StatelessWidget {
             ),
           ],
         ),
-        Icon(Icons.notifications, color: KleanColors.textPrimary),
-
-        // Only for testing, should be removed in production
-        IconButton(
-          icon: Icon(Icons.logout),
-          color: KleanColors.textPrimary,
-          onPressed: () {
-            _handleLogout(context);
-          },
-        ),
       ],
     );
   }
