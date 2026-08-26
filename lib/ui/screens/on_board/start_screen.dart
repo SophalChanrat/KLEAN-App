@@ -54,8 +54,8 @@ class _StartScreenState extends State<StartScreen> {
       context.push(AppRouter.login);
     }
   }
-  ///Check condition of authurization and valid token
 
+  ///Check condition of authurization and valid token
 
   List<Widget> _buildOverlays(String imageUrl) {
     final positions = _overlayPositions[currentPage];

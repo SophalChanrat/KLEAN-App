@@ -21,7 +21,7 @@ class ChatbotWelcomeView extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: KleanSpacings.xl),
-          
+
           // Chatbot logo
           Container(
             width: 120,
@@ -36,9 +36,9 @@ class ChatbotWelcomeView extends StatelessWidget {
               color: Colors.white,
             ),
           ),
-          
+
           const SizedBox(height: KleanSpacings.l),
-          
+
           // Greeting
           Text(
             'Hello $userName!,',
@@ -54,9 +54,9 @@ class ChatbotWelcomeView extends StatelessWidget {
               fontWeight: FontWeight.w400,
             ),
           ),
-          
+
           const SizedBox(height: KleanSpacings.xl),
-          
+
           // Quick action chips
           Wrap(
             spacing: KleanSpacings.xs,
@@ -69,9 +69,9 @@ class ChatbotWelcomeView extends StatelessWidget {
               );
             }).toList(),
           ),
-          
+
           const SizedBox(height: KleanSpacings.xxl),
-          
+
           // Typing indicator placeholder
           const TypingIndicator(isStatic: true),
         ],
@@ -84,19 +84,14 @@ class _QuickActionChip extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  const _QuickActionChip({
-    required this.label,
-    required this.onPressed,
-  });
+  const _QuickActionChip({required this.label, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return ActionChip(
       label: Text(
         label,
-        style: KleanTextStyles.label.copyWith(
-          color: KleanColors.textPrimary,
-        ),
+        style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
       ),
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(

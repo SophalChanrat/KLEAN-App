@@ -58,11 +58,11 @@ class RecommendationSectionViewModel extends ChangeNotifier {
 
     try {
       final pref = await _recommendationService.getUserPreference(user.uid);
-      final cuisines = pref?.preferredCuisines.isNotEmpty == true 
-          ? pref!.preferredCuisines.join(',') 
+      final cuisines = pref?.preferredCuisines.isNotEmpty == true
+          ? pref!.preferredCuisines.join(',')
           : null;
-      final ambiences = pref?.preferredAmbience.isNotEmpty == true 
-          ? pref!.preferredAmbience.join(',') 
+      final ambiences = pref?.preferredAmbience.isNotEmpty == true
+          ? pref!.preferredAmbience.join(',')
           : null;
       final priceTier = pref?.budgetTier;
 
@@ -154,8 +154,7 @@ class RecommendationSectionViewModel extends ChangeNotifier {
 
   Map<String, dynamic> _normalizeRecommendationItem(Map<String, dynamic> item) {
     final nestedRestaurant = item['restaurant'];
-    final nested =
-        nestedRestaurant is Map
+    final nested = nestedRestaurant is Map
         ? Map<String, dynamic>.from(nestedRestaurant)
         : const <String, dynamic>{};
 

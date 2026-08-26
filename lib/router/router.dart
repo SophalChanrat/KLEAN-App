@@ -210,5 +210,3 @@ final GoRouter router = GoRouter(
     ),
   ],
 );
-
-

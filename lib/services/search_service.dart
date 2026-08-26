@@ -1,10 +1,7 @@
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/restaurant.dart';
 
-enum SearchResultType {
-  restaurant,
-  food,
-}
+enum SearchResultType { restaurant, food }
 
 class SearchResultItem {
   final SearchResultType type;
@@ -28,7 +25,7 @@ class SearchService {
   final RestaurantRepository _repository;
 
   SearchService({RestaurantRepository? repository})
-      : _repository = repository ?? RestaurantRepository();
+    : _repository = repository ?? RestaurantRepository();
 
   Future<List<SearchResultItem>> searchAll(
     String query, {
@@ -101,7 +98,8 @@ class SearchService {
           _parseBudgetFromText(restaurant.avgSetPrice) ??
           _parseBudgetFromText(restaurant.spending);
 
-      final isTextualBudgetMatch = textualPrice != null && textualPrice <= budget;
+      final isTextualBudgetMatch =
+          textualPrice != null && textualPrice <= budget;
       if (isTextualBudgetMatch) {
         filtered.add(restaurant);
         continue;

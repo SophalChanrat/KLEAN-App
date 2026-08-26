@@ -3,10 +3,7 @@ import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 
 class ReviewPostSuccessDialog extends StatelessWidget {
-  const ReviewPostSuccessDialog({
-    super.key,
-    required this.onBack,
-  });
+  const ReviewPostSuccessDialog({super.key, required this.onBack});
 
   final VoidCallback onBack;
 
@@ -43,10 +40,7 @@ class ReviewPostSuccessDialog extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: KleanSpacings.l),
-                  AppButton(
-                    text: 'Back',
-                    onPressed: onBack,
-                  ),
+                  AppButton(text: 'Back', onPressed: onBack),
                 ],
               ),
             ),
@@ -66,11 +60,7 @@ class ReviewPostSuccessDialog extends StatelessWidget {
                   color: Color(0xFF46D369),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 48,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 48),
               ),
             ),
           ),

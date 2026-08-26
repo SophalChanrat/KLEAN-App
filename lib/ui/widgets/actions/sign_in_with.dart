@@ -47,9 +47,7 @@ class SignInWith extends StatelessWidget {
               )
             else
               const SizedBox(width: 36),
-            Expanded(
-              child: Center(child: Text(label)),
-            ),
+            Expanded(child: Center(child: Text(label))),
             const SizedBox(width: 36),
           ],
         ),

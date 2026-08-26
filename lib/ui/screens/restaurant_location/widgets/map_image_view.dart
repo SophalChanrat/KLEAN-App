@@ -24,7 +24,8 @@ class RestaurantGoogleMapView extends StatelessWidget {
       return true;
     }
 
-    return defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+    return defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
   }
 
   @override
@@ -33,7 +34,11 @@ class RestaurantGoogleMapView extends StatelessWidget {
       return Container(
         color: KleanColors.inactive,
         child: Center(
-          child: Icon(Icons.map_outlined, size: 52, color: KleanColors.textSecondary),
+          child: Icon(
+            Icons.map_outlined,
+            size: 52,
+            color: KleanColors.textSecondary,
+          ),
         ),
       );
     }

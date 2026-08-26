@@ -63,13 +63,12 @@ class _LoginViewState extends State<_LoginView> {
     }
 
     if (success) {
-      context.pushReplacement(
-        AppRouter.home,
-      );
+      context.pushReplacement(AppRouter.home);
       return;
     }
 
-    if (vm.errorMessage != null && vm.errorMessage!.contains('verify your email')) {
+    if (vm.errorMessage != null &&
+        vm.errorMessage!.contains('verify your email')) {
       context.pushReplacement(
         AppRouter.emailVerification,
         extra: _emailController.text.trim(),
@@ -78,9 +77,9 @@ class _LoginViewState extends State<_LoginView> {
     }
 
     if (vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.errorMessage!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
     }
   }
 
@@ -93,16 +92,14 @@ class _LoginViewState extends State<_LoginView> {
     }
 
     if (success) {
-      context.pushReplacement(
-        AppRouter.home,
-      );
+      context.pushReplacement(AppRouter.home);
       return;
     }
 
     if (vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.errorMessage!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
     }
   }
 
@@ -115,16 +112,14 @@ class _LoginViewState extends State<_LoginView> {
     }
 
     if (success) {
-      context.pushReplacement(
-        AppRouter.home,
-      );
+      context.pushReplacement(AppRouter.home);
       return;
     }
 
     if (vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.errorMessage!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
     }
   }
 
@@ -204,10 +199,7 @@ class _LoginViewState extends State<_LoginView> {
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-    
-                    Text("Forget Password"),
-                  ],
+                  children: [Text("Forget Password")],
                 ),
                 SizedBox(height: 8),
                 AppButton(

@@ -25,10 +25,10 @@ class FavouriteViewModel extends ChangeNotifier {
   int _loadRevision = 0;
 
   FavouriteViewModel({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance,
-        _repository = RestaurantRepository(),
-        _locationService = LocationService() {
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance,
+      _repository = RestaurantRepository(),
+      _locationService = LocationService() {
     _authSubscription = _auth.authStateChanges().listen((_) {
       loadFavourites();
     });
@@ -87,7 +87,8 @@ class FavouriteViewModel extends ChangeNotifier {
         final type = (data['type'] ?? '').toString().trim().toLowerCase();
 
         if (type == 'restaurant') {
-          final restaurantId = _asNullableString(
+          final restaurantId =
+              _asNullableString(
                 data['restaurant_id'] ?? data['restaurantId'] ?? data['uid'],
               ) ??
               '';
@@ -96,7 +97,9 @@ class FavouriteViewModel extends ChangeNotifier {
           }
 
           nextRestaurantFavIds[restaurantId] = doc.id;
-          final liveRestaurant = await _repository.getRestaurantById(restaurantId);
+          final liveRestaurant = await _repository.getRestaurantById(
+            restaurantId,
+          );
           if (liveRestaurant != null) {
             nextRestaurants.add(liveRestaurant);
           } else {
@@ -109,15 +112,18 @@ class FavouriteViewModel extends ChangeNotifier {
                 description: (data['description'] ?? '').toString(),
                 latitude: _asNullableDouble(data['latitude']),
                 longitude: _asNullableDouble(data['longitude']),
-                coverImageUrl:
-                    (data['image_url'] ?? data['imageUrl'] ?? '').toString(),
-                cuisineType:
-                    _asNullableString(data['cuisine_type'] ?? data['cuisineType']),
+                coverImageUrl: (data['image_url'] ?? data['imageUrl'] ?? '')
+                    .toString(),
+                cuisineType: _asNullableString(
+                  data['cuisine_type'] ?? data['cuisineType'],
+                ),
                 affordability: _asNullableString(data['affordability']),
-                avgSetPrice:
-                    _asNullableString(data['avg_set_price'] ?? data['avgSetPrice']),
-                avgRating:
-                    _asNullableDouble(data['avg_rating'] ?? data['avgRating']),
+                avgSetPrice: _asNullableString(
+                  data['avg_set_price'] ?? data['avgSetPrice'],
+                ),
+                avgRating: _asNullableDouble(
+                  data['avg_rating'] ?? data['avgRating'],
+                ),
               ),
             );
           }
@@ -132,12 +138,14 @@ class FavouriteViewModel extends ChangeNotifier {
             'rating': _asNullableDouble(data['rating']) ?? 0.0,
             'discountedPrice': (data['discounted_price'] ?? '0').toString(),
             'originalPrice': _asNullableString(data['original_price']),
-            'imageUrl': (data['image_url'] ?? 'assets/images/restaurant_test.png')
-                .toString(),
+            'imageUrl':
+                (data['image_url'] ?? 'assets/images/restaurant_test.png')
+                    .toString(),
             'color': data['color'],
             'restaurantId': _asNullableString(data['restaurant_id']),
             'menuId': _asNullableString(data['menu_id']),
-            'price': _asNullableDouble(data['price']) ??
+            'price':
+                _asNullableDouble(data['price']) ??
                 _asNullableDouble(data['discounted_price']) ??
                 0.0,
           };
@@ -291,13 +299,16 @@ class FavouriteViewModel extends ChangeNotifier {
         'name': (menu['name'] ?? 'Menu').toString(),
         'short_description': (menu['shortDescription'] ?? '').toString(),
         'rating': _asNullableDouble(menu['rating']) ?? 0.0,
-        'price': _asNullableDouble(menu['price']) ??
+        'price':
+            _asNullableDouble(menu['price']) ??
             _asNullableDouble(menu['discountedPrice']) ??
             0.0,
         'discounted_price': (menu['discountedPrice'] ?? '').toString(),
         'original_price': _asNullableString(menu['originalPrice']) ?? '',
         'image_url': (menu['imageUrl'] ?? '').toString(),
-        'color': menu['color'] is Color ? (menu['color'] as Color).value : menu['color'],
+        'color': menu['color'] is Color
+            ? (menu['color'] as Color).value
+            : menu['color'],
         'created_at': FieldValue.serverTimestamp(),
       };
 
@@ -305,9 +316,10 @@ class FavouriteViewModel extends ChangeNotifier {
       final nextMenu = {
         ...menu,
         'favoriteId': docRef.id,
-        'price': _asNullableDouble(menu['price']) ??
-        _asNullableDouble(menu['discountedPrice']) ??
-        0.0,
+        'price':
+            _asNullableDouble(menu['price']) ??
+            _asNullableDouble(menu['discountedPrice']) ??
+            0.0,
       };
       _favouriteMenus.removeWhere((m) => _menuKey(m) == key);
       _favouriteMenus.add(nextMenu);
@@ -360,7 +372,10 @@ class FavouriteViewModel extends ChangeNotifier {
       try {
         final reviews = await _repository.getReviewsByRestaurant(id);
         if (reviews.isNotEmpty) {
-          final total = reviews.fold<double>(0.0, (acc, review) => acc + review.rating.toDouble());
+          final total = reviews.fold<double>(
+            0.0,
+            (acc, review) => acc + review.rating.toDouble(),
+          );
           rating = total / reviews.length;
         }
       } catch (_) {
@@ -371,8 +386,11 @@ class FavouriteViewModel extends ChangeNotifier {
 
       final distance = coordinate == null
           ? 0.0
-          : (restaurant.distanceTo(coordinate.latitude, coordinate.longitude) ?? 0.0);
-      _distanceByRestaurantId[id] = distance.isFinite && distance > 0 ? distance : 0.0;
+          : (restaurant.distanceTo(coordinate.latitude, coordinate.longitude) ??
+                0.0);
+      _distanceByRestaurantId[id] = distance.isFinite && distance > 0
+          ? distance
+          : 0.0;
     }
   }
 

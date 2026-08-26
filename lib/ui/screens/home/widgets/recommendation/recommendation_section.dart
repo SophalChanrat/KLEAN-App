@@ -67,7 +67,7 @@ class _RecommendationSectionState extends State<RecommendationSection> {
                 ],
               ),
               if (vm.isRefreshingRatings && !vm.isLoading)
-              const SizedBox(height: KleanSpacings.s),
+                const SizedBox(height: KleanSpacings.s),
               SizedBox(height: 200, child: _buildBody(vm)),
             ],
           );

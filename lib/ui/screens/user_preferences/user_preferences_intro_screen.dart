@@ -129,9 +129,9 @@ class _UserPreferencesIntroScreenState
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_mapPreferenceSaveError(error))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_mapPreferenceSaveError(error))));
     } finally {
       if (mounted) {
         setState(() {

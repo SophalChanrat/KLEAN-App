@@ -44,10 +44,7 @@ class RestaurantCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  RestaurantImage(
-                    imageUrl: imageUrl,
-                    color: color,
-                  ),
+                  RestaurantImage(imageUrl: imageUrl, color: color),
                   const SizedBox(width: KleanSpacings.m),
                   RestaurantInfo(
                     name: name,
@@ -64,7 +61,7 @@ class RestaurantCard extends StatelessWidget {
           FavouriteButton(
             onPressed: onFavouritePressed,
             isFavourite: isFavourite,
-          )
+          ),
         ],
       ),
     );

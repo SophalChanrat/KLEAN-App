@@ -1,10 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum PromotionStatus {
-  active,
-  expired,
-  schedule,
-}
+enum PromotionStatus { active, expired, schedule }
 
 class Promotion {
   final String? promotionId;
@@ -58,7 +54,9 @@ class Promotion {
       benefitText: _parseString(map['benefit_text'] ?? map['benefitText']),
       title: (map['title'] ?? '').toString(),
       description: (map['description'] ?? '').toString(),
-      discountValue: _parseDouble(map['discount_value'] ?? map['discountValue']),
+      discountValue: _parseDouble(
+        map['discount_value'] ?? map['discountValue'],
+      ),
       benefitValue: _parseDouble(map['benefit_value'] ?? map['benefitValue']),
       scope: _parseString(map['scope'] ?? map['Scope']),
       startDate: _parseDateTime(map['start_date'] ?? map['startDate']),
@@ -91,9 +89,9 @@ class Promotion {
   }
 
   static DateTime? _parseDateTime(dynamic value) {
-        if (value is Timestamp) {
-          return value.toDate();
-        }
+    if (value is Timestamp) {
+      return value.toDate();
+    }
     if (value == null) {
       return null;
     }

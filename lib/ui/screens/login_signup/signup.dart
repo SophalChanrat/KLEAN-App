@@ -70,9 +70,9 @@ class _SignupViewState extends State<_SignupView> {
     }
 
     if (vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.errorMessage!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
     }
   }
 
@@ -180,9 +180,7 @@ class _SignupViewState extends State<_SignupView> {
                         onPressed: vm.isLoading
                             ? () {}
                             : () {
-                                context.push(
-                                  AppRouter.login,
-                                );
+                                context.push(AppRouter.login);
                               },
                         type: ButtonType.text,
                       ),

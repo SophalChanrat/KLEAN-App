@@ -2,10 +2,7 @@ class Role {
   final int? roleId;
   final String roleName;
 
-  const Role({
-    this.roleId,
-    required this.roleName,
-  });
+  const Role({this.roleId, required this.roleName});
 
   factory Role.fromMap(Map<String, dynamic> map) {
     return Role(
@@ -15,9 +12,6 @@ class Role {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'role_id': roleId,
-      'role_name': roleName,
-    };
+    return {'role_id': roleId, 'role_name': roleName};
   }
 }

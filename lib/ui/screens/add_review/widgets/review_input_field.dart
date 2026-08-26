@@ -15,7 +15,9 @@ class ReviewInputField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: KleanColors.textSecondary.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: KleanColors.textSecondary.withValues(alpha: 0.5),
+        ),
         borderRadius: BorderRadius.circular(KleanSpacings.radius),
       ),
       child: TextField(
@@ -28,7 +30,9 @@ class ReviewInputField extends StatelessWidget {
           hintText: enabled
               ? 'Share your experience...'
               : 'Choose a rating first, then add a review',
-          hintStyle: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+          hintStyle: KleanTextStyles.label.copyWith(
+            color: KleanColors.textSecondary,
+          ),
           contentPadding: const EdgeInsets.all(KleanSpacings.m),
           border: InputBorder.none,
         ),

@@ -5,7 +5,7 @@ class EmailVerificationViewModel extends ChangeNotifier {
   final AuthRepository _authRepository;
 
   EmailVerificationViewModel({AuthRepository? authRepository})
-      : _authRepository = authRepository ?? AuthRepository();
+    : _authRepository = authRepository ?? AuthRepository();
 
   bool _isLoading = false;
   String? _errorMessage;

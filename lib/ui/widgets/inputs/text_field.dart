@@ -32,7 +32,10 @@ class KleanTextField extends StatelessWidget {
           borderSide: BorderSide(color: KleanColors.inactive),
           borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
         ),
-        labelText: label, labelStyle: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+        labelText: label,
+        labelStyle: KleanTextStyles.label.copyWith(
+          color: KleanColors.textPrimary,
+        ),
       ),
     );
   }

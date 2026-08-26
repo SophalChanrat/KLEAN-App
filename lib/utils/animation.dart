@@ -16,10 +16,7 @@ class KleanPageTransitionBuilder extends PageTransitionsBuilder {
 
     return SlideTransition(
       position: animation.drive(tween),
-      child: FadeTransition(
-        opacity: animation,
-        child: child,
-      ),
+      child: FadeTransition(opacity: animation, child: child),
     );
   }
 }

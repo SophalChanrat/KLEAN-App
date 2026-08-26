@@ -5,7 +5,7 @@ class SignupViewModel extends ChangeNotifier {
   final AuthRepository _authRepository;
 
   SignupViewModel({AuthRepository? authRepository})
-      : _authRepository = authRepository ?? AuthRepository();
+    : _authRepository = authRepository ?? AuthRepository();
 
   bool _isLoading = false;
   String? _errorMessage;

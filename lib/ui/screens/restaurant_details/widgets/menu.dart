@@ -52,7 +52,9 @@ class MenuCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     itemName,
-                    style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+                    style: KleanTextStyles.label.copyWith(
+                      color: KleanColors.textPrimary,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

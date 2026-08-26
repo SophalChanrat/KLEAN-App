@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class RestaurantDetailsTile extends StatelessWidget {
-  const RestaurantDetailsTile({super.key, required this.restaurantName, required this.restaurantDescription, required this.rating});
+  const RestaurantDetailsTile({
+    super.key,
+    required this.restaurantName,
+    required this.restaurantDescription,
+    required this.rating,
+  });
   final String restaurantName;
   final String restaurantDescription;
   final double rating;
@@ -16,26 +21,37 @@ class RestaurantDetailsTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(restaurantName, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: KleanColors.primary)),
+              Text(
+                restaurantName,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: KleanColors.primary,
+                ),
+              ),
               Row(
                 children: [
                   Icon(Icons.star, color: KleanColors.primary, size: 16),
                   SizedBox(width: KleanSpacings.xs),
                   Text(
                     rating.toStringAsFixed(1),
-                    style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary),
+                    style: KleanTextStyles.body.copyWith(
+                      color: KleanColors.textPrimary,
+                    ),
                   ),
                 ],
-              )
+              ),
             ],
           ),
           SizedBox(height: KleanSpacings.m),
           Text(
             restaurantDescription,
-            style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
-          )
+            style: KleanTextStyles.label.copyWith(
+              color: KleanColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );
-  } 
+  }
 }

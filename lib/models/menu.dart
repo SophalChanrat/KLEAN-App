@@ -27,7 +27,8 @@ class Menu {
     return Menu(
       menuId: _parseString(map['menu_id'] ?? map['menuId']),
       restaurantId: _parseString(map['restaurant_id'] ?? map['restaurantId']),
-      itemName: (map['item_name'] ?? map['itemName'] ?? map['name'] ?? '').toString(),
+      itemName: (map['item_name'] ?? map['itemName'] ?? map['name'] ?? '')
+          .toString(),
       description: (map['description'] ?? '').toString(),
       category: _parseString(map['category']),
       imageUrl: _parseString(map['image'] ?? map['imageUrl']),

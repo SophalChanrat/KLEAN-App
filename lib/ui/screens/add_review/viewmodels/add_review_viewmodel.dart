@@ -22,9 +22,9 @@ class AddReviewViewModel extends ChangeNotifier {
   String? get reviewerAvatarUrl => _reviewerAvatarUrl;
 
   AddReviewViewModel({RestaurantRepository? repository})
-      : _repository = repository ?? RestaurantRepository(),
-        _authService = Auth(),
-        _firestore = FirebaseFirestore.instance;
+    : _repository = repository ?? RestaurantRepository(),
+      _authService = Auth(),
+      _firestore = FirebaseFirestore.instance;
 
   Future<void> loadCurrentUserProfile() async {
     _isLoadingReviewer = true;

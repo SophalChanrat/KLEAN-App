@@ -1,7 +1,4 @@
-enum MediaType {
-  photo,
-  video,
-}
+enum MediaType { photo, video }
 
 class Media {
   final int? mediaId;

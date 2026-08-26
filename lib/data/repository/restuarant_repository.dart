@@ -309,7 +309,9 @@ class RestaurantRepository {
 
         if (ordered.docs.isNotEmpty) {
           return ordered.docs
-              .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
+              .map(
+                (doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}),
+              )
               .toList();
         }
       } catch (_) {

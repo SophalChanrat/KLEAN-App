@@ -67,7 +67,6 @@ class _SplashScreenState extends State<SplashScreen> {
     try {
       await user.getIdToken(true).timeout(const Duration(seconds: 10));
     } on FirebaseAuthException catch (e) {
-
       if (e.code != 'network-request-failed') {
         await FirebaseAuth.instance.signOut();
         return (AppRouter.onboarding, null);
@@ -75,7 +74,6 @@ class _SplashScreenState extends State<SplashScreen> {
     } catch (_) {
       // Timed out or some non-auth failure -- same reasoning: keep the session.
     }
-
 
     if (!user.emailVerified) {
       final email = user.email;
@@ -88,6 +86,5 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Image.asset(AppAssets.splashScreen, fit: BoxFit.contain);
-
   }
 }

@@ -16,9 +16,9 @@ class ExploreSearchViewModel extends ChangeNotifier {
     SearchService? searchService,
     RecentSearchService? recentSearchService,
     BudgetService? budgetService,
-  })  : _searchService = searchService ?? SearchService(),
-        _recentSearchService = recentSearchService ?? RecentSearchService(),
-        _budgetService = budgetService ?? BudgetService();
+  }) : _searchService = searchService ?? SearchService(),
+       _recentSearchService = recentSearchService ?? RecentSearchService(),
+       _budgetService = budgetService ?? BudgetService();
 
   final TextEditingController searchController = TextEditingController();
   final TextEditingController budgetController = TextEditingController();

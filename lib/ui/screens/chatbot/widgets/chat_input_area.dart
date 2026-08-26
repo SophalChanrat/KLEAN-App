@@ -40,11 +40,10 @@ class ChatInputArea extends StatelessWidget {
             onSubmitted: onSend,
             onSendPressed: _handleSend,
           ),
-          
+
           const SizedBox(height: KleanSpacings.s),
-          
+
           // Bottom action buttons
-          
         ],
       ),
     );
@@ -72,10 +71,7 @@ class _MessageTextField extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: KleanSpacings.m),
-          Icon(
-            Icons.search,
-            color: KleanColors.textSecondary,
-          ),
+          Icon(Icons.search, color: KleanColors.textSecondary),
           const SizedBox(width: KleanSpacings.xs),
           Expanded(
             child: TextField(
@@ -97,10 +93,7 @@ class _MessageTextField extends StatelessWidget {
           ),
           IconButton(
             onPressed: onSendPressed,
-            icon: Icon(
-              Icons.send,
-              color: KleanColors.primary,
-            ),
+            icon: Icon(Icons.send, color: KleanColors.primary),
           ),
         ],
       ),
@@ -136,9 +129,7 @@ class _ActionButton extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: KleanTextStyles.label.copyWith(
-                color: Colors.black,
-              ),
+              style: KleanTextStyles.label.copyWith(color: Colors.black),
             ),
           ],
         ),

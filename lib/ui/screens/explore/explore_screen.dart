@@ -59,10 +59,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
     await context.push(
       AppRouter.menu,
-      extra: {
-        'restaurantId': restaurantId,
-        'menuItemId': menuId,
-      },
+      extra: {'restaurantId': restaurantId, 'menuItemId': menuId},
     );
     await _viewModel.loadRecentSearches();
   }
@@ -118,7 +115,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               Container(
                                 decoration: BoxDecoration(
                                   color: KleanColors.textWhite,
-                                  borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
+                                  borderRadius: BorderRadius.circular(
+                                    KleanSpacings.radiusLarge,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.08),
@@ -131,14 +130,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
                                   itemCount: _viewModel.results.length,
-                                  separatorBuilder: (_, __) => const Divider(height: 1),
+                                  separatorBuilder: (_, __) =>
+                                      const Divider(height: 1),
                                   itemBuilder: (context, index) {
                                     final item = _viewModel.results[index];
-                                    final icon = item.type == SearchResultType.restaurant
+                                    final icon =
+                                        item.type == SearchResultType.restaurant
                                         ? Icons.storefront
                                         : Icons.restaurant_menu;
                                     return ListTile(
-                                      leading: Icon(icon, color: KleanColors.primary),
+                                      leading: Icon(
+                                        icon,
+                                        color: KleanColors.primary,
+                                      ),
                                       title: Text(item.title),
                                       subtitle: Text(item.subtitle),
                                       onTap: () => _openResult(item),
@@ -165,15 +169,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               ..._viewModel.recentSearches.map(
                                 (term) => HistoryTile(
                                   label: term,
-                                  onTap: () => _viewModel.onRecentSearchTap(term),
-                                  onClear: () => _viewModel.removeRecentSearch(term),
+                                  onTap: () =>
+                                      _viewModel.onRecentSearchTap(term),
+                                  onClear: () =>
+                                      _viewModel.removeRecentSearch(term),
                                 ),
                               ),
                             const SizedBox(height: KleanSpacings.xl),
                             BudgetInput(
                               controller: _viewModel.budgetController,
                               onSubmitted: (value) async {
-                                final success = await _viewModel.setBudgetFromInput(value);
+                                final success = await _viewModel
+                                    .setBudgetFromInput(value);
                                 if (!context.mounted) return;
 
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -181,8 +188,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                     content: Text(
                                       success
                                           ? (value.trim().isEmpty
-                                              ? 'Budget cleared.'
-                                              : 'Budget saved.')
+                                                ? 'Budget cleared.'
+                                                : 'Budget saved.')
                                           : 'Please enter a valid budget amount.',
                                     ),
                                   ),
@@ -206,8 +213,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       items: const [
                         NavBarItem(icon: Icons.home, label: 'Home'),
                         NavBarItem(icon: Icons.search, label: 'Search'),
-                        NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-                        NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
+                        NavBarItem(
+                          icon: Icons.chat_bubble_outline,
+                          label: 'Chat',
+                        ),
+                        NavBarItem(
+                          icon: Icons.favorite_border,
+                          label: 'Favourite',
+                        ),
                         NavBarItem(icon: Icons.person, label: 'Profile'),
                       ],
                       currentIndex: 1,

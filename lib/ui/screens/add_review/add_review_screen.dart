@@ -59,7 +59,9 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
     final restaurantId = widget.restaurantId;
     if (restaurantId == null || restaurantId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Restaurant ID is missing. Cannot post review.')),
+        const SnackBar(
+          content: Text('Restaurant ID is missing. Cannot post review.'),
+        ),
       );
       return;
     }
@@ -67,7 +69,9 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
     final comment = _reviewController.text.trim();
     if (comment.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please write your review before posting.')),
+        const SnackBar(
+          content: Text('Please write your review before posting.'),
+        ),
       );
       return;
     }
@@ -80,26 +84,28 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
           comment: comment,
         )
         .then((success) {
-      if (!mounted) return;
-      if (!success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(vm.errorMessage ?? 'Failed to post review.')),
-        );
-        return;
-      }
+          if (!mounted) return;
+          if (!success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(vm.errorMessage ?? 'Failed to post review.'),
+              ),
+            );
+            return;
+          }
 
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black26,
-      builder: (dialogContext) => ReviewPostSuccessDialog(
-        onBack: () {
-          Navigator.of(dialogContext).pop();
-          context.pop(true);
-        },
-      ),
-    );
-    });
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            barrierColor: Colors.black26,
+            builder: (dialogContext) => ReviewPostSuccessDialog(
+              onBack: () {
+                Navigator.of(dialogContext).pop();
+                context.pop(true);
+              },
+            ),
+          );
+        });
   }
 
   @override
@@ -131,12 +137,17 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                       onRatingChanged: _onRatingChanged,
                     ),
                     const SizedBox(height: KleanSpacings.l),
-                    ReviewInputField(controller: _reviewController, enabled: canPost),
+                    ReviewInputField(
+                      controller: _reviewController,
+                      enabled: canPost,
+                    ),
                     const Spacer(),
                     if (canPost)
                       AppButton(
                         text: vm.isSubmitting ? 'Posting...' : 'Post',
-                        onPressed: vm.isSubmitting ? () {} : () => _onPostReview(vm),
+                        onPressed: vm.isSubmitting
+                            ? () {}
+                            : () => _onPostReview(vm),
                       ),
                   ],
                 ),

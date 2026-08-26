@@ -55,7 +55,9 @@ class _MenuListScreenState extends State<MenuListScreen> {
 
     try {
       final items = await _repository.getMenuByRestaurant(restaurantId);
-      final promotions = await _repository.getPromotionsByRestaurant(restaurantId);
+      final promotions = await _repository.getPromotionsByRestaurant(
+        restaurantId,
+      );
       setState(() {
         _menus = items;
         _promotions = promotions;
@@ -81,10 +83,10 @@ class _MenuListScreenState extends State<MenuListScreen> {
           .replaceAll('-', '_')
           .replaceAll(' ', '_');
       final normalizedOfferType = (promotion.benefitType ?? '')
-        .trim()
-        .toLowerCase()
-        .replaceAll('-', '_')
-        .replaceAll(' ', '_');
+          .trim()
+          .toLowerCase()
+          .replaceAll('-', '_')
+          .replaceAll(' ', '_');
       final isDiscountOffer = normalizedOfferType != 'non_discount';
 
       final isRestaurantPromotion =
@@ -95,7 +97,8 @@ class _MenuListScreenState extends State<MenuListScreen> {
       final isMenuPromotion =
           normalizedType == 'menu_item' ||
           normalizedType == 'menuitem' ||
-          normalizedType == 'menu_discount' || normalizedType == 'menudiscount';
+          normalizedType == 'menu_discount' ||
+          normalizedType == 'menudiscount';
 
       if (!isRestaurantPromotion && !isMenuPromotion) {
         return false;
@@ -256,7 +259,9 @@ class _MenuListScreenState extends State<MenuListScreen> {
           children: [
             Text(
               _errorMessage!,
-              style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+              style: KleanTextStyles.label.copyWith(
+                color: KleanColors.textSecondary,
+              ),
             ),
             const SizedBox(height: KleanSpacings.s),
             TextButton(onPressed: _fetchMenus, child: const Text('Retry')),
@@ -269,7 +274,9 @@ class _MenuListScreenState extends State<MenuListScreen> {
       return Center(
         child: Text(
           'No menu items found.',
-          style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+          style: KleanTextStyles.label.copyWith(
+            color: KleanColors.textSecondary,
+          ),
         ),
       );
     }
@@ -278,9 +285,12 @@ class _MenuListScreenState extends State<MenuListScreen> {
       children: List.generate(_menus.length, (index) {
         final menu = _menus[index];
         final discounted = _discountedPriceFor(menu);
-        final originalPrice = menu.price.toStringAsFixed(menu.price % 1 == 0 ? 0 : 2);
-        final discountedPrice = (discounted ?? menu.price)
-            .toStringAsFixed(((discounted ?? menu.price) % 1 == 0) ? 0 : 2);
+        final originalPrice = menu.price.toStringAsFixed(
+          menu.price % 1 == 0 ? 0 : 2,
+        );
+        final discountedPrice = (discounted ?? menu.price).toStringAsFixed(
+          ((discounted ?? menu.price) % 1 == 0) ? 0 : 2,
+        );
         final favouriteMenu = <String, dynamic>{
           'name': menu.itemName,
           'shortDescription': menu.description.isNotEmpty
@@ -331,7 +341,8 @@ class _MenuListScreenState extends State<MenuListScreen> {
                 },
               );
             },
-            onFavouritePressed: () => favouriteVm.toggleMenuFavourite(favouriteMenu),
+            onFavouritePressed: () =>
+                favouriteVm.toggleMenuFavourite(favouriteMenu),
           ),
         );
       }),

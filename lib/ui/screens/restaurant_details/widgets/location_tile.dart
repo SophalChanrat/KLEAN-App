@@ -14,14 +14,24 @@ class LocationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final distanceText =
-        distance == null ? 'Distance unavailable' : '${distance!.toStringAsFixed(1)} km';
+    final distanceText = distance == null
+        ? 'Distance unavailable'
+        : '${distance!.toStringAsFixed(1)} km';
 
     return ListTile(
       onTap: onTap,
       leading: Icon(Icons.location_on, color: KleanColors.primary),
-      title: Text(distanceText, style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary, fontWeight: FontWeight.bold)),
-      subtitle: Text(address, style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary)),
+      title: Text(
+        distanceText,
+        style: KleanTextStyles.body.copyWith(
+          color: KleanColors.textPrimary,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      subtitle: Text(
+        address,
+        style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+      ),
       trailing: onTap == null
           ? null
           : Icon(

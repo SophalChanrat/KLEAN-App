@@ -20,11 +20,7 @@ class UserLocation {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'latitude': latitude,
-      'longitude': longitude,
-      'address': address,
-    };
+    return {'latitude': latitude, 'longitude': longitude, 'address': address};
   }
 }
 
@@ -44,18 +40,45 @@ class UserPreference {
   static const List<String> budgetTiers = ['low', 'medium', 'high'];
   static const List<String> ambienceTypes = ['romantic', 'family', 'casual'];
   static const List<String> cuisineTypes = [
-    'Japanese', 'Italian', 'Cambodian', 'American', 'Buffet',
-    'Chinese', 'Vietnamese', 'Korean', 'Indian', 'French',
-    'Mediterranean', 'Mexican', 'Seafood', 'BBQ', 'Vegetarian'
+    'Japanese',
+    'Italian',
+    'Cambodian',
+    'American',
+    'Buffet',
+    'Chinese',
+    'Vietnamese',
+    'Korean',
+    'Indian',
+    'French',
+    'Mediterranean',
+    'Mexican',
+    'Seafood',
+    'BBQ',
+    'Vegetarian',
   ];
   static const List<String> dietaryRestrictionOptions = [
-    'vegetarian', 'vegan', 'halal', 'kosher', 'gluten-free',
-    'dairy-free', 'nut-free', 'seafood-free'
+    'vegetarian',
+    'vegan',
+    'halal',
+    'kosher',
+    'gluten-free',
+    'dairy-free',
+    'nut-free',
+    'seafood-free',
   ];
   static const List<String> featureOptions = [
-    'wifi', 'parking', 'privateRoom', 'outdoor', 'liveMusic',
-    'petFriendly', 'wheelchairAccessible', 'delivery', 'takeaway',
-    'reservation', 'creditCard', 'airConditioning'
+    'wifi',
+    'parking',
+    'privateRoom',
+    'outdoor',
+    'liveMusic',
+    'petFriendly',
+    'wheelchairAccessible',
+    'delivery',
+    'takeaway',
+    'reservation',
+    'creditCard',
+    'airConditioning',
   ];
 
   const UserPreference({
@@ -108,7 +131,9 @@ class UserPreference {
       'favoriteFeatures': favoriteFeatures,
       'maxDistance': maxDistance,
       'location': location?.toMap(),
-      'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
+      'createdAt': createdAt != null
+          ? Timestamp.fromDate(createdAt!)
+          : FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }

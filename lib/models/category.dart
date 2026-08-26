@@ -3,9 +3,5 @@ class Category {
   final String? imageUrl;
   final String? assetPath;
 
-  const Category({
-    required this.name,
-    this.imageUrl,
-    this.assetPath,
-  });
+  const Category({required this.name, this.imageUrl, this.assetPath});
 }

@@ -22,9 +22,7 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => SpecialOffersViewModel(
-        restaurantId: widget.restaurantId,
-      ),
+      create: (_) => SpecialOffersViewModel(restaurantId: widget.restaurantId),
       child: Scaffold(
         backgroundColor: KleanColors.primary,
         body: SafeArea(
@@ -62,7 +60,9 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                 child: Container(
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(40),
+                    ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(KleanSpacings.l),
@@ -85,7 +85,9 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                                 children: List.generate(tabs.length, (index) {
                                   final tab = tabs[index];
                                   return Padding(
-                                    padding: const EdgeInsets.only(right: KleanSpacings.xs),
+                                    padding: const EdgeInsets.only(
+                                      right: KleanSpacings.xs,
+                                    ),
                                     child: CustomFilterTab(
                                       label: vm.tabLabel(tab),
                                       isSelected: _selectedTabIndex == index,
@@ -102,7 +104,9 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                             const SizedBox(height: KleanSpacings.l),
                             if (vm.isLoading)
                               const Expanded(
-                                child: Center(child: CircularProgressIndicator()),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
                               )
                             else if (vm.errorMessage != null)
                               Expanded(
@@ -130,14 +134,19 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                               Expanded(
                                 child: ListView.builder(
                                   itemCount: offers.length,
-                                  padding: const EdgeInsets.only(bottom: KleanSpacings.l),
+                                  padding: const EdgeInsets.only(
+                                    bottom: KleanSpacings.l,
+                                  ),
                                   itemBuilder: (context, index) {
                                     final offer = offers[index];
                                     return Padding(
-                                      padding: const EdgeInsets.only(bottom: KleanSpacings.m),
+                                      padding: const EdgeInsets.only(
+                                        bottom: KleanSpacings.m,
+                                      ),
                                       child: GestureDetector(
                                         onTap: () {
-                                          if (offer.restaurantId.isEmpty) return;
+                                          if (offer.restaurantId.isEmpty)
+                                            return;
                                           context.push(
                                             '${AppRouter.restaurantDetails}/${offer.restaurantId}',
                                           );

@@ -7,7 +7,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
   final RestaurantRepository _repository;
 
   SpecialOffersViewModel({RestaurantRepository? repository})
-      : _repository = repository ?? RestaurantRepository() {
+    : _repository = repository ?? RestaurantRepository() {
     fetchLatestOffers();
   }
 
@@ -76,13 +76,13 @@ class SpecialOffersViewModel extends ChangeNotifier {
           .toLowerCase()
           .replaceAll('-', '_')
           .replaceAll(' ', '_');
-        final normalizedOfferType = (promotion.benefitType ?? '')
+      final normalizedOfferType = (promotion.benefitType ?? '')
           .trim()
           .toLowerCase()
           .replaceAll('-', '_')
           .replaceAll(' ', '_');
-        final isNonDiscountOffer = normalizedOfferType == 'non_discount';
-        final offerDetails = (promotion.benefitText ?? '').trim();
+      final isNonDiscountOffer = normalizedOfferType == 'non_discount';
+      final offerDetails = (promotion.benefitText ?? '').trim();
       final isMenuDiscount =
           normalizedType == 'menu_item' ||
           normalizedType == 'menuitem' ||
@@ -94,11 +94,11 @@ class SpecialOffersViewModel extends ChangeNotifier {
           normalizedType == 'restaurant_discount' ||
           normalizedType == 'restaurantdiscount';
 
-        final priceBadge = (isNonDiscountOffer && offerDetails.isNotEmpty)
+      final priceBadge = (isNonDiscountOffer && offerDetails.isNotEmpty)
           ? offerDetails
           : ((isMenuDiscount || isRestaurantDiscount) && discountBadge != null)
           ? discountBadge
-            : 'Offer';
+          : 'Offer';
 
       return SpecialOfferItem(
         title: safeTitle,
@@ -123,7 +123,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
         .replaceAll(' ', '_');
 
     return normalized == 'overall' ||
-      normalized == 'restaurant' ||
+        normalized == 'restaurant' ||
         normalized == 'restaurant_discount' ||
         normalized == 'restaurantdiscount';
   }

@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class LocationHeader extends StatelessWidget {
-  const LocationHeader({
-    super.key,
-    required this.title,
-    required this.onBack,
-  });
+  const LocationHeader({super.key, required this.title, required this.onBack});
 
   final String title;
   final VoidCallback onBack;

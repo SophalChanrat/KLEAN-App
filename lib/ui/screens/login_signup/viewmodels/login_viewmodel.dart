@@ -5,7 +5,7 @@ class LoginViewModel extends ChangeNotifier {
   final AuthRepository _authRepository;
 
   LoginViewModel({AuthRepository? authRepository})
-      : _authRepository = authRepository ?? AuthRepository();
+    : _authRepository = authRepository ?? AuthRepository();
 
   bool _isLoading = false;
   String? _errorMessage;

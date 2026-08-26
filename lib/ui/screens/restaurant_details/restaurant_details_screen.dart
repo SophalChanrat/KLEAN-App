@@ -66,7 +66,10 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(vm.errorMessage!, style: const TextStyle(color: Colors.red)),
+                  Text(
+                    vm.errorMessage!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: vm.fetchAll,
@@ -106,7 +109,8 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                                 width: double.infinity,
                                 height: 220,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                                errorBuilder: (_, __, ___) =>
+                                    _imagePlaceholder(),
                               )
                             : Image.asset(
                                 'assets/images/restaurant_test.png',
@@ -122,7 +126,10 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                           color: Colors.transparent,
                           shape: const CircleBorder(),
                           child: IconButton(
-                            icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 20,
+                            ),
                             color: KleanColors.textPrimary,
                             onPressed: () => context.pop(),
                           ),
@@ -144,7 +151,8 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                             color: isFavourite
                                 ? KleanColors.primary
                                 : Colors.black,
-                            onPressed: () => favouriteVm.toggleRestaurantFavourite(r),
+                            onPressed: () =>
+                                favouriteVm.toggleRestaurantFavourite(r),
                           ),
                         ),
                       ),
@@ -176,7 +184,8 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                                 'distanceLabel': distanceLabel,
                                 'address': r.address,
                                 'openingHours':
-                                    r.openingHours ?? 'Opening hours unavailable',
+                                    r.openingHours ??
+                                    'Opening hours unavailable',
                                 'latitude': r.latitude ?? 0.0,
                                 'longitude': r.longitude ?? 0.0,
                               },

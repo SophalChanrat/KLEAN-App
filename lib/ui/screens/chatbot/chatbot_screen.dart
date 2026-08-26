@@ -66,7 +66,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           SnackBar(
             content: const Text('⚠️ Chatbot server is not reachable'),
             backgroundColor: Colors.orange,
-            duration: const Duration(seconds: 4), 
+            duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'Retry',
               textColor: Colors.white,

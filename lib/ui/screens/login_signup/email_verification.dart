@@ -11,10 +11,7 @@ import 'package:provider/provider.dart';
 class EmailVerificationScreen extends StatelessWidget {
   final String email;
 
-  const EmailVerificationScreen({
-    super.key,
-    required this.email,
-  });
+  const EmailVerificationScreen({super.key, required this.email});
 
   @override
   Widget build(BuildContext context) {
@@ -111,16 +108,16 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
     }
 
     if (vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.errorMessage!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
       return;
     }
 
     if (vm.infoMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.infoMessage!)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(vm.infoMessage!)));
     }
   }
 
@@ -134,9 +131,7 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
       return;
     }
 
-    context.pushReplacement(
-      AppRouter.login,
-    );
+    context.pushReplacement(AppRouter.login);
   }
 
   @override

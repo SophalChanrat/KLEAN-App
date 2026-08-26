@@ -34,7 +34,9 @@ class LocationInfoTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+                style: KleanTextStyles.label.copyWith(
+                  color: KleanColors.textSecondary,
+                ),
               ),
             ],
           ),

@@ -66,36 +66,34 @@ class MenuTile extends StatelessWidget {
             childAspectRatio: 1.0,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            children: displayed
-                .map((m) {
-                  final discounted = discountedPriceForMenu?.call(m);
-                  return MenuCard(
-                    itemName: m.itemName,
-                    price: m.price,
-                    discountedPrice: discounted,
-                    imageUrl: m.imageUrl,
-                    onTap: () {
-                      context.push(
-                        AppRouter.food,
-                        extra: {
-                          'title': m.itemName,
-                          'description': m.description.isNotEmpty
-                              ? m.description
-                              : (m.category ?? 'Menu item'),
-                          'imageUrl': (m.imageUrl?.trim().isNotEmpty ?? false)
-                              ? m.imageUrl!
-                              : 'assets/images/restaurant_test.png',
-                          'price': discounted ?? m.price,
-                          'foodRating': 0.0,
-                          'cookTime': '10 - 20 mins',
-                          'restaurantId': restaurantId,
-                          'menuId': m.menuId,
-                        },
-                      );
+            children: displayed.map((m) {
+              final discounted = discountedPriceForMenu?.call(m);
+              return MenuCard(
+                itemName: m.itemName,
+                price: m.price,
+                discountedPrice: discounted,
+                imageUrl: m.imageUrl,
+                onTap: () {
+                  context.push(
+                    AppRouter.food,
+                    extra: {
+                      'title': m.itemName,
+                      'description': m.description.isNotEmpty
+                          ? m.description
+                          : (m.category ?? 'Menu item'),
+                      'imageUrl': (m.imageUrl?.trim().isNotEmpty ?? false)
+                          ? m.imageUrl!
+                          : 'assets/images/restaurant_test.png',
+                      'price': discounted ?? m.price,
+                      'foodRating': 0.0,
+                      'cookTime': '10 - 20 mins',
+                      'restaurantId': restaurantId,
+                      'menuId': m.menuId,
                     },
                   );
-                })
-                .toList(),
+                },
+              );
+            }).toList(),
           ),
         ],
       ),

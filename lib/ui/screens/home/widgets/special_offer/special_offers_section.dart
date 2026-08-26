@@ -107,10 +107,7 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
               ],
             ),
             const SizedBox(height: KleanSpacings.s),
-            SizedBox(
-              height: 200,
-              child: _buildBody(context, vm, offers),
-            ),
+            SizedBox(height: 200, child: _buildBody(context, vm, offers)),
             if (offers.length > 1) ...[
               const SizedBox(height: KleanSpacings.s),
               Row(
@@ -123,7 +120,9 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
                     height: 6,
                     width: isActive ? 18 : 6,
                     decoration: BoxDecoration(
-                      color: isActive ? KleanColors.primary : KleanColors.inactive,
+                      color: isActive
+                          ? KleanColors.primary
+                          : KleanColors.inactive,
                       borderRadius: BorderRadius.circular(6),
                     ),
                   );
@@ -149,7 +148,9 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
       return Center(
         child: Text(
           vm.errorMessage!,
-          style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+          style: KleanTextStyles.label.copyWith(
+            color: KleanColors.textSecondary,
+          ),
         ),
       );
     }
@@ -158,7 +159,9 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
       return Center(
         child: Text(
           'No promotions yet',
-          style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary),
+          style: KleanTextStyles.label.copyWith(
+            color: KleanColors.textSecondary,
+          ),
         ),
       );
     }

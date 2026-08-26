@@ -34,7 +34,8 @@ class SpecialOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = offer.imageUrl != null && offer.imageUrl!.trim().isNotEmpty;
+    final hasImage =
+        offer.imageUrl != null && offer.imageUrl!.trim().isNotEmpty;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
@@ -42,10 +43,7 @@ class SpecialOfferCard extends StatelessWidget {
         children: [
           Positioned.fill(
             child: hasImage
-                ? Image.network(
-                    offer.imageUrl!,
-                    fit: BoxFit.cover,
-                  )
+                ? Image.network(offer.imageUrl!, fit: BoxFit.cover)
                 : Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -104,10 +102,7 @@ class SpecialOfferCard extends StatelessWidget {
             right: 16,
             top: 16,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: offer.badgeColor,
                 borderRadius: BorderRadius.circular(30),
@@ -121,7 +116,7 @@ class SpecialOfferCard extends StatelessWidget {
             ),
           ),
         ],
-      ),   
+      ),
     );
   }
 }

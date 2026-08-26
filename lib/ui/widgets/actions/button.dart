@@ -61,21 +61,16 @@ class AppButton extends StatelessWidget {
       child: Text(text, style: KleanTextStyles.body),
     );
   }
-  Widget _buildTextBtn() {
-  return TextButton(
-    onPressed: onPressed,
-    style: TextButton.styleFrom(
-      padding: EdgeInsets.zero, // looks like normal text
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    ),
-    child: Text(
-      text,
-      style: KleanTextStyles.label.copyWith(
-        color: color,
-      ),
-    ),
-  );
-}
 
+  Widget _buildTextBtn() {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero, // looks like normal text
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(text, style: KleanTextStyles.label.copyWith(color: color)),
+    );
+  }
 }

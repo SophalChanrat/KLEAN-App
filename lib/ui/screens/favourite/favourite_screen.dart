@@ -51,7 +51,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
     }
     return Colors.amber;
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,7 +80,9 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                             return Expanded(
                               child: Padding(
                                 padding: EdgeInsets.only(
-                                  right: index == _tabs.length - 1 ? 0 : KleanSpacings.xs,
+                                  right: index == _tabs.length - 1
+                                      ? 0
+                                      : KleanSpacings.xs,
                                 ),
                                 child: CustomFilterTab(
                                   label: _tabs[index],
@@ -112,43 +114,65 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                 );
                               }
                               return ListView.separated(
-                                padding: const EdgeInsets.symmetric(horizontal: KleanSpacings.l),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: KleanSpacings.l,
+                                ),
                                 itemCount: vm.favouriteMenus.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: KleanSpacings.l),
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: KleanSpacings.l),
                                 itemBuilder: (context, index) {
                                   final menu = vm.favouriteMenus[index];
                                   return MenuCard(
                                     name: (menu['name'] ?? 'Menu').toString(),
-                                    shortDescription: (menu['shortDescription'] ?? '').toString(),
+                                    shortDescription:
+                                        (menu['shortDescription'] ?? '')
+                                            .toString(),
                                     rating: _asDouble(menu['rating']),
-                                    discountedPrice: (menu['discountedPrice'] ?? menu['price'] ?? '0').toString(),
-                                    originalPrice: _asNullableText(menu['originalPrice']),
-                                    imageUrl: (menu['imageUrl'] ?? 'assets/images/restaurant_test.png').toString(),
+                                    discountedPrice:
+                                        (menu['discountedPrice'] ??
+                                                menu['price'] ??
+                                                '0')
+                                            .toString(),
+                                    originalPrice: _asNullableText(
+                                      menu['originalPrice'],
+                                    ),
+                                    imageUrl:
+                                        (menu['imageUrl'] ??
+                                                'assets/images/restaurant_test.png')
+                                            .toString(),
                                     color: _asColor(menu['color']),
                                     isFavourite: true,
                                     onTap: () async {
                                       await context.push(
                                         AppRouter.food,
                                         extra: {
-                                          'title': (menu['name'] ?? 'Menu').toString(),
+                                          'title': (menu['name'] ?? 'Menu')
+                                              .toString(),
                                           'description':
-                                              (menu['shortDescription'] ?? '').toString(),
+                                              (menu['shortDescription'] ?? '')
+                                                  .toString(),
                                           'imageUrl':
-                                              (menu['imageUrl'] ?? 'assets/images/restaurant_test.png')
+                                              (menu['imageUrl'] ??
+                                                      'assets/images/restaurant_test.png')
                                                   .toString(),
                                           'price': _asDouble(
-                                            menu['price'] ?? menu['discountedPrice'],
+                                            menu['price'] ??
+                                                menu['discountedPrice'],
                                           ),
-                                          'foodRating': _asDouble(menu['rating']),
+                                          'foodRating': _asDouble(
+                                            menu['rating'],
+                                          ),
                                           'cookTime': '10 - 20 mins',
-                                          'restaurantId': menu['restaurantId']?.toString(),
+                                          'restaurantId': menu['restaurantId']
+                                              ?.toString(),
                                           'menuId': menu['menuId']?.toString(),
                                         },
                                       );
                                       if (!context.mounted) return;
                                       await vm.loadFavourites();
                                     },
-                                    onFavouritePressed: () => vm.toggleMenuFavourite(menu),
+                                    onFavouritePressed: () =>
+                                        vm.toggleMenuFavourite(menu),
                                   );
                                 },
                               );
@@ -165,28 +189,39 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                 );
                               }
                               return ListView.separated(
-                                padding: const EdgeInsets.symmetric(horizontal: KleanSpacings.l),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: KleanSpacings.l,
+                                ),
                                 itemCount: vm.favouriteRestaurants.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: KleanSpacings.l),
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: KleanSpacings.l),
                                 itemBuilder: (context, index) {
                                   final r = vm.favouriteRestaurants[index];
                                   return RestaurantCard(
                                     name: r.name,
-                                    shortDescription: r.description.isNotEmpty ? r.description : r.address,
+                                    shortDescription: r.description.isNotEmpty
+                                        ? r.description
+                                        : r.address,
                                     rating: vm.ratingForRestaurant(
                                       r.uid,
                                       fallback: r.avgRating ?? 0.0,
                                     ),
                                     distance: vm.distanceForRestaurant(r.uid),
-                                    priceRange: r.affordability ?? r.avgSetPrice ?? 'N/A',
+                                    priceRange:
+                                        r.affordability ??
+                                        r.avgSetPrice ??
+                                        'N/A',
                                     imageUrl: r.coverImageUrl ?? '',
                                     color: Colors.amber, // Fallback color
                                     isFavourite: true,
-                                    onFavouritePressed: () => vm.toggleRestaurantFavourite(r),
+                                    onFavouritePressed: () =>
+                                        vm.toggleRestaurantFavourite(r),
                                     onPressed: () async {
                                       final id = r.uid;
                                       if (id == null || id.isEmpty) return;
-                                      await context.push(AppRouter.restaurantDetailsById(id));
+                                      await context.push(
+                                        AppRouter.restaurantDetailsById(id),
+                                      );
                                       if (!context.mounted) return;
                                       await vm.loadFavourites();
                                     },
@@ -202,7 +237,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                 ),
               ],
             ),
-            
+
             // Bottom Nav Bar
             Positioned(
               left: 0,

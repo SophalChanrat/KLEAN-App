@@ -7,7 +7,10 @@ class RatingSummary extends StatelessWidget {
     required this.averageRating,
     required this.totalReviews,
     required this.starDistribution,
-  }) : assert(starDistribution.length == 5, 'starDistribution must have 5 values');
+  }) : assert(
+         starDistribution.length == 5,
+         'starDistribution must have 5 values',
+       );
 
   final double averageRating;
   final int totalReviews;
@@ -88,8 +91,8 @@ class _RatingStars extends StatelessWidget {
             hasFullStar
                 ? Icons.star
                 : hasHalfStar
-                    ? Icons.star_half
-                    : Icons.star_border,
+                ? Icons.star_half
+                : Icons.star_border,
             color: KleanColors.primary,
             size: 14,
           ),

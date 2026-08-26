@@ -40,27 +40,38 @@ class About extends StatelessWidget {
                   SizedBox(width: KleanSpacings.xs),
                   Text(
                     rating.toStringAsFixed(1),
-                    style: KleanTextStyles.body.copyWith(color: KleanColors.textPrimary),
+                    style: KleanTextStyles.body.copyWith(
+                      color: KleanColors.textPrimary,
+                    ),
                   ),
                 ],
-              )
+              ),
             ],
           ),
           SizedBox(height: KleanSpacings.m),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("About", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: KleanColors.textPrimary)),
+              Text(
+                "About",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: KleanColors.textPrimary,
+                ),
+              ),
               SizedBox(height: KleanSpacings.s),
               Center(
                 child: Text(
                   description,
-                  style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+                  style: KleanTextStyles.label.copyWith(
+                    color: KleanColors.textPrimary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
             ],
-          )
+          ),
         ],
       ),
     );

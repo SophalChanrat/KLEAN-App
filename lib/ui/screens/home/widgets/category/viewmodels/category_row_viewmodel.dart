@@ -59,7 +59,7 @@ class CategoryRowViewModel extends ChangeNotifier {
       case 'buffet':
         return 'assets/images/buffet.png';
       case 'chinese':
-          return 'assets/images/chinese.jpg';
+        return 'assets/images/chinese.jpg';
       case 'fast food':
         return 'assets/images/pizza.png';
       case 'fine dining':

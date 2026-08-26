@@ -57,7 +57,10 @@ class _FoodScreenState extends State<FoodScreen> {
     final restaurantId = widget.restaurantId?.trim();
     final menuId = widget.menuId?.trim();
 
-    if (restaurantId == null || restaurantId.isEmpty || menuId == null || menuId.isEmpty) {
+    if (restaurantId == null ||
+        restaurantId.isEmpty ||
+        menuId == null ||
+        menuId.isEmpty) {
       return;
     }
 
@@ -101,7 +104,9 @@ class _FoodScreenState extends State<FoodScreen> {
       'name': widget.title,
       'shortDescription': widget.description,
       'rating': _foodRating,
-      'discountedPrice': widget.price.toStringAsFixed(widget.price % 1 == 0 ? 0 : 2),
+      'discountedPrice': widget.price.toStringAsFixed(
+        widget.price % 1 == 0 ? 0 : 2,
+      ),
       'originalPrice': null,
       'imageUrl': widget.imageUrl,
       'color': Colors.amber,
@@ -151,7 +156,7 @@ class _FoodScreenState extends State<FoodScreen> {
                     onTap: () {
                       context.pop();
                     },
-                    color: Colors.black
+                    color: Colors.black,
                   ),
                   _iconCircle(
                     isFavourite ? Icons.favorite : Icons.favorite_border,
@@ -183,7 +188,9 @@ class _FoodScreenState extends State<FoodScreen> {
                   if (_isLoadingReviews)
                     const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                     )
                   else if (_reviewError != null)
                     Padding(
@@ -199,7 +206,8 @@ class _FoodScreenState extends State<FoodScreen> {
                       onAddReview: () async {
                         final restaurantId = widget.restaurantId;
                         final menuId = widget.menuId;
-                        if (restaurantId == null || restaurantId.isEmpty) return;
+                        if (restaurantId == null || restaurantId.isEmpty)
+                          return;
                         if (menuId == null || menuId.isEmpty) return;
 
                         final posted = await context.push<bool>(
@@ -251,7 +259,11 @@ class _FoodScreenState extends State<FoodScreen> {
     );
   }
 
-  static Widget _iconCircle(IconData icon, {Color color = KleanColors.primary,VoidCallback? onTap}) {
+  static Widget _iconCircle(
+    IconData icon, {
+    Color color = KleanColors.primary,
+    VoidCallback? onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),

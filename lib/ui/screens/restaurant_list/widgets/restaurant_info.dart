@@ -32,28 +32,40 @@ class RestaurantInfo extends StatelessWidget {
           const SizedBox(height: KleanSpacings.xs),
           Text(
             shortDescription,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: KleanColors.textSecondary,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: KleanColors.textSecondary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: KleanSpacings.s),
           _buildInfoRow(
             context,
-            const Icon(Icons.star_rounded, size: 12, color: KleanColors.primary),
+            const Icon(
+              Icons.star_rounded,
+              size: 12,
+              color: KleanColors.primary,
+            ),
             _ratingText(rating),
           ),
           const SizedBox(height: KleanSpacings.xs),
           _buildInfoRow(
             context,
-            const FaIcon(FontAwesomeIcons.locationDot, size: 12, color: KleanColors.primary),
+            const FaIcon(
+              FontAwesomeIcons.locationDot,
+              size: 12,
+              color: KleanColors.primary,
+            ),
             '${distance.toStringAsFixed(1)} Km',
           ),
           const SizedBox(height: KleanSpacings.xs),
           _buildInfoRow(
             context,
-            const FaIcon(FontAwesomeIcons.dollarSign, size: 12, color: KleanColors.primary),
+            const FaIcon(
+              FontAwesomeIcons.dollarSign,
+              size: 12,
+              color: KleanColors.primary,
+            ),
             priceRange,
           ),
         ],
@@ -64,16 +76,13 @@ class RestaurantInfo extends StatelessWidget {
   Widget _buildInfoRow(BuildContext context, Widget icon, String text) {
     return Row(
       children: [
-        SizedBox(
-          width: 16,
-          child: icon,
-        ),
+        SizedBox(width: 16, child: icon),
         const SizedBox(width: KleanSpacings.xs),
         Text(
           text,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: KleanColors.textPrimary,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: KleanColors.textPrimary),
         ),
       ],
     );

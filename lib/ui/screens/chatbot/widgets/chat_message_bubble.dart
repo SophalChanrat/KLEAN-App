@@ -6,10 +6,7 @@ import 'typing_indicator.dart';
 class ChatMessageBubble extends StatelessWidget {
   final ChatMessage message;
 
-  const ChatMessageBubble({
-    super.key,
-    required this.message,
-  });
+  const ChatMessageBubble({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +15,9 @@ class ChatMessageBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: KleanSpacings.s),
       child: Row(
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
@@ -32,12 +31,18 @@ class ChatMessageBubble extends StatelessWidget {
                 vertical: KleanSpacings.s,
               ),
               decoration: BoxDecoration(
-                color: isUser ? KleanColors.primary : KleanColors.backgroundAccent,
+                color: isUser
+                    ? KleanColors.primary
+                    : KleanColors.backgroundAccent,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(KleanSpacings.radius),
                   topRight: const Radius.circular(KleanSpacings.radius),
-                  bottomLeft: Radius.circular(isUser ? KleanSpacings.radius : 4),
-                  bottomRight: Radius.circular(isUser ? 4 : KleanSpacings.radius),
+                  bottomLeft: Radius.circular(
+                    isUser ? KleanSpacings.radius : 4,
+                  ),
+                  bottomRight: Radius.circular(
+                    isUser ? 4 : KleanSpacings.radius,
+                  ),
                 ),
               ),
               child: Text(
@@ -103,11 +108,7 @@ class _UserAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: 16,
       backgroundColor: KleanColors.backgroundAccent,
-      child: Icon(
-        Icons.person,
-        size: 20,
-        color: KleanColors.textSecondary,
-      ),
+      child: Icon(Icons.person, size: 20, color: KleanColors.textSecondary),
     );
   }
 }

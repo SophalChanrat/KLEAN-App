@@ -15,7 +15,10 @@ class ReviewHistory extends StatelessWidget {
           ),
           title: Text(
             "ehll",
-            style: KleanTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: KleanColors.textPrimary),
+            style: KleanTextStyles.body.copyWith(
+              fontWeight: FontWeight.bold,
+              color: KleanColors.textPrimary,
+            ),
           ),
         ),
         SizedBox(height: KleanSpacings.s),
@@ -34,16 +37,26 @@ class ReviewHistory extends StatelessWidget {
                 ),
               ),
               SizedBox(width: KleanSpacings.m),
-              Text("2 days ago", style: KleanTextStyles.label.copyWith(color: KleanColors.textSecondary)),
+              Text(
+                "2 days ago",
+                style: KleanTextStyles.label.copyWith(
+                  color: KleanColors.textSecondary,
+                ),
+              ),
             ],
           ),
         ),
         SizedBox(height: KleanSpacings.s),
         Padding(
-          padding: const EdgeInsets.only(left: KleanSpacings.m, right: KleanSpacings.m),
+          padding: const EdgeInsets.only(
+            left: KleanSpacings.m,
+            right: KleanSpacings.m,
+          ),
           child: Text(
             "This is a good food",
-            style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
+            style: KleanTextStyles.label.copyWith(
+              color: KleanColors.textPrimary,
+            ),
           ),
         ),
       ],

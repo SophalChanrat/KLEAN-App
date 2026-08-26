@@ -18,8 +18,9 @@ class RecommendationService {
       'https://us-central1-klean-ba62e.cloudfunctions.net/api';
 
   static String _normalizePath(String base, String suffix) {
-    final normalizedBase =
-        base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    final normalizedBase = base.endsWith('/')
+        ? base.substring(0, base.length - 1)
+        : base;
     final normalizedSuffix = suffix.startsWith('/') ? suffix : '/$suffix';
     return '$normalizedBase$normalizedSuffix';
   }
@@ -37,24 +38,25 @@ class RecommendationService {
   }
 
   static String get _recommendationsEndpoint {
-    final explicit =
-        _expandEnvTemplate(dotenv.env['RECOMMENDATIONS_ENDPOINT']).trim();
+    final explicit = _expandEnvTemplate(
+      dotenv.env['RECOMMENDATIONS_ENDPOINT'],
+    ).trim();
     if (explicit.isNotEmpty) return explicit;
     return _normalizePath(_apiBaseUrl, '/recommendations');
   }
 
   static String get _recommendationsNearbyEndpoint {
-    final explicit =
-        _expandEnvTemplate(dotenv.env['RECOMMENDATIONS_NEARBY_ENDPOINT'])
-            .trim();
+    final explicit = _expandEnvTemplate(
+      dotenv.env['RECOMMENDATIONS_NEARBY_ENDPOINT'],
+    ).trim();
     if (explicit.isNotEmpty) return explicit;
     return _normalizePath(_apiBaseUrl, '/recommendations/nearby');
   }
 
   static String get _recommendationsTopRatedEndpoint {
-    final explicit =
-        _expandEnvTemplate(dotenv.env['RECOMMENDATIONS_TOP_RATED_ENDPOINT'])
-            .trim();
+    final explicit = _expandEnvTemplate(
+      dotenv.env['RECOMMENDATIONS_TOP_RATED_ENDPOINT'],
+    ).trim();
     if (explicit.isNotEmpty) return explicit;
     return _normalizePath(_apiBaseUrl, '/recommendations/top-rated');
   }
@@ -382,7 +384,11 @@ class RecommendationService {
     final scored = <Map<String, dynamic>>[];
 
     for (final doc in snapshot.docs) {
-      final baseMap = <String, dynamic>{...doc.data(), 'id': doc.id, 'uid': doc.id};
+      final baseMap = <String, dynamic>{
+        ...doc.data(),
+        'id': doc.id,
+        'uid': doc.id,
+      };
       final restaurant = Restaurant.fromMap(baseMap);
 
       double score = 0;
@@ -396,12 +402,18 @@ class RecommendationService {
             .where((value) => value.isNotEmpty)
             .toSet();
 
-        final restaurantCuisine =
-            (restaurant.cuisineType ?? '').toLowerCase().trim();
-        if (restaurantCuisine.isNotEmpty && cuisines.contains(restaurantCuisine)) {
+        final restaurantCuisine = (restaurant.cuisineType ?? '')
+            .toLowerCase()
+            .trim();
+        if (restaurantCuisine.isNotEmpty &&
+            cuisines.contains(restaurantCuisine)) {
           score += 2.0; // Strong preference match
         } else if (restaurantCuisine.isNotEmpty &&
-            cuisines.any((c) => restaurantCuisine.contains(c) || c.contains(restaurantCuisine))) {
+            cuisines.any(
+              (c) =>
+                  restaurantCuisine.contains(c) ||
+                  c.contains(restaurantCuisine),
+            )) {
           score += 1.5; // Partial cuisine match
         }
 
@@ -419,8 +431,9 @@ class RecommendationService {
         if (latitude != null && longitude != null) {
           final distance = restaurant.distanceTo(latitude, longitude);
           if (distance != null) {
-            final maxDistance =
-                preference.maxDistance > 0 ? preference.maxDistance : 10.0;
+            final maxDistance = preference.maxDistance > 0
+                ? preference.maxDistance
+                : 10.0;
             final proximity = (1 - (distance / maxDistance)).clamp(0.0, 1.0);
             score += proximity * 0.5;
           }
@@ -434,8 +447,8 @@ class RecommendationService {
     }
 
     scored.sort(
-      (a, b) => ((b['score'] as num?) ?? 0)
-          .compareTo(((a['score'] as num?) ?? 0)),
+      (a, b) =>
+          ((b['score'] as num?) ?? 0).compareTo(((a['score'] as num?) ?? 0)),
     );
 
     if (limit <= 0 || scored.length <= limit) {
@@ -454,19 +467,27 @@ class RecommendationService {
     final nearby = <Map<String, dynamic>>[];
 
     for (final doc in snapshot.docs) {
-      final baseMap = <String, dynamic>{...doc.data(), 'id': doc.id, 'uid': doc.id};
+      final baseMap = <String, dynamic>{
+        ...doc.data(),
+        'id': doc.id,
+        'uid': doc.id,
+      };
       final restaurant = Restaurant.fromMap(baseMap);
       final distance = restaurant.distanceTo(latitude, longitude);
       if (distance == null || distance > maxDistance) {
         continue;
       }
 
-      nearby.add({...baseMap, 'distance': double.parse(distance.toStringAsFixed(2))});
+      nearby.add({
+        ...baseMap,
+        'distance': double.parse(distance.toStringAsFixed(2)),
+      });
     }
 
     nearby.sort(
-      (a, b) => ((a['distance'] as num?) ?? 0)
-          .compareTo(((b['distance'] as num?) ?? 0)),
+      (a, b) => ((a['distance'] as num?) ?? 0).compareTo(
+        ((b['distance'] as num?) ?? 0),
+      ),
     );
 
     if (limit <= 0 || nearby.length <= limit) {
@@ -483,7 +504,11 @@ class RecommendationService {
     final topRated = <Map<String, dynamic>>[];
 
     for (final doc in snapshot.docs) {
-      final baseMap = <String, dynamic>{...doc.data(), 'id': doc.id, 'uid': doc.id};
+      final baseMap = <String, dynamic>{
+        ...doc.data(),
+        'id': doc.id,
+        'uid': doc.id,
+      };
       final restaurant = Restaurant.fromMap(baseMap);
       final rating = restaurant.avgRating ?? 0.0;
       if (rating < minRating) {
@@ -494,8 +519,9 @@ class RecommendationService {
     }
 
     topRated.sort(
-      (a, b) => ((b['avgRating'] as num?) ?? 0)
-          .compareTo(((a['avgRating'] as num?) ?? 0)),
+      (a, b) => ((b['avgRating'] as num?) ?? 0).compareTo(
+        ((a['avgRating'] as num?) ?? 0),
+      ),
     );
 
     if (limit <= 0 || topRated.length <= limit) {

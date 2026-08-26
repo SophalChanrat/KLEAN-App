@@ -4,10 +4,7 @@ import 'package:klean_app/ui/theme/theme.dart';
 class TypingIndicator extends StatelessWidget {
   final bool isStatic;
 
-  const TypingIndicator({
-    super.key,
-    this.isStatic = false,
-  });
+  const TypingIndicator({super.key, this.isStatic = false});
 
   @override
   Widget build(BuildContext context) {
@@ -35,16 +32,14 @@ class _TypingDot extends StatefulWidget {
   final int index;
   final bool isStatic;
 
-  const _TypingDot({
-    required this.index,
-    this.isStatic = false,
-  });
+  const _TypingDot({required this.index, this.isStatic = false});
 
   @override
   State<_TypingDot> createState() => _TypingDotState();
 }
 
-class _TypingDotState extends State<_TypingDot> with SingleTickerProviderStateMixin {
+class _TypingDotState extends State<_TypingDot>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -55,10 +50,11 @@ class _TypingDotState extends State<_TypingDot> with SingleTickerProviderStateMi
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    
-    _animation = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+
+    _animation = Tween<double>(
+      begin: 0.4,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     if (!widget.isStatic) {
       Future.delayed(Duration(milliseconds: widget.index * 200), () {
