@@ -31,6 +31,9 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+# Gradle writes here too; `/build/` is root-anchored and does not cover it.
+**/android/build/
+**/android/.gradle/
 /coverage/
 test_screen.dart
 
