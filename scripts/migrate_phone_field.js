@@ -34,8 +34,9 @@ async function main() {
 
   for (const doc of snapshot.docs) {
     const data = doc.data();
-    const legacy = typeof data.phone === 'string' ? data.phone.trim() : '';
     if (!('phone' in data)) continue;
+
+    const legacy = typeof data.phone === 'string' ? data.phone.trim() : '';
 
     const update = { phone: admin.firestore.FieldValue.delete() };
 

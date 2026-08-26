@@ -11,6 +11,24 @@ import 'package:klean_app/firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Bootstrap runs before the error handlers can exist -- Crashlytics is not
+  // usable until Firebase.initializeApp has completed. So it gets its own
+  // guard: a failure here used to surface as a blank screen with nothing
+  // logged anywhere, which is the hardest possible thing to diagnose from a
+  // user report.
+  try {
+    await _bootstrap();
+  } catch (error, stack) {
+    runApp(BootstrapErrorApp(error: error, stack: stack));
+    return;
+  }
+
+  runApp(const KleanApp());
+}
+
+Future<void> _bootstrap() async {
+  // Fails when .env is missing; it is a declared asset in pubspec.yaml, so a
+  // clone without it cannot start. See .env.example.
   await dotenv.load(fileName: '.env');
 
   // Guard against duplicate-app: the google-services plugin auto-initializes
@@ -24,8 +42,6 @@ Future<void> main() async {
   }
 
   await _installErrorHandlers();
-
-  runApp(const KleanApp());
 }
 
 /// Routes uncaught errors to Crashlytics.
@@ -55,4 +71,63 @@ Future<void> _installErrorHandlers() async {
     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     return true; // handled; do not terminate the isolate
   };
+}
+
+/// Shown when bootstrap fails, in place of the app.
+///
+/// Nothing here may touch Firebase or dotenv -- one of them is why we are
+/// here. The cause is shown only in debug; a user gets a plain message.
+class BootstrapErrorApp extends StatelessWidget {
+  const BootstrapErrorApp({super.key, required this.error, this.stack});
+
+  final Object error;
+  final StackTrace? stack;
+
+  @override
+  Widget build(BuildContext context) {
+    var inDebug = false;
+    assert(() {
+      inDebug = true;
+      return true;
+    }());
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.warning_amber_rounded, size: 56),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'KLEAN could not start',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Please reinstall the app or try again later.',
+                    textAlign: TextAlign.center,
+                  ),
+                  if (inDebug) ...[
+                    const SizedBox(height: 24),
+                    SingleChildScrollView(
+                      child: Text(
+                        '$error\n\n$stack',
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
