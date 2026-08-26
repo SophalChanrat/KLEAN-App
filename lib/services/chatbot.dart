@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -34,6 +35,8 @@ class ChatMessage {
 
 /// Service for communicating with the chatbot API
 class ChatbotService {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   static String _normalizePath(String base, String suffix) {
     final b = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
     final s = suffix.startsWith('/') ? suffix : '/$suffix';
@@ -72,6 +75,41 @@ class ChatbotService {
     return 'https://us-central1-klean-ba62e.cloudfunctions.net/api/chat/health';
   }
 
+  /// Builds request headers, attaching the signed-in user's Firebase ID token.
+  ///
+  /// `getIdToken()` hands back the cached token and transparently exchanges the
+  /// refresh token for a new one when the current token is near its one-hour
+  /// expiry, so nothing here needs to manage refresh itself.
+  ///
+  /// Fails open: a signed-out caller sends no token, which matches the previous
+  /// behaviour of omitting `userId` when nobody is signed in. Deciding whether
+  /// to serve an unauthenticated request belongs to the backend.
+  Future<Map<String, String>> _buildHeaders() async {
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+
+    final user = _auth.currentUser;
+    if (user == null) return headers;
+
+    try {
+      final token = await user.getIdToken();
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+    } catch (e) {
+      // A refresh needs the network, so this can fail while offline. Send the
+      // request without the token rather than blocking chat outright; the
+      // backend still gets to reject it. Never log the token itself.
+      if (kDebugMode) {
+        print('⚠️ Could not attach ID token: $e');
+      }
+    }
+
+    return headers;
+  }
+
   /// Send a message to the chatbot and get a response
   Future<String> sendMessage(
     String message, {
@@ -83,26 +121,27 @@ class ChatbotService {
 
     final body = <String, dynamic>{'message': message};
 
+    // Still sent so the current backend keeps working, but it is caller-supplied
+    // and therefore forgeable. The Authorization header below carries the same
+    // identity in verified form; drop this field once the backend reads the uid
+    // from the token instead of from the body.
     if (userId != null) body['userId'] = userId;
     if (latitude != null && longitude != null) {
       body['location'] = {'latitude': latitude, 'longitude': longitude};
     }
 
+    final headers = await _buildHeaders();
+
     if (kDebugMode) {
+      // Body only, never `headers` -- that map holds the bearer token, and
+      // logging it would leak credentials into device logs.
       print('🤖 Sending to: $uri');
       print('📤 Body: ${json.encode(body)}');
     }
 
     try {
       final response = await http
-          .post(
-            uri,
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
-            body: json.encode(body),
-          )
+          .post(uri, headers: headers, body: json.encode(body))
           .timeout(const Duration(seconds: 30));
 
       if (kDebugMode) {
