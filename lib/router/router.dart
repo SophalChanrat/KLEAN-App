@@ -3,6 +3,7 @@ import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/add_review/add_review_screen.dart';
 import 'package:klean_app/ui/screens/chatbot/chatbot_screen.dart';
+import 'package:klean_app/ui/screens/error/route_error_screen.dart';
 import 'package:klean_app/ui/screens/explore/explore_screen.dart';
 import 'package:klean_app/ui/screens/favourite/favourite_screen.dart';
 import 'package:klean_app/ui/screens/food/food_screen.dart';
@@ -172,34 +173,64 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: AppRouter.restaurantLocation,
       builder: (context, state) {
-        final extra = state.extra as Map<String, dynamic>?;
+        // Same coercion as restaurantMap: the fields land in typed String and
+        // double parameters, so a deep link carrying ints or nothing at all
+        // must not reach an implicit dynamic assignment.
+        final extra = state.extra is Map ? state.extra! as Map : const {};
         return RestaurantLocationScreen(
-          restaurantName: extra?['restaurantName'] ?? 'Restaurant',
-          distanceLabel: extra?['distanceLabel'] ?? '0 Km',
-          address: extra?['address'] ?? '',
-          openingHours: extra?['openingHours'] ?? '',
-          latitude: extra?['latitude'] ?? 0.0,
-          longitude: extra?['longitude'] ?? 0.0,
+          restaurantName: extra['restaurantName']?.toString() ?? 'Restaurant',
+          distanceLabel: extra['distanceLabel']?.toString() ?? '0 Km',
+          address: extra['address']?.toString() ?? '',
+          openingHours: extra['openingHours']?.toString() ?? '',
+          latitude: _asDouble(extra['latitude']) ?? 0.0,
+          longitude: _asDouble(extra['longitude']) ?? 0.0,
         );
       },
     ),
     GoRoute(
       path: AppRouter.restaurantMap,
       builder: (context, state) {
-        final extra = state.extra as Map<String, dynamic>;
+        // Guarded rather than cast: `extra` is null on any entry that did not
+        // come from an in-app push carrying it (deep link, cold start, hot
+        // restart), and a bare cast would throw inside the builder.
+        final extra = state.extra;
+        if (extra is! Map) {
+          return RouteErrorScreen(
+            location: state.uri.toString(),
+            detail: 'missing map payload',
+          );
+        }
+
+        // Firestore hands back whole numbers as int, so these arrive as num,
+        // not double -- coerce rather than cast.
+        final latitude = _asDouble(extra['latitude']);
+        final longitude = _asDouble(extra['longitude']);
+        if (latitude == null || longitude == null) {
+          return RouteErrorScreen(
+            location: state.uri.toString(),
+            detail: 'missing coordinates',
+          );
+        }
+
         return RestaurantMapScreen(
-          restaurantName: extra['restaurantName'],
-          latitude: extra['latitude'],
-          longitude: extra['longitude'],
+          restaurantName: extra['restaurantName']?.toString() ?? 'Restaurant',
+          latitude: latitude,
+          longitude: longitude,
         );
       },
     ),
     GoRoute(
       path: AppRouter.emailVerification,
-      builder: (context, state) {
-        final email = state.extra as String;
-        return EmailVerificationScreen(email: email);
+      // Without an email there is nothing to verify, so send the user back to
+      // sign in rather than rendering an error. Redirect runs before builder,
+      // so reaching the builder guarantees a usable value.
+      redirect: (context, state) {
+        final email = state.extra;
+        final hasEmail = email is String && email.trim().isNotEmpty;
+        return hasEmail ? null : AppRouter.login;
       },
+      builder: (context, state) =>
+          EmailVerificationScreen(email: (state.extra! as String).trim()),
     ),
     GoRoute(
       path: AppRouter.userPreferences,
@@ -210,3 +241,11 @@ final GoRouter router = GoRouter(
     ),
   ],
 );
+
+/// Coerces a route payload value to double. Firestore returns whole numbers as
+/// int, so `as double` would throw on a perfectly valid coordinate.
+double? _asDouble(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value);
+  return null;
+}
