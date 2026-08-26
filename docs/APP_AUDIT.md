@@ -1343,10 +1343,19 @@ void main() {
 | 6 | **H-6** `createdAt` / `phone` | ✅ Done | `dc99b95` |
 | 7 | **H-8** Crashlytics + `KleanApp` | ✅ Done | `2235266` — needs console enablement |
 | 8 | **M-12** `dart format` | ✅ Done | isolated commit, 73 files |
+| + | **C-6** first executable tests | ➕ Partial | `caa4f2a` — 5 tests, added because C-4 needed them |
 
 **Verified:** `flutter analyze` 68 → 65 issues; `dart format --set-exit-if-changed` clean;
-`flutter build apk --release` succeeds with R8 and Crashlytics; a fresh
-`git clone` builds once `.env` is copied from `.env.example`.
+`flutter test` 5 passing (was 0); `flutter build apk --release` succeeds with R8 and
+Crashlytics; a fresh `git clone` builds once `.env` is copied from `.env.example`.
+
+**Testing note (C-6).** Phase 1 was not meant to add tests, but the C-4 fix put a
+route-level `redirect` on the sign-up funnel whose correctness depends on go_router
+populating `state.extra` during match evaluation — something no build or analyzer
+check can confirm. `test/router/email_verification_redirect_test.dart` covers the
+guard and pins that library contract. `test/widget_test.dart` was deleted: fully
+commented out, referencing a `MyApp` that no longer exists, and with no `main()` it
+failed the entire `flutter test` run as soon as a real test existed.
 
 ### Handoff — four things Phase 1 could not finish from inside the repo
 
