@@ -1330,6 +1330,53 @@ void main() {
 
 ---
 
+## Phase 1 Status — COMPLETE (branch `chore/phase-1-critical`)
+
+| # | Item | Status | Commit |
+|---|---|---|---|
+| 0 | **M-19** Commit working tree; clean clone builds | ✅ Done | `3203460`…`b2f4e01` (7 commits) |
+| 1 | `functions/` into version control | ➖ N/A | Backend confirmed to live in a **separate repo**. See item 2. |
+| 2 | **C-1** Rating aggregates off the client | ⚠️ Client half done | `9c6ea9c` — **trigger not yet deployed** |
+| 3 | **C-4** Null-safe `extra` casts | ✅ Done | `b7de703` |
+| 4 | **C-2** Release signing + R8 | ✅ Done | `a307c48` — needs a keystore |
+| 5 | **C-3** Real application IDs | ⏸ Deferred | Tracked below |
+| 6 | **H-6** `createdAt` / `phone` | ✅ Done | `dc99b95` |
+| 7 | **H-8** Crashlytics + `KleanApp` | ✅ Done | `2235266` — needs console enablement |
+| 8 | **M-12** `dart format` | ✅ Done | isolated commit, 73 files |
+
+**Verified:** `flutter analyze` 68 → 65 issues; `dart format --set-exit-if-changed` clean;
+`flutter build apk --release` succeeds with R8 and Crashlytics; a fresh
+`git clone` builds once `.env` is copied from `.env.example`.
+
+### Handoff — four things Phase 1 could not finish from inside the repo
+
+1. **Deploy the rating trigger.** `docs/patches/on-review-write.js` → apply in the
+   backend repo, `firebase deploy --only functions:onReviewWrite,functions:onMenuReviewWrite`,
+   then run `backfillAggregates()` once. **Until this is live, ratings stay stale** —
+   the client no longer writes them and nothing else does.
+   Then delete `FavouriteViewModel._refreshRestaurantStats` (marked `TODO(C-1)`),
+   which also closes M-4.
+2. **Create the upload keystore.** `keytool` invocation is in
+   `android/key.properties.example`. Until `android/key.properties` exists, release
+   builds still fall back to the debug key — now with a loud Gradle warning rather
+   than silently. Back the keystore up: losing it means never updating the app on Play.
+3. **Enable Crashlytics** in the Firebase console for the Android app, then force a
+   test crash to confirm ingestion. The client code is wired; the project side is not.
+4. **Run the phone backfill** once: `node scripts/migrate_phone_field.js --dry-run`,
+   inspect, then without the flag.
+
+### C-3 — deferred, still Critical
+
+Both application IDs remain `com.example.*`
+(`android/app/build.gradle.kts:23,38`; `ios/Runner.xcodeproj/project.pbxproj:371,550`).
+Neither store accepts that prefix, so **this still blocks release**. Deferred
+deliberately: the identifier is baked into the Firebase app registrations, the
+Google Sign-In OAuth client, the Facebook app config and the Maps key restriction,
+so the code change is the small half and the console work cannot be done piecemeal.
+Do it before there are users, not after.
+
+---
+
 ## Refactoring Roadmap
 
 Sequenced so each phase unblocks the next. Estimates assume one engineer.
