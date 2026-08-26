@@ -221,14 +221,7 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRouter.emailVerification,
-      // Without an email there is nothing to verify, so send the user back to
-      // sign in rather than rendering an error. Redirect runs before builder,
-      // so reaching the builder guarantees a usable value.
-      redirect: (context, state) {
-        final email = state.extra;
-        final hasEmail = email is String && email.trim().isNotEmpty;
-        return hasEmail ? null : AppRouter.login;
-      },
+      redirect: (context, state) => emailVerificationRedirect(state),
       builder: (context, state) =>
           EmailVerificationScreen(email: (state.extra! as String).trim()),
     ),
@@ -242,8 +235,28 @@ final GoRouter router = GoRouter(
   ],
 );
 
+/// Redirect guard for [AppRouter.emailVerification]: returns the login path
+/// when no email was passed, otherwise null to allow the route.
+///
+/// Without an email there is nothing to verify, so the user goes back to sign
+/// in rather than seeing an error. Redirect runs before the builder, so
+/// reaching the builder guarantees a usable value.
+///
+/// Extracted as a named function so it can be unit-tested without standing up
+/// Firebase -- this sits on the sign-up funnel, where a silent failure means
+/// nobody can complete registration.
+String? emailVerificationRedirect(GoRouterState state) {
+  final email = state.extra;
+  final hasEmail = email is String && email.trim().isNotEmpty;
+  return hasEmail ? null : AppRouter.login;
+}
+
 /// Coerces a route payload value to double. Firestore returns whole numbers as
 /// int, so `as double` would throw on a perfectly valid coordinate.
+///
+/// Duplicated in spirit by the `_as*` helpers across lib/models. H-1's schema
+/// normalisation collapses those into one place; fold this in at the same time
+/// rather than fixing one copy.
 double? _asDouble(Object? value) {
   if (value is num) return value.toDouble();
   if (value is String) return double.tryParse(value);
