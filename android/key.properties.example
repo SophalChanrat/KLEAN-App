@@ -1,0 +1,15 @@
+# Copy to android/key.properties and fill in. That file is gitignored --
+# never commit real keystore credentials or the .jks itself.
+#
+# Create an upload keystore (once, then back it up somewhere durable -- losing
+# it means you can never update the app on Play):
+#
+#   keytool -genkey -v -keystore ~/klean-upload.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# In CI, base64 the .jks into a secret and write both files during the job.
+
+storeFile=/absolute/path/to/klean-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
