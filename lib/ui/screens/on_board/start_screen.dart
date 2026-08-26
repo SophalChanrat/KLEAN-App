@@ -15,7 +15,6 @@ class StartScreen extends StatefulWidget {
 
 class _StartScreenState extends State<StartScreen> {
   int currentPage = 0;
-
   final List<Map<String, String>> pages = [
     {
       'title': 'Discover Restaurants Nearby',
@@ -55,6 +54,8 @@ class _StartScreenState extends State<StartScreen> {
       context.push(AppRouter.login);
     }
   }
+  ///Check condition of authurization and valid token
+
 
   List<Widget> _buildOverlays(String imageUrl) {
     final positions = _overlayPositions[currentPage];

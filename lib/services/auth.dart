@@ -330,38 +330,37 @@ class Auth {
       permissions: ['email', 'public_profile'],
     );
 
-    switch (result.status) {
-      case LoginStatus.success:
-        final token = result.accessToken;
-        if (token == null) {
-          throw Exception('Facebook access token is missing.');
-        }
+    if (result.status case LoginStatus.success) {
+      final token = result.accessToken;
+      if (token == null) {
+        throw Exception('Facebook access token is missing.');
+      }
 
-        final credential = FacebookAuthProvider.credential(token.tokenString);
-        await user.linkWithCredential(credential);
-        await user.reload();
+      final credential = FacebookAuthProvider.credential(token.tokenString);
+      await user.linkWithCredential(credential);
+      await user.reload();
 
-        final refreshedUser = _auth.currentUser;
-        if (refreshedUser == null) {
-          throw Exception('Unable to refresh user after linking Facebook.');
-        }
+      final refreshedUser = _auth.currentUser;
+      if (refreshedUser == null) {
+        throw Exception('Unable to refresh user after linking Facebook.');
+      }
 
-        final userData = await FacebookAuth.instance.getUserData(
-          fields: 'name,email,picture.width(200)',
-        );
+      final userData = await FacebookAuth.instance.getUserData(
+        fields: 'name,email,picture.width(200)',
+      );
 
-        await _upsertUserProfile(
-          refreshedUser,
-          username: (userData['name'] as String?) ?? refreshedUser.displayName,
-          phoneNumber: refreshedUser.phoneNumber,
-        );
-        return;
-      case LoginStatus.cancelled:
-        throw Exception('Facebook linking was cancelled.');
-      case LoginStatus.failed:
-        throw Exception(result.message ?? 'Facebook linking failed.');
-      case LoginStatus.operationInProgress:
-        throw Exception('Facebook linking is already in progress.');
+      await _upsertUserProfile(
+        refreshedUser,
+        username: (userData['name'] as String?) ?? refreshedUser.displayName,
+        phoneNumber: refreshedUser.phoneNumber,
+      );
+      return;
+    } else if (result.status case LoginStatus.cancelled) {
+      throw Exception('Facebook linking was cancelled.');
+    } else if (result.status case LoginStatus.failed) {
+      throw Exception(result.message ?? 'Facebook linking failed.');
+    } else if (result.status case LoginStatus.operationInProgress) {
+      throw Exception('Facebook linking is already in progress.');
     }
   }
 

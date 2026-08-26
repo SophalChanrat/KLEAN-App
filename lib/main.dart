@@ -31,7 +31,11 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => RestaurantListViewModel()),
         ChangeNotifierProvider(create: (_) => FavouriteViewModel()),
       ],
-      child: MaterialApp.router(theme: kleanTheme, routerConfig: router, debugShowCheckedModeBanner: false,),
+      child: MaterialApp.router(
+        theme: kleanTheme,
+        routerConfig: router,
+        debugShowCheckedModeBanner: false,
+      ),
     ),
   );
 }
