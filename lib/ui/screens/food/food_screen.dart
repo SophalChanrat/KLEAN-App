@@ -206,8 +206,9 @@ class _FoodScreenState extends State<FoodScreen> {
                       onAddReview: () async {
                         final restaurantId = widget.restaurantId;
                         final menuId = widget.menuId;
-                        if (restaurantId == null || restaurantId.isEmpty)
+                        if (restaurantId == null || restaurantId.isEmpty) {
                           return;
+                        }
                         if (menuId == null || menuId.isEmpty) return;
 
                         final posted = await context.push<bool>(

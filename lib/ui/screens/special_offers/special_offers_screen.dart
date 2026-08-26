@@ -145,8 +145,9 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                                       ),
                                       child: GestureDetector(
                                         onTap: () {
-                                          if (offer.restaurantId.isEmpty)
+                                          if (offer.restaurantId.isEmpty) {
                                             return;
+                                          }
                                           context.push(
                                             '${AppRouter.restaurantDetails}/${offer.restaurantId}',
                                           );
