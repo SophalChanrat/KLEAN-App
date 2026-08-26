@@ -358,6 +358,18 @@ class FavouriteViewModel extends ChangeNotifier {
     return double.tryParse(value?.toString() ?? '');
   }
 
+  /// Recomputes each favourite's rating from its reviews subcollection.
+  ///
+  /// TODO(C-1): delete this once the onReviewWrite trigger is deployed --
+  /// see docs/patches/on-review-write.js. Until then it is the only thing
+  /// producing a correct rating anywhere in the app, because the aggregate on
+  /// the restaurant document is stale (the client write that maintained it was
+  /// always denied by firestore.rules:13). Removing it now would swap a
+  /// correct number for a stale one.
+  ///
+  /// It is also expensive: one getReviewsByRestaurant per favourite, each of
+  /// which runs up to three ID-resolution queries plus two subcollection
+  /// reads. Deleting it is the fix for M-4 as well.
   Future<void> _refreshRestaurantStats(List<Restaurant> restaurants) async {
     _distanceByRestaurantId.clear();
     _ratingByRestaurantId.clear();

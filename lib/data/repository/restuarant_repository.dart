@@ -457,33 +457,15 @@ class RestaurantRepository {
       payload['userAvatar'] = userAvatarUrl;
     }
 
-    // Always write review first (allowed for authenticated users by rules).
     await reviewRef.set(payload);
 
-    // Best effort: update aggregate fields on restaurant document.
-    // This may fail for non-owners due to security rules; review creation should still succeed.
-    try {
-      final reviewsSnapshot = await restaurantRef.collection('reviews').get();
-      final ratings = reviewsSnapshot.docs
-          .map((d) => _asDouble(d.data()['rating']))
-          .whereType<double>()
-          .toList();
-
-      if (ratings.isNotEmpty) {
-        final total = ratings.fold<double>(0, (sum, v) => sum + v);
-        final newAvg = double.parse(
-          (total / ratings.length).toStringAsFixed(2),
-        );
-
-        await restaurantRef.set({
-          'avgRating': newAvg,
-          'reviewCount': ratings.length,
-          'updated_at': now,
-        }, SetOptions(merge: true));
-      }
-    } catch (_) {
-      // Ignore aggregate update failures to avoid blocking review posting.
-    }
+    // avgRating/reviewCount are deliberately NOT written here. firestore.rules
+    // only lets the restaurant owner write restaurants/{id}, so this always
+    // failed for an ordinary reviewer -- and the failure was swallowed, which
+    // is why ratings appeared to work while never actually updating.
+    //
+    // The aggregate is maintained by the onReviewWrite trigger; see
+    // docs/patches/on-review-write.js.
   }
 
   /// Fetch reviews for a specific menu item under a restaurant.
@@ -614,42 +596,9 @@ class RestaurantRepository {
 
     await reviewRef.set(payload);
 
-    try {
-      final reviewsSnapshot = await menuRef.collection('reviews').get();
-      final ratings = reviewsSnapshot.docs
-          .map((d) => _asDouble(d.data()['rating']))
-          .whereType<double>()
-          .toList();
-
-      if (ratings.isNotEmpty) {
-        final total = ratings.fold<double>(0, (sum, v) => sum + v);
-        final avg = double.parse((total / ratings.length).toStringAsFixed(2));
-
-        await menuRef.set({
-          'food_rating': avg,
-          'foodReviewCount': ratings.length,
-          'updated_at': now,
-        }, SetOptions(merge: true));
-      }
-    } catch (_) {
-      // Ignore aggregate update failures to avoid blocking review posting.
-    }
-  }
-
-  static int? _asInt(dynamic value) {
-    if (value == null) return null;
-    if (value is int) return value;
-    if (value is num) return value.toInt();
-    if (value is String) return int.tryParse(value);
-    return null;
-  }
-
-  static double? _asDouble(dynamic value) {
-    if (value == null) return null;
-    if (value is double) return value;
-    if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value);
-    return null;
+    // Same as addReview: food_rating is owner-writable only, so computing it
+    // here was pure loss. Maintained by onMenuReviewWrite -- see
+    // docs/patches/on-review-write.js.
   }
 
   static String? _asString(dynamic value) {
