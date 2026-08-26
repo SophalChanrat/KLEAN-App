@@ -1189,7 +1189,7 @@ main                    # always releasable, protected
 - Line 50 `./functions/service_key.json` — the `./` prefix does not work in gitignore. Change to `functions/service_key.json` or `**/service_key.json`.
 - Add `key.properties`, `*.jks`, `*.keystore`, `.env.*` (with `!.env.example`).
 
-Verified clean: no build artifacts, `.DS_Store`, or `.idea/` files are tracked.
+Verified: no `.DS_Store` or `.idea/` files are tracked. One build artifact was (`android/build/reports/problems/problems-report.html`) -- `/build/` in `.gitignore` is root-anchored and never covered `android/build/`. Both are now ignored explicitly.
 
 **But the converse problem is present:** source that *should* be tracked is not — see **M-19**.
 
