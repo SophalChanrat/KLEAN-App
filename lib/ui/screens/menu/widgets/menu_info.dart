@@ -56,7 +56,7 @@ class MenuInfo extends StatelessWidget {
       children: [
         SizedBox(
           width: 16,
-          child: Icon(
+          child: FaIcon(
             FontAwesomeIcons.dollarSign,
             size: 12,
             color: KleanColors.primary,
@@ -82,12 +82,12 @@ class MenuInfo extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, IconData icon, String text) {
+  Widget _buildInfoRow(BuildContext context, FaIconData icon, String text) {
     return Row(
       children: [
         SizedBox(
           width: 16,
-          child: Icon(icon, size: 12, color: KleanColors.primary),
+          child: FaIcon(icon, size: 12, color: KleanColors.primary),
         ),
         const SizedBox(width: KleanSpacings.xs),
         Text(

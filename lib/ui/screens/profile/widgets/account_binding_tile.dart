@@ -23,16 +23,16 @@ class AccountBindingTile extends StatelessWidget {
           width: 24,
           height: 24,
           errorBuilder: (context, error, stackTrace) =>
-              const Icon(FontAwesomeIcons.google, size: 24),
+              const FaIcon(FontAwesomeIcons.google, size: 24),
         );
       case AccountProviderType.facebook:
-        return const Icon(
+        return const FaIcon(
           FontAwesomeIcons.facebook,
           size: 24,
           color: Color(0xFF1877F2),
         );
       case AccountProviderType.unknown:
-        return const Icon(FontAwesomeIcons.link, size: 24);
+        return const FaIcon(FontAwesomeIcons.link, size: 24);
     }
   }
 

@@ -146,12 +146,12 @@ class SpecialOfferCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, IconData icon, String text) {
+  Widget _buildInfoRow(BuildContext context, FaIconData icon, String text) {
     return Row(
       children: [
         SizedBox(
           width: 14,
-          child: Icon(icon, size: 10, color: KleanColors.primary),
+          child: FaIcon(icon, size: 10, color: KleanColors.primary),
         ),
         const SizedBox(width: KleanSpacings.xs),
         Text(

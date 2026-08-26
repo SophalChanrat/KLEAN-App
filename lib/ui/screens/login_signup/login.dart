@@ -271,8 +271,10 @@ class _LoginViewState extends State<_LoginView> {
                 SignInWith(
                   label: "Sign in with Facebook",
                   onPressed: vm.isLoading ? () {} : _handleFacebookSignIn,
-                  icon: FontAwesomeIcons.facebook,
-                  iconColor: Color(0xFF1877F2),
+                  iconWidget: const FaIcon(
+                    FontAwesomeIcons.facebook,
+                    color: Color(0xFF1877F2),
+                  ),
                 ),
               ],
             ),

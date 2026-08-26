@@ -39,26 +39,34 @@ class RestaurantInfo extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: KleanSpacings.s),
-          _buildInfoRow(context, Icons.star_rounded, _ratingText(rating)),
+          _buildInfoRow(
+            context,
+            const Icon(Icons.star_rounded, size: 12, color: KleanColors.primary),
+            _ratingText(rating),
+          ),
           const SizedBox(height: KleanSpacings.xs),
-          _buildInfoRow(context, FontAwesomeIcons.locationDot, '${distance.toStringAsFixed(1)} Km'),
+          _buildInfoRow(
+            context,
+            const FaIcon(FontAwesomeIcons.locationDot, size: 12, color: KleanColors.primary),
+            '${distance.toStringAsFixed(1)} Km',
+          ),
           const SizedBox(height: KleanSpacings.xs),
-          _buildInfoRow(context, FontAwesomeIcons.dollarSign, priceRange),
+          _buildInfoRow(
+            context,
+            const FaIcon(FontAwesomeIcons.dollarSign, size: 12, color: KleanColors.primary),
+            priceRange,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, IconData icon, String text) {
+  Widget _buildInfoRow(BuildContext context, Widget icon, String text) {
     return Row(
       children: [
         SizedBox(
           width: 16,
-          child: Icon(
-            icon,
-            size: 12,
-            color: KleanColors.primary,
-          ),
+          child: icon,
         ),
         const SizedBox(width: KleanSpacings.xs),
         Text(
