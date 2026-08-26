@@ -117,9 +117,8 @@ class Auth {
     final payload = <String, dynamic>{
       'uid': user.uid,
       'email': user.email,
-      'createdAt': FieldValue.serverTimestamp(),
       'providerIds': user.providerData.map((e) => e.providerId).toList(),
-      'phone': FieldValue.delete(),
+      'lastSignInAt': FieldValue.serverTimestamp(),
     };
 
     if (normalizedUsername != null && normalizedUsername.isNotEmpty) {
@@ -130,10 +129,20 @@ class Auth {
       payload['phone_num'] = normalizedPhone;
     }
 
-    await _firestore
-        .collection('users')
-        .doc(user.uid)
-        .set(payload, SetOptions(merge: true));
+    final ref = _firestore.collection('users').doc(user.uid);
+
+    // `createdAt` is written once, on first sight of this uid, and never
+    // again. SetOptions(merge:true) merges at field granularity, so listing
+    // it unconditionally -- as this did -- replaced it on every sign-in and
+    // made account age unrecoverable. The transaction is what makes "only if
+    // absent" safe against two devices signing in at once.
+    await _firestore.runTransaction((tx) async {
+      final snapshot = await tx.get(ref);
+      if (!snapshot.exists || snapshot.data()?['createdAt'] == null) {
+        payload['createdAt'] = FieldValue.serverTimestamp();
+      }
+      tx.set(ref, payload, SetOptions(merge: true));
+    });
   }
 
   Future<void> _ensureGoogleInitialized() {

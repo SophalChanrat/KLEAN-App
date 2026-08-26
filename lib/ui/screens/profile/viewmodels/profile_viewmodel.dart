@@ -213,7 +213,6 @@ class ProfileViewModel extends ChangeNotifier {
         'providerIds': firebaseUser.providerData
             .map((e) => e.providerId)
             .toList(),
-        'phone': FieldValue.delete(),
       };
 
       if (nextName != null && nextName.isNotEmpty) {
