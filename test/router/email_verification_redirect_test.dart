@@ -29,8 +29,10 @@ GoRouterState _stateWith(Object? extra) => GoRouterState(
 void main() {
   group('emailVerificationRedirect', () {
     test('allows the route when a usable email is passed', () {
-      expect(_stateWith('someone@example.com').let(emailVerificationRedirect),
-          isNull);
+      expect(
+        _stateWith('someone@example.com').let(emailVerificationRedirect),
+        isNull,
+      );
     });
 
     test('sends the user to login when no extra is passed', () {
@@ -46,8 +48,12 @@ void main() {
       // guard, the builder did `state.extra as String`, which threw a
       // TypeError inside the route builder that the app could not catch.
       expect(_stateWith(42).let(emailVerificationRedirect), AppRouter.login);
-      expect(_stateWith(<String, dynamic>{'email': 'a@b.com'})
-          .let(emailVerificationRedirect), AppRouter.login);
+      expect(
+        _stateWith(<String, dynamic>{
+          'email': 'a@b.com',
+        }).let(emailVerificationRedirect),
+        AppRouter.login,
+      );
     });
   });
 
