@@ -1,7 +1,12 @@
 class AppRouter {
   AppRouter._();
 
+  /// Splash. Decides where to send the user once Firebase has restored any
+  /// persisted session -- see SplashScreen._resolveDestination.
   static const String start = '/';
+
+  /// Onboarding carousel, shown when nobody is signed in.
+  static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String signup = '/signup';
   static const String home = '/home';

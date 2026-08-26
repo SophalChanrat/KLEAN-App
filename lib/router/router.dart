@@ -21,11 +21,17 @@ import 'package:klean_app/ui/screens/review/review_screen.dart';
 import 'package:klean_app/ui/screens/special_offers/special_offers_screen.dart';
 import 'package:klean_app/ui/screens/user_preferences/user_preferences_intro_screen.dart';
 
+import '../ui/screens/splashScreen/splash_screen.dart';
+
 final GoRouter router = GoRouter(
   initialLocation: AppRouter.start,
   routes: [
     GoRoute(
       path: AppRouter.start,
+      builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: AppRouter.onboarding,
       builder: (context, state) => const StartScreen(),
     ),
     GoRoute(path: AppRouter.login, builder: (context, state) => const Login()),
@@ -204,3 +210,5 @@ final GoRouter router = GoRouter(
     ),
   ],
 );
+
+
