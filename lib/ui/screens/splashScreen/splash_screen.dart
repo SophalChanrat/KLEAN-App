@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../constants/app_assets.dart';
 import '../../../router/app_router.dart';
 
-
 const Duration _minimumSplashDuration = Duration(seconds: 2);
 
 /// Where this launch should land, plus anything that route needs passed as
@@ -50,7 +49,6 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<_Destination> _resolveDestination() async {
     final User? user;
     try {
-
       user = await FirebaseAuth.instance.authStateChanges().first.timeout(
         const Duration(seconds: 10),
       );

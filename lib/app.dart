@@ -5,7 +5,6 @@ import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:provider/provider.dart';
 
-
 class KleanApp extends StatelessWidget {
   const KleanApp({super.key});
 

@@ -1,139 +1,85 @@
-import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
+import 'package:klean_app/core/config/api_config.dart';
+import 'package:klean_app/core/errors/app_exception.dart';
+import 'package:klean_app/core/logging/app_log.dart';
+import 'package:klean_app/core/network/api_client.dart';
 import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/models/user_preference.dart';
 
 /// Service for restaurant recommendations and user preferences.
 class RecommendationService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  RecommendationService({ApiClient? client, FirebaseFirestore? firestore})
+    : _client = client ?? ApiClient(),
+      _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final ApiClient _client;
+  final FirebaseFirestore _firestore;
+
   static const String _userPreferenceDocId = 'profile';
   static const String _embeddedPreferenceField = 'userPreference';
 
   bool _userPreferenceSubcollectionBlocked = false;
   bool _legacyUserPreferenceSubcollectionBlocked = false;
 
-  static const String _defaultBaseUrl =
-      'https://us-central1-klean-ba62e.cloudfunctions.net/api';
-
-  static String _normalizePath(String base, String suffix) {
-    final normalizedBase = base.endsWith('/')
-        ? base.substring(0, base.length - 1)
-        : base;
-    final normalizedSuffix = suffix.startsWith('/') ? suffix : '/$suffix';
-    return '$normalizedBase$normalizedSuffix';
-  }
-
-  static String _expandEnvTemplate(String? value) {
-    if (value == null) return '';
-    final apiBase = (dotenv.env['API_BASE_URL'] ?? '').trim();
-    return value.replaceAll(r'${API_BASE_URL}', apiBase);
-  }
-
-  static String get _apiBaseUrl {
-    final envBase = (dotenv.env['API_BASE_URL'] ?? '').trim();
-    if (envBase.isNotEmpty) return envBase;
-    return _defaultBaseUrl;
-  }
-
-  static String get _recommendationsEndpoint {
-    final explicit = _expandEnvTemplate(
-      dotenv.env['RECOMMENDATIONS_ENDPOINT'],
-    ).trim();
-    if (explicit.isNotEmpty) return explicit;
-    return _normalizePath(_apiBaseUrl, '/recommendations');
-  }
-
-  static String get _recommendationsNearbyEndpoint {
-    final explicit = _expandEnvTemplate(
-      dotenv.env['RECOMMENDATIONS_NEARBY_ENDPOINT'],
-    ).trim();
-    if (explicit.isNotEmpty) return explicit;
-    return _normalizePath(_apiBaseUrl, '/recommendations/nearby');
-  }
-
-  static String get _recommendationsTopRatedEndpoint {
-    final explicit = _expandEnvTemplate(
-      dotenv.env['RECOMMENDATIONS_TOP_RATED_ENDPOINT'],
-    ).trim();
-    if (explicit.isNotEmpty) return explicit;
-    return _normalizePath(_apiBaseUrl, '/recommendations/top-rated');
-  }
-
-  /// Get personalized recommendations from backend.
+  /// Scores restaurants on-device against the user's saved preferences.
+  ///
+  /// The `/recommendations` backend endpoint is deliberately not called — it
+  /// was bypassed before this migration and re-enabling it is a separate
+  /// change that needs the backend verified first. The parameters this honours
+  /// are the only ones it accepts; the previous signature also took minRating,
+  /// cuisine, ambience and priceTier and silently discarded all four.
   Future<List<Map<String, dynamic>>> getRecommendations({
     required String userId,
     double? latitude,
     double? longitude,
     int limit = 10,
-    double? minRating,
-    String? cuisine,
-    String? ambience,
-    String? priceTier,
-  }) async {
-    // Force local matching to bypass backend endpoint issues
-    return _getLocalRecommendations(userId, latitude, longitude, limit);
-  }
+  }) => _getLocalRecommendations(userId, latitude, longitude, limit);
 
-  /// Get nearby restaurants from backend.
   Future<List<Map<String, dynamic>>> getNearbyRestaurants({
     required double latitude,
     required double longitude,
     double maxDistance = 5,
     int limit = 20,
   }) async {
-    final queryParams = {
-      'lat': latitude.toString(),
-      'lng': longitude.toString(),
-      'maxDistance': maxDistance.toString(),
-      'limit': limit.toString(),
-    };
-
-    final uri = Uri.parse(
-      _recommendationsNearbyEndpoint,
-    ).replace(queryParameters: queryParams);
-
     try {
-      final response = await http.get(uri);
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return List<Map<String, dynamic>>.from(data['data'] ?? []);
-      }
-
-      throw Exception('Failed to get nearby restaurants: ${response.body}');
-    } catch (_) {
+      final data = await _client.getJson(
+        ApiConfig.nearbyPath,
+        queryParameters: {
+          'lat': latitude,
+          'lng': longitude,
+          'maxDistance': maxDistance,
+          'limit': limit,
+        },
+      );
+      return _asRows(data['data']);
+    } on AppException catch (e) {
+      AppLog.d('nearby endpoint unavailable, scoring locally', e);
       return _getNearbyLocal(latitude, longitude, maxDistance, limit);
     }
   }
 
-  /// Get top-rated restaurants from backend.
   Future<List<Map<String, dynamic>>> getTopRatedRestaurants({
     int limit = 10,
     double minRating = 4.0,
   }) async {
-    final queryParams = {
-      'limit': limit.toString(),
-      'minRating': minRating.toString(),
-    };
-
-    final uri = Uri.parse(
-      _recommendationsTopRatedEndpoint,
-    ).replace(queryParameters: queryParams);
-
     try {
-      final response = await http.get(uri);
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return List<Map<String, dynamic>>.from(data['data'] ?? []);
-      }
-
-      throw Exception('Failed to get top-rated restaurants: ${response.body}');
-    } catch (_) {
+      final data = await _client.getJson(
+        ApiConfig.topRatedPath,
+        queryParameters: {'limit': limit, 'minRating': minRating},
+      );
+      return _asRows(data['data']);
+    } on AppException catch (e) {
+      AppLog.d('top-rated endpoint unavailable, scoring locally', e);
       return _getTopRatedLocal(limit, minRating);
     }
+  }
+
+  static List<Map<String, dynamic>> _asRows(Object? value) {
+    if (value is! List) return const [];
+    return value
+        .whereType<Map>()
+        .map((row) => row.map((k, v) => MapEntry(k.toString(), v)))
+        .toList();
   }
 
   // ============================================
@@ -286,7 +232,7 @@ class RecommendationService {
 
       return UserPreference.fromMap(data, id: userId).copyWith(userId: userId);
     } catch (e) {
-      print('Error getting user preferences: $e');
+      AppLog.w('failed to read user preferences', e);
       return null;
     }
   }
@@ -297,7 +243,7 @@ class RecommendationService {
       final payload = _normalizedPreferencePayload(preference);
       await _setUserPreferenceData(preference.userId, payload);
     } catch (e) {
-      print('Error saving user preferences: $e');
+      AppLog.w('failed to save user preferences', e);
       rethrow;
     }
   }
@@ -319,7 +265,7 @@ class RecommendationService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      print('Error updating user location: $e');
+      AppLog.w('failed to update user location', e);
       rethrow;
     }
   }
@@ -364,7 +310,7 @@ class RecommendationService {
       }
     }
 
-    print('Error deleting user preferences: $lastError');
+    AppLog.w('failed to delete user preferences', lastError);
     throw Exception('Unable to delete user preferences: $lastError');
   }
 
@@ -440,8 +386,11 @@ class RecommendationService {
         }
       }
 
-      // Slightly randomize to avoid identical tie-breaks every time
-      score += (DateTime.now().millisecond % 100) / 1000.0;
+      // Breaks ties without reordering genuinely different scores. Seeded on
+      // the doc id so a given user sees a stable order, not a reshuffle on
+      // every rebuild — DateTime.now().millisecond, used before, was constant
+      // within a loop iteration and so added nothing.
+      score += (doc.id.hashCode.abs() % 100) / 10000.0;
 
       scored.add({...baseMap, 'score': score});
     }

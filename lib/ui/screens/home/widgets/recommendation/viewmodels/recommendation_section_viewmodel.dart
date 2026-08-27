@@ -57,23 +57,13 @@ class RecommendationSectionViewModel extends ChangeNotifier {
     }
 
     try {
-      final pref = await _recommendationService.getUserPreference(user.uid);
-      final cuisines = pref?.preferredCuisines.isNotEmpty == true
-          ? pref!.preferredCuisines.join(',')
-          : null;
-      final ambiences = pref?.preferredAmbience.isNotEmpty == true
-          ? pref!.preferredAmbience.join(',')
-          : null;
-      final priceTier = pref?.budgetTier;
-
+      // Preferences are read inside getRecommendations; fetching them here too
+      // was a second Firestore read whose result was then discarded.
       final items = await _recommendationService.getRecommendations(
         userId: user.uid,
         latitude: coordinate.latitude,
         longitude: coordinate.longitude,
         limit: 50,
-        cuisine: cuisines,
-        ambience: ambiences,
-        priceTier: priceTier,
       );
 
       _restaurants = items

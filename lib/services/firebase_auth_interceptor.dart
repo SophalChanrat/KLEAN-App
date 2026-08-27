@@ -5,15 +5,13 @@ class FirebaseAuthInterceptor extends QueuedInterceptor {
   FirebaseAuthInterceptor({
     required FirebaseAuth firebaseAuth,
     required Dio dio,
-  })  : _firebaseAuth = firebaseAuth,
-        _dio = dio;
+  }) : _firebaseAuth = firebaseAuth,
+       _dio = dio;
 
   final FirebaseAuth _firebaseAuth;
   final Dio _dio;
 
-  Future<String?> _getToken({
-    bool forceRefresh = false,
-  }) async {
+  Future<String?> _getToken({bool forceRefresh = false}) async {
     final user = _firebaseAuth.currentUser;
 
     if (user == null) {
@@ -25,9 +23,9 @@ class FirebaseAuthInterceptor extends QueuedInterceptor {
 
   @override
   Future<void> onRequest(
-      RequestOptions options,
-      RequestInterceptorHandler handler,
-      ) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     try {
       final token = await _getToken();
 
@@ -37,20 +35,15 @@ class FirebaseAuthInterceptor extends QueuedInterceptor {
 
       handler.next(options);
     } catch (e) {
-      handler.reject(
-        DioException(
-          requestOptions: options,
-          error: e,
-        ),
-      );
+      handler.reject(DioException(requestOptions: options, error: e));
     }
   }
 
   @override
   Future<void> onError(
-      DioException err,
-      ErrorInterceptorHandler handler,
-      ) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     if (err.response?.statusCode != 401) {
       return handler.next(err);
     }
@@ -63,9 +56,7 @@ class FirebaseAuthInterceptor extends QueuedInterceptor {
     }
 
     try {
-      final newToken = await _getToken(
-        forceRefresh: true,
-      );
+      final newToken = await _getToken(forceRefresh: true);
 
       if (newToken == null) {
         return handler.next(err);
@@ -73,8 +64,7 @@ class FirebaseAuthInterceptor extends QueuedInterceptor {
 
       request.extra['auth_retry'] = true;
 
-      request.headers['Authorization'] =
-      'Bearer $newToken';
+      request.headers['Authorization'] = 'Bearer $newToken';
 
       final response = await _dio.fetch(request);
 

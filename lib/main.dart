@@ -44,7 +44,6 @@ Future<void> _bootstrap() async {
   await _installErrorHandlers();
 }
 
-
 Future<void> _installErrorHandlers() async {
   // Collecting from debug runs would bury real user crashes under whatever a
   // developer happens to be breaking locally.
