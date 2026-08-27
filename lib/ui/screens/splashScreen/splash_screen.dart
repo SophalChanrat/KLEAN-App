@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../constants/app_assets.dart';
 import '../../../router/app_router.dart';
 
-/// Keeps the logo on screen for at least this long so a fast auth check does
-/// not make it flash. It is a floor, not a fixed wait -- a slow check is still
-/// allowed to take longer.
+
 const Duration _minimumSplashDuration = Duration(seconds: 2);
 
 /// Where this launch should land, plus anything that route needs passed as
@@ -52,8 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<_Destination> _resolveDestination() async {
     final User? user;
     try {
-      // The timeout is a guard against hanging on the splash forever; the
-      // stream normally emits as soon as persistence has been read.
+
       user = await FirebaseAuth.instance.authStateChanges().first.timeout(
         const Duration(seconds: 10),
       );
@@ -85,6 +82,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(AppAssets.splashScreen, fit: BoxFit.contain);
+    return Scaffold(
+      // Set your desired color here
+      backgroundColor: Colors.white,
+    );
   }
 }

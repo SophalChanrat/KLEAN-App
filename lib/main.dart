@@ -44,14 +44,7 @@ Future<void> _bootstrap() async {
   await _installErrorHandlers();
 }
 
-/// Routes uncaught errors to Crashlytics.
-///
-/// Without these, a crash in release left no trace anywhere: there is no
-/// logging backend, and the codebase still has a large number of `catch (_)`
-/// sites that discard failures silently. Two separate hooks are needed --
-/// FlutterError.onError covers errors thrown inside the framework's build,
-/// layout and paint phases; PlatformDispatcher.onError covers everything
-/// else, including uncaught async errors that never reach the framework.
+
 Future<void> _installErrorHandlers() async {
   // Collecting from debug runs would bury real user crashes under whatever a
   // developer happens to be breaking locally.

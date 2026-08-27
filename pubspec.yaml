@@ -53,6 +53,9 @@ dependencies:
   geolocator: ^14.0.2
   shared_preferences: ^2.5.4
   firebase_crashlytics: ^5.3.0
+  flutter_native_splash: ^2.4.7
+  dio: ^5.11.0
+
 
 
 dev_dependencies:
@@ -106,3 +109,37 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_native_splash:
+  # Use color to set the background of your splash screen to a solid color.
+  # Use background_image to set the background of your
+  # splash screen to a png image.  This is useful for gradients. The image will be stretch to the
+  # size of the app. Only one parameter can be used, color and background_image cannot both be set.
+  color: "#ffffff"
+  #background_image: "assets/background.png"
+
+  # Optional parameters are listed below.  To enable a parameter, uncomment the line by removing
+  # the leading # character.
+
+  # The image parameter allows you to specify an image used in the splash screen.  It must be a
+  # png/jpg file and should be sized for 4x pixel density.
+  image: assets/logo/logo.png
+  android_12:
+    # The image parameter sets the splash screen icon image.  If this parameter is not specified,
+    # the app's launcher icon will be used instead.
+    # Please note that the splash screen will be clipped to a circle on the center of the screen.
+    # If we not properly follow Android guideline. Specfically we need to put our logo inside
+    # 160 * 160 diameter circle.     #
+    image: assets/logo/logo.png
+
+    # Splash screen background color.
+    color: "#FFC107"
+
+    # We can disable splash logic generation for any platform by specifying platform name with true/false
+    # for enablement and disablement
+    # platform.
+    web:
+      false
+    #android: true
+    #ios: true
+
