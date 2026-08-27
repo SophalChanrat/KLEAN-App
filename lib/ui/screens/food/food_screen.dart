@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/review.dart' as model;
@@ -84,7 +85,8 @@ class _FoodScreenState extends State<FoodScreen> {
         _reviews = items;
         _foodRating = rating;
       });
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('_fetchFoodReviews failed', e);
       if (!mounted) return;
       setState(() {
         _reviewError = 'Unable to load food reviews.';

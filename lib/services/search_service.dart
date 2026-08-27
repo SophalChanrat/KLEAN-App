@@ -1,4 +1,5 @@
 import 'package:klean_app/data/repository/restuarant_repository.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/models/restaurant.dart';
 
 enum SearchResultType { restaurant, food }
@@ -119,7 +120,8 @@ class SearchService {
         if (cheapest <= budget) {
           filtered.add(restaurant);
         }
-      } catch (_) {
+      } catch (e) {
+        AppLog.d('search source failed, skipping', e);
         // Skip unreadable restaurant menu collections.
       }
     }

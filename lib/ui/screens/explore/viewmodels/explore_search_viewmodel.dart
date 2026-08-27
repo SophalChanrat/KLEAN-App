@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:klean_app/core/logging/app_log.dart';
 
 import 'package:flutter/material.dart';
 import 'package:klean_app/services/budget_service.dart';
@@ -47,7 +48,8 @@ class ExploreSearchViewModel extends ChangeNotifier {
       final value = await _budgetService.getBudget();
       _budget = value;
       budgetController.text = value == null ? '' : _formatBudget(value);
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('loadBudget failed', e);
       _budget = null;
       budgetController.text = '';
     }
@@ -92,7 +94,8 @@ class ExploreSearchViewModel extends ChangeNotifier {
     try {
       await _budgetService.setBudget(parsed);
       return true;
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('setBudgetFromInput failed', e);
       return false;
     }
   }
@@ -108,7 +111,8 @@ class ExploreSearchViewModel extends ChangeNotifier {
     try {
       final values = await _recentSearchService.getRecentSearches();
       _recentSearches = values.take(_maxRecentItems).toList();
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('loadRecentSearches failed', e);
       _recentSearches = const [];
     }
     notifyListeners();
@@ -138,7 +142,8 @@ class ExploreSearchViewModel extends ChangeNotifier {
     try {
       await _recentSearchService.removeRecentSearch(term);
       await loadRecentSearches();
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('removeRecentSearch failed', e);
       // Keep the screen interactive even if persistence fails.
     }
   }
@@ -161,7 +166,8 @@ class ExploreSearchViewModel extends ChangeNotifier {
         maxBudget: _budget,
       );
       _results = matches;
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('runSearch failed', e);
       _results = const [];
     } finally {
       _isSearching = false;
@@ -180,7 +186,8 @@ class ExploreSearchViewModel extends ChangeNotifier {
         normalized,
         maxItems: _maxRecentItems,
       );
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('_recordRecentSearch failed', e);
       // Do not block search UX if persistence fails.
     }
   }

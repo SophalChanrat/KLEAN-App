@@ -1,4 +1,5 @@
 import 'package:geolocator/geolocator.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 
 class UserCoordinate {
   final double latitude;
@@ -36,7 +37,8 @@ class LocationService {
           latitude: position.latitude,
           longitude: position.longitude,
         );
-      } catch (_) {
+      } catch (e) {
+        AppLog.d('getCurrentCoordinate failed', e);
         // If fresh fix fails (slow GPS, timeout), fallback to last known.
       }
 
@@ -49,7 +51,8 @@ class LocationService {
       }
 
       return null;
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('getCurrentCoordinate failed', e);
       return null;
     }
   }

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,7 +47,8 @@ class _SplashScreenState extends State<SplashScreen> {
       user = await FirebaseAuth.instance.authStateChanges().first.timeout(
         const Duration(seconds: 10),
       );
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('_resolveDestination failed', e);
       // Nothing usable to route on; let the user sign in again.
       return AppRouter.onboarding;
     }
@@ -60,7 +62,8 @@ class _SplashScreenState extends State<SplashScreen> {
         await FirebaseAuth.instance.signOut();
         return AppRouter.onboarding;
       }
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('_resolveDestination failed', e);
       // Timed out or some non-auth failure -- same reasoning: keep the session.
     }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/menu.dart';
@@ -62,7 +63,8 @@ class _MenuListScreenState extends State<MenuListScreen> {
         _menus = items;
         _promotions = promotions;
       });
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('_fetchMenus failed', e);
       setState(() {
         _errorMessage = 'Failed to load menu.';
       });

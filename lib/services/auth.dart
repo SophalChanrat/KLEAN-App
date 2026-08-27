@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
@@ -48,7 +49,8 @@ class Auth {
       if (usernameFromUidDoc != null) {
         return usernameFromUidDoc;
       }
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('getCurrentUserName failed', e);
       // Keep fallback behavior resilient when read/rules fail.
     }
 
@@ -100,7 +102,8 @@ class Auth {
           return trimmed;
         }
       }
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('getCurrentUserAvatarUrl failed', e);
       // Keep fallback behavior resilient when read/rules fail.
     }
 

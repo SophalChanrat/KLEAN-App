@@ -144,8 +144,8 @@ class RecommendationService {
           return embedded;
         }
       }
-    } catch (_) {
-      // Continue to compatibility fallback paths.
+    } catch (e) {
+      AppLog.d('embedded preference read failed, trying subcollections', e);
     }
 
     if (!_userPreferenceSubcollectionBlocked) {

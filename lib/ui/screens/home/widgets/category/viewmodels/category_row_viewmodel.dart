@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/models/category.dart';
 
 class CategoryRowViewModel extends ChangeNotifier {
@@ -44,7 +45,8 @@ class CategoryRowViewModel extends ChangeNotifier {
             ),
           )
           .toList();
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('fetchCategories failed', e);
       _errorMessage = 'Unable to load categories.';
     } finally {
       _isLoading = false;

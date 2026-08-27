@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
@@ -178,8 +179,8 @@ class FavouriteViewModel extends ChangeNotifier {
         ..addAll(nextMenuFavIds);
 
       await _refreshRestaurantStats(nextRestaurants);
-    } catch (_) {
-      // Keep local state as-is on read errors.
+    } catch (e, st) {
+      AppLog.w('failed to load favourites', e, st);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -214,7 +215,8 @@ class FavouriteViewModel extends ChangeNotifier {
 
       try {
         await favoritesRef.doc(favoriteId).delete();
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.w('failed to remove favourite, rolling back', e, st);
         _restaurantFavoriteIdByRestaurantId[restaurantId] = favoriteId;
         _favouriteRestaurants.add(restaurant);
         notifyListeners();
@@ -248,7 +250,8 @@ class FavouriteViewModel extends ChangeNotifier {
 
       try {
         await docRef.set(payload);
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.w('failed to add favourite, rolling back', e, st);
         _restaurantFavoriteIdByRestaurantId.remove(restaurantId);
         _favouriteRestaurants.removeWhere((r) => r.uid == restaurantId);
         notifyListeners();
@@ -282,7 +285,8 @@ class FavouriteViewModel extends ChangeNotifier {
 
       try {
         await favoritesRef.doc(favoriteId).delete();
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.w('failed to remove menu favourite, rolling back', e, st);
         _menuFavoriteIdByKey[key] = favoriteId;
         _favouriteMenus.add(menu);
         notifyListeners();
@@ -327,7 +331,8 @@ class FavouriteViewModel extends ChangeNotifier {
 
       try {
         await docRef.set(payload);
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.w('failed to add menu favourite, rolling back', e, st);
         _menuFavoriteIdByKey.remove(key);
         _favouriteMenus.removeWhere((m) => _menuKey(m) == key);
         notifyListeners();
@@ -390,8 +395,8 @@ class FavouriteViewModel extends ChangeNotifier {
           );
           rating = total / reviews.length;
         }
-      } catch (_) {
-        // Keep fallback rating.
+      } catch (e) {
+        AppLog.d('rating recompute failed, keeping fallback', e);
       }
 
       _ratingByRestaurantId[id] = rating.isFinite && rating > 0 ? rating : 0.0;
@@ -410,7 +415,8 @@ class FavouriteViewModel extends ChangeNotifier {
   void dispose() {
     try {
       _authSubscription.cancel();
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('auth subscription already closed', e);
       // Ignore subscription cleanup issues during teardown.
     }
     super.dispose();

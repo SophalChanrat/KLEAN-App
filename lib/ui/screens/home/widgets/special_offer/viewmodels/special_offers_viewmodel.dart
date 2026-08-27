@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/models/special_offer.dart';
@@ -31,7 +32,8 @@ class HomeSpecialOffersViewModel extends ChangeNotifier {
           .take(3)
           .toList();
       _offers = _mapPromotionsToOffers(restaurantPromotions);
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('fetchLatestOffers failed', e);
       _errorMessage = 'Unable to load special offers.';
     } finally {
       _isLoading = false;

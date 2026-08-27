@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:klean_app/core/logging/app_log.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +19,8 @@ class RecentSearchService {
       if (decoded is List) {
         return decoded.map((item) => item.toString()).toList();
       }
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('malformed recent-search backup, ignoring', e);
       // Ignore malformed backup payloads.
     }
     return const [];

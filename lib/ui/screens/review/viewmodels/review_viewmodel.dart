@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/review.dart';
@@ -60,7 +61,8 @@ class ReviewViewModel extends ChangeNotifier {
         restaurantId,
       );
       _reviews = await _hydrateReviewerAvatars(fetchedReviews);
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('fetchReviews failed', e);
       _errorMessage = 'Failed to load reviews. Please try again.';
       _reviews = [];
     } finally {
@@ -107,7 +109,8 @@ class ReviewViewModel extends ChangeNotifier {
         if (avatar != null) {
           avatarByUserId[userId] = avatar;
         }
-      } catch (_) {
+      } catch (e) {
+        AppLog.w('fetchReviews failed', e);
         // Keep review loading resilient when profile lookups fail.
       }
     }

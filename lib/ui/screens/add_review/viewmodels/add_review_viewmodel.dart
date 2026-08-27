@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
@@ -48,7 +49,8 @@ class AddReviewViewModel extends ChangeNotifier {
         user.photoURL,
         await _avatarUrlFromUserDoc(user),
       ]);
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('loadCurrentUserProfile failed', e);
       _reviewerName = 'User';
       _reviewerAvatarUrl = null;
     } finally {
@@ -75,7 +77,8 @@ class AddReviewViewModel extends ChangeNotifier {
         data['image_url']?.toString(),
         data['image']?.toString(),
       ]);
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('_avatarUrlFromUserDoc failed', e);
       return null;
     }
   }

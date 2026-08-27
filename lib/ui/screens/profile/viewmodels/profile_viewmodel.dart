@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:klean_app/data/repository/auth_repository.dart';
 import 'package:klean_app/models/user.dart';
@@ -113,7 +114,8 @@ class ProfileViewModel extends ChangeNotifier {
         avatarUrl: resolvedAvatarUrl,
       );
       _accountBindings = _buildBindings(firebaseUser);
-    } catch (_) {
+    } catch (e, st) {
+      AppLog.w('failed to load profile', e, st);
       _errorMessage = 'Failed to load user profile.';
     } finally {
       _isLoading = false;
@@ -178,7 +180,8 @@ class ProfileViewModel extends ChangeNotifier {
       localAvatarPath = null;
       _errorMessage = _mapAvatarSaveError(error);
       return false;
-    } catch (_) {
+    } catch (e, st) {
+      AppLog.w('avatar upload failed', e, st);
       localAvatarPath = null;
       _errorMessage =
           'We could not update your profile photo right now. Please try again.';
@@ -237,7 +240,8 @@ class ProfileViewModel extends ChangeNotifier {
 
       _errorMessage = null;
       notifyListeners();
-    } catch (_) {
+    } catch (e, st) {
+      AppLog.w('failed to update profile', e, st);
       _errorMessage = 'Failed to update profile.';
       notifyListeners();
     }
@@ -302,7 +306,8 @@ class ProfileViewModel extends ChangeNotifier {
     try {
       final snap = await _firestore.collection('users').doc(uid).get();
       return snap.data();
-    } catch (_) {
+    } on FirebaseException catch (e) {
+      AppLog.w('could not read user document', e);
       return null;
     }
   }

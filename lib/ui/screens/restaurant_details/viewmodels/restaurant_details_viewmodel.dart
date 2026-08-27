@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/menu.dart';
@@ -144,13 +145,15 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
 
       try {
         _menus = await _repository.getMenuByRestaurant(restaurantId);
-      } catch (_) {
+      } catch (e) {
+        AppLog.d('fetchAll failed', e);
         _menus = [];
       }
 
       try {
         _promotions = await _repository.getPromotionsByRestaurant(restaurantId);
-      } catch (_) {
+      } catch (e) {
+        AppLog.d('fetchAll failed', e);
         _promotions = [];
       }
 
@@ -160,7 +163,8 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
         );
         _reviews = await _hydrateReviewerAvatars(fetchedReviews);
         _latestReviews = _pickLatestReviews(_reviews);
-      } catch (_) {
+      } catch (e) {
+        AppLog.d('fetchAll failed', e);
         _reviews = [];
         _latestReviews = [];
       }
@@ -185,7 +189,8 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
           : _restaurant!.distanceTo(coordinate.latitude, coordinate.longitude);
 
       notifyListeners();
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('_loadDistanceInBackground failed', e);
       // Distance remains unavailable if location is slow or denied.
     }
   }
@@ -262,7 +267,8 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
         if (avatar != null) {
           avatarByUserId[userId] = avatar;
         }
-      } catch (_) {
+      } catch (e) {
+        AppLog.d('promotion parse failed, skipping', e);
         // Keep review loading resilient when profile lookups fail.
       }
     }

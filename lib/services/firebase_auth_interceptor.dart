@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 
 class FirebaseAuthInterceptor extends QueuedInterceptor {
   FirebaseAuthInterceptor({
@@ -69,7 +70,8 @@ class FirebaseAuthInterceptor extends QueuedInterceptor {
       final response = await _dio.fetch(request);
 
       handler.resolve(response);
-    } catch (_) {
+    } catch (e) {
+      AppLog.d('token refresh after 401 failed', e);
       handler.next(err);
     }
   }

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:klean_app/models/menu.dart';
 import 'package:klean_app/models/promotion.dart';
@@ -143,15 +144,15 @@ class RestaurantRepository {
 
     try {
       await appendFromCollectionGroup('menu_items');
-    } catch (_) {
-      // Continue to legacy fallback.
+    } catch (e) {
+      AppLog.d('menu_items collection group unavailable', e);
     }
 
     if (limit <= 0 || results.length < limit) {
       try {
         await appendFromCollectionGroup('menus');
-      } catch (_) {
-        // Ignore legacy fallback errors.
+      } catch (e) {
+        AppLog.d('legacy menus collection group unavailable', e);
       }
     }
 
@@ -214,8 +215,8 @@ class RestaurantRepository {
             }),
           );
         }
-      } catch (_) {
-        // Skip malformed/blocked subcollections and continue with others.
+      } on FirebaseException catch (e) {
+        AppLog.w('skipped promotions for a restaurant', e);
       }
     }
 
@@ -259,8 +260,10 @@ class RestaurantRepository {
               )
               .toList();
         }
-      } catch (_) {
-        // Fallback to unordered read below.
+      } on FirebaseException catch (e) {
+        // Usually a missing composite index, which is worth fixing rather
+        // than silently reading unordered forever.
+        AppLog.w('ordered reviews read failed, falling back to unordered', e);
       }
 
       try {
@@ -273,7 +276,8 @@ class RestaurantRepository {
         return raw.docs
             .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
             .toList();
-      } catch (_) {
+      } on FirebaseException catch (e, st) {
+        AppLog.w('reviews read failed; reporting none', e, st);
         return const [];
       }
     }
@@ -286,8 +290,8 @@ class RestaurantRepository {
         if (doc.exists) {
           ids.add(doc.id);
         }
-      } catch (_) {
-        // Keep best-effort IDs.
+      } catch (e) {
+        AppLog.d('restaurant id probe failed', e);
       }
 
       try {
@@ -299,8 +303,8 @@ class RestaurantRepository {
         for (final doc in uidMatches.docs) {
           ids.add(doc.id);
         }
-      } catch (_) {
-        // Keep best-effort IDs.
+      } catch (e) {
+        AppLog.d('restaurant id probe failed', e);
       }
 
       try {
@@ -312,8 +316,8 @@ class RestaurantRepository {
         for (final doc in legacyUidMatches.docs) {
           ids.add(doc.id);
         }
-      } catch (_) {
-        // Keep best-effort IDs.
+      } catch (e) {
+        AppLog.d('restaurant id probe failed', e);
       }
 
       return ids.toList(growable: false);
@@ -431,7 +435,8 @@ class RestaurantRepository {
         return raw.docs
             .map((doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}))
             .toList();
-      } catch (_) {
+      } on FirebaseException catch (e, st) {
+        AppLog.w('reviews read failed; reporting none', e, st);
         return const [];
       }
     }

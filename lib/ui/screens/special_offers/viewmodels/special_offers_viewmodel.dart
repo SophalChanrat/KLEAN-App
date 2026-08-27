@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/models/restaurant.dart';
@@ -221,7 +222,8 @@ class SpecialOffersViewModel extends ChangeNotifier {
         const SpecialOfferTab(label: 'All', filterType: 'all'),
         ...dynamicTabs,
       ];
-    } catch (_) {
+    } catch (e) {
+      AppLog.w('fetchOffers failed', e);
       _errorMessage = 'Unable to load special offers.';
     } finally {
       _isLoading = false;
@@ -257,7 +259,8 @@ class SpecialOffersViewModel extends ChangeNotifier {
             );
             resolved = _sanitizeRating(total / reviews.length);
           }
-        } catch (_) {
+        } catch (e) {
+          AppLog.w('fetchOffers failed', e);
           // Keep fallback if review read fails.
         }
       }
