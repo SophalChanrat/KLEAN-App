@@ -8,14 +8,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:klean_app/data/repository/auth_repository.dart';
 import 'package:klean_app/models/user.dart';
 import 'package:klean_app/models/user_profile.dart';
-import 'package:klean_app/services/auth.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   final ImagePicker _picker;
   final auth.FirebaseAuth _firebaseAuth;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
-  final Auth _authService;
   final AuthRepository _authRepository;
 
   ProfileViewModel({
@@ -23,13 +21,11 @@ class ProfileViewModel extends ChangeNotifier {
     auth.FirebaseAuth? firebaseAuth,
     FirebaseFirestore? firestore,
     FirebaseStorage? storage,
-    Auth? authService,
     AuthRepository? authRepository,
   }) : _picker = picker ?? ImagePicker(),
        _firebaseAuth = firebaseAuth ?? auth.FirebaseAuth.instance,
        _firestore = firestore ?? FirebaseFirestore.instance,
        _storage = storage ?? FirebaseStorage.instance,
-       _authService = authService ?? Auth(),
        _authRepository = authRepository ?? AuthRepository() {
     loadProfile();
   }
@@ -315,7 +311,7 @@ class ProfileViewModel extends ChangeNotifier {
     auth.User firebaseUser,
     Map<String, dynamic>? userData,
   ) async {
-    final fromAuthService = (await _authService.getCurrentUserName()).trim();
+    final fromAuthService = (await _authRepository.currentUserName()).trim();
     if (fromAuthService.isNotEmpty && fromAuthService != 'Guest') {
       return fromAuthService;
     }

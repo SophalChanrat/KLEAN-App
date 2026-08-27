@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/services/chatbot.dart';
-import 'package:klean_app/services/auth.dart';
+import 'package:klean_app/data/repository/auth_repository.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +18,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final ChatbotService _chatbotService = ChatbotService();
-  final Auth _auth = Auth();
+  final AuthRepository _auth = AuthRepository();
 
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;

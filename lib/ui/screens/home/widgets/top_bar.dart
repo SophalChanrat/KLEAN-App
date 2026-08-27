@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/services/auth.dart';
+import 'package:klean_app/data/repository/auth_repository.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
-  static final Auth _auth = Auth();
+  static final AuthRepository _auth = AuthRepository();
 
   String _greetingForName(String name) {
     final normalized = name.trim();
@@ -42,7 +42,7 @@ class TopBar extends StatelessWidget {
         Row(
           children: [
             FutureBuilder<String?>(
-              future: _auth.getCurrentUserAvatarUrl(),
+              future: _auth.currentUserAvatarUrl(),
               builder: (context, snapshot) {
                 final imageProvider = _avatarProvider(snapshot.data);
                 return CircleAvatar(
@@ -56,7 +56,7 @@ class TopBar extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             FutureBuilder<String>(
-              future: _auth.getCurrentUserName(),
+              future: _auth.currentUserName(),
               builder: (context, snapshot) {
                 final greeting = _greetingForName(snapshot.data ?? '');
                 return Text(greeting, style: KleanTextStyles.body);

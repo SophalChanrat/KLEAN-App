@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
-import 'package:klean_app/services/auth.dart';
+import 'package:klean_app/data/repository/auth_repository.dart';
 
 class AddReviewViewModel extends ChangeNotifier {
   final RestaurantRepository _repository;
-  final Auth _authService;
+  final AuthRepository _authService;
   final FirebaseFirestore _firestore;
 
   bool _isSubmitting = false;
@@ -21,10 +21,12 @@ class AddReviewViewModel extends ChangeNotifier {
   String get reviewerName => _reviewerName;
   String? get reviewerAvatarUrl => _reviewerAvatarUrl;
 
-  AddReviewViewModel({RestaurantRepository? repository})
-    : _repository = repository ?? RestaurantRepository(),
-      _authService = Auth(),
-      _firestore = FirebaseFirestore.instance;
+  AddReviewViewModel({
+    RestaurantRepository? repository,
+    AuthRepository? authRepository,
+  }) : _repository = repository ?? RestaurantRepository(),
+       _authService = authRepository ?? AuthRepository(),
+       _firestore = FirebaseFirestore.instance;
 
   Future<void> loadCurrentUserProfile() async {
     _isLoadingReviewer = true;
@@ -39,7 +41,7 @@ class AddReviewViewModel extends ChangeNotifier {
         return;
       }
 
-      final resolvedName = await _authService.getCurrentUserName();
+      final resolvedName = await _authService.currentUserName();
       _reviewerName = resolvedName.trim().isEmpty ? 'User' : resolvedName;
 
       _reviewerAvatarUrl = _firstNonEmptyString([
