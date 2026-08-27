@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:klean_app/models/special_offer.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offer_card.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/viewmodels/special_offers_viewmodel.dart';
@@ -19,7 +20,7 @@ class _SpecialOffersSectionState extends State<SpecialOffersSection> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => SpecialOffersViewModel(),
+      create: (_) => HomeSpecialOffersViewModel(),
       child: const _SpecialOffersContent(),
     );
   }
@@ -49,7 +50,10 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
         return;
       }
 
-      final offersLength = context.read<SpecialOffersViewModel>().offers.length;
+      final offersLength = context
+          .read<HomeSpecialOffersViewModel>()
+          .offers
+          .length;
       if (offersLength <= 1) {
         return;
       }
@@ -72,7 +76,7 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SpecialOffersViewModel>(
+    return Consumer<HomeSpecialOffersViewModel>(
       builder: (context, vm, _) {
         final offers = vm.offers.take(3).toList();
 
@@ -137,8 +141,8 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
 
   Widget _buildBody(
     BuildContext context,
-    SpecialOffersViewModel vm,
-    List<SpecialOfferItem> offers,
+    HomeSpecialOffersViewModel vm,
+    List<SpecialOffer> offers,
   ) {
     if (vm.isLoading) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));

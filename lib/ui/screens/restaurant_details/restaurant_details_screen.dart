@@ -8,7 +8,6 @@ import 'package:klean_app/ui/screens/restaurant_details/widgets/offer.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/restaurant_details_tile.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 import 'package:klean_app/ui/theme/theme.dart';
-import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:klean_app/ui/widgets/dialogs/location_permission_dialog.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';

@@ -1,34 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/models/special_offer.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
-class SpecialOfferItem {
-  final String title;
-  final String subtitle;
-  final String price;
-  final String details;
-  final String? imageUrl;
-  final List<Color> gradient;
-  final Color badgeColor;
-  final Color imageTint;
-  final String? restaurantId;
-  final String? menuItemId;
+/// Card palettes, cycled by SpecialOffer.paletteIndex.
+class _OfferPalette {
+  const _OfferPalette(this.gradient, this.badge, this.imageTint);
 
-  const SpecialOfferItem({
-    required this.title,
-    required this.subtitle,
-    required this.price,
-    required this.details,
-    this.imageUrl,
-    required this.gradient,
-    required this.badgeColor,
-    required this.imageTint,
-    this.restaurantId,
-    this.menuItemId,
-  });
+  final List<Color> gradient;
+  final Color badge;
+  final Color imageTint;
+
+  static const List<_OfferPalette> values = [
+    _OfferPalette(
+      [Color(0xFFFFD89B), Color(0xFFFF9A3C)],
+      Color(0xFFF57C00),
+      Color(0xFFFFC78A),
+    ),
+    _OfferPalette(
+      [Color(0xFFFFE7C6), Color(0xFFFFB04C)],
+      Color(0xFFF39C12),
+      Color(0xFFFFD8A4),
+    ),
+    _OfferPalette(
+      [Color(0xFFFFD5C2), Color(0xFFFF7B54)],
+      Color(0xFFF05A28),
+      Color(0xFFFFB59D),
+    ),
+  ];
+
+  static _OfferPalette forIndex(int index) =>
+      values[index.abs() % values.length];
 }
 
 class SpecialOfferCard extends StatelessWidget {
-  final SpecialOfferItem offer;
+  final SpecialOffer offer;
 
   const SpecialOfferCard({super.key, required this.offer});
 
@@ -36,6 +41,7 @@ class SpecialOfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage =
         offer.imageUrl != null && offer.imageUrl!.trim().isNotEmpty;
+    final palette = _OfferPalette.forIndex(offer.paletteIndex);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
@@ -49,7 +55,7 @@ class SpecialOfferCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: offer.gradient,
+                        colors: palette.gradient,
                       ),
                     ),
                   ),
@@ -104,7 +110,7 @@ class SpecialOfferCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: offer.badgeColor,
+                color: palette.badge,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(

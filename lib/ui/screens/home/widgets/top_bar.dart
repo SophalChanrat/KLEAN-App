@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/services/auth.dart';
-import 'package:klean_app/ui/screens/login_signup/login.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
   static final Auth _auth = Auth();
-
-  void _handleLogout(BuildContext context) {
-    _auth.signOut();
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (ctx) => Login()));
-  }
 
   String _greetingForName(String name) {
     final normalized = name.trim();

@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../constants/app_assets.dart';
 import '../../../router/app_router.dart';
 
 const Duration _minimumSplashDuration = Duration(seconds: 2);

@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:klean_app/models/category.dart';
 import 'package:klean_app/models/menu.dart';
 import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/models/restaurant.dart';
@@ -29,46 +28,6 @@ class RestaurantRepository {
     final doc = await _firestore.collection('restaurants').doc(id).get();
     if (!doc.exists) return null;
     return Restaurant.fromMap({...doc.data()!, 'uid': doc.id});
-  }
-
-  /// Stream of all restaurants (real-time updates).
-  Stream<List<Restaurant>> streamRestaurants() {
-    return _firestore
-        .collection('restaurants')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Restaurant.fromMap({...doc.data(), 'uid': doc.id}))
-              .toList(),
-        );
-  }
-
-  /// Fetch available categories from restaurant documents.
-  ///
-  /// We intentionally derive categories from live restaurant data so tapping a
-  /// category always leads to a real, non-empty filter (when data exists).
-  Future<List<Category>> getCategories() async {
-    final snapshot = await _firestore.collection('restaurants').get();
-
-    final Map<String, String> normalizedNameByLower = {};
-    for (final doc in snapshot.docs) {
-      final raw = doc.data();
-      final categoryName = _asString(raw['category'] ?? raw['cuisineType']);
-      if (categoryName == null) continue;
-
-      final normalized = categoryName.trim();
-      if (normalized.isEmpty) continue;
-
-      normalizedNameByLower.putIfAbsent(
-        normalized.toLowerCase(),
-        () => normalized,
-      );
-    }
-
-    final sortedNames = normalizedNameByLower.values.toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-
-    return sortedNames.map((name) => Category(name: name)).toList();
   }
 
   Future<List<Restaurant>> getRestaurantsByCategory(String category) async {
@@ -145,7 +104,7 @@ class RestaurantRepository {
 
     final results = <Menu>[];
 
-    Future<void> _appendFromCollectionGroup(String collectionName) async {
+    Future<void> appendFromCollectionGroup(String collectionName) async {
       final snapshot = await _firestore.collectionGroup(collectionName).get();
       for (final doc in snapshot.docs) {
         final data = doc.data();
@@ -183,14 +142,14 @@ class RestaurantRepository {
     }
 
     try {
-      await _appendFromCollectionGroup('menu_items');
+      await appendFromCollectionGroup('menu_items');
     } catch (_) {
       // Continue to legacy fallback.
     }
 
     if (limit <= 0 || results.length < limit) {
       try {
-        await _appendFromCollectionGroup('menus');
+        await appendFromCollectionGroup('menus');
       } catch (_) {
         // Ignore legacy fallback errors.
       }
@@ -208,20 +167,6 @@ class RestaurantRepository {
     }
 
     return merged.take(limit).toList();
-  }
-
-  /// Stream menu items for a given restaurant (real-time updates).
-  Stream<List<Menu>> streamMenuByRestaurant(String restaurantId) {
-    return _firestore
-        .collection('restaurants')
-        .doc(restaurantId)
-        .collection('menu_items')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Menu.fromMap({...doc.data(), 'menu_id': doc.id}))
-              .toList(),
-        );
   }
 
   // ── Promotions ────────────────────────────────────────────────────────────
@@ -387,23 +332,6 @@ class RestaurantRepository {
     return const [];
   }
 
-  /// Stream reviews for a given restaurant (real-time updates).
-  Stream<List<Review>> streamReviewsByRestaurant(String restaurantId) {
-    return _firestore
-        .collection('restaurants')
-        .doc(restaurantId)
-        .collection('reviews')
-        .orderBy('rating', descending: true)
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map(
-                (doc) => Review.fromMap({...doc.data(), 'review_id': doc.id}),
-              )
-              .toList(),
-        );
-  }
-
   /// Add a new review for a given restaurant.
   Future<void> addReview({
     required String restaurantId,
@@ -473,7 +401,7 @@ class RestaurantRepository {
     required String restaurantId,
     required String menuId,
   }) async {
-    Future<List<Review>> _readFromCollection(String menuCollection) async {
+    Future<List<Review>> readFromCollection(String menuCollection) async {
       try {
         final ordered = await _firestore
             .collection('restaurants')
@@ -508,10 +436,10 @@ class RestaurantRepository {
       }
     }
 
-    final menuItemsReviews = await _readFromCollection('menu_items');
+    final menuItemsReviews = await readFromCollection('menu_items');
     if (menuItemsReviews.isNotEmpty) return menuItemsReviews;
 
-    final legacyMenuReviews = await _readFromCollection('menus');
+    final legacyMenuReviews = await readFromCollection('menus');
     if (legacyMenuReviews.isNotEmpty) return legacyMenuReviews;
 
     return const [];
@@ -548,7 +476,7 @@ class RestaurantRepository {
       _asString(user.photoURL),
     ]);
 
-    Future<DocumentReference<Map<String, dynamic>>> _resolveMenuRef() async {
+    Future<DocumentReference<Map<String, dynamic>>> resolveMenuRef() async {
       final menuItemsRef = _firestore
           .collection('restaurants')
           .doc(restaurantId)
@@ -571,7 +499,7 @@ class RestaurantRepository {
       return menuItemsRef;
     }
 
-    final menuRef = await _resolveMenuRef();
+    final menuRef = await resolveMenuRef();
     final reviewRef = menuRef.collection('reviews').doc();
 
     final payload = <String, dynamic>{

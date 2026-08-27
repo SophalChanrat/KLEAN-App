@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/promotion.dart';
-import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offer_card.dart';
+import 'package:klean_app/models/special_offer.dart';
 
-class SpecialOffersViewModel extends ChangeNotifier {
+class HomeSpecialOffersViewModel extends ChangeNotifier {
   final RestaurantRepository _repository;
 
-  SpecialOffersViewModel({RestaurantRepository? repository})
+  HomeSpecialOffersViewModel({RestaurantRepository? repository})
     : _repository = repository ?? RestaurantRepository() {
     fetchLatestOffers();
   }
 
-  List<SpecialOfferItem> _offers = [];
+  List<SpecialOffer> _offers = [];
   bool _isLoading = true;
   String? _errorMessage;
 
-  List<SpecialOfferItem> get offers => _offers;
+  List<SpecialOffer> get offers => _offers;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
@@ -39,25 +39,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
     }
   }
 
-  List<SpecialOfferItem> _mapPromotionsToOffers(List<Promotion> promotions) {
-    final gradients = <List<Color>>[
-      const [Color(0xFFFFD89B), Color(0xFFFF9A3C)],
-      const [Color(0xFFFFE7C6), Color(0xFFFFB04C)],
-      const [Color(0xFFFFD5C2), Color(0xFFFF7B54)],
-    ];
-
-    final badgeColors = <Color>[
-      const Color(0xFFF57C00),
-      const Color(0xFFF39C12),
-      const Color(0xFFF05A28),
-    ];
-
-    final imageTints = <Color>[
-      const Color(0xFFFFC78A),
-      const Color(0xFFFFD8A4),
-      const Color(0xFFFFB59D),
-    ];
-
+  List<SpecialOffer> _mapPromotionsToOffers(List<Promotion> promotions) {
     return promotions.asMap().entries.map((entry) {
       final index = entry.key;
       final promotion = entry.value;
@@ -100,15 +82,13 @@ class SpecialOffersViewModel extends ChangeNotifier {
           ? discountBadge
           : 'Offer';
 
-      return SpecialOfferItem(
+      return SpecialOffer(
         title: safeTitle,
         subtitle: 'Limited time promotion',
         price: priceBadge,
         details: safeDescription,
         imageUrl: promotion.restaurantImageUrl,
-        gradient: gradients[index % gradients.length],
-        badgeColor: badgeColors[index % badgeColors.length],
-        imageTint: imageTints[index % imageTints.length],
+        paletteIndex: index,
         restaurantId: promotion.restaurantId,
         menuItemId: promotion.menuItemId,
       );
