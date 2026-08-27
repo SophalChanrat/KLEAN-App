@@ -1386,6 +1386,72 @@ Do it before there are users, not after.
 
 ---
 
+## Phase 2 Status — COMPLETE (branch `chore/phase-1-critical`)
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| ✅ 9 | **C-5** Central redirect + refreshListenable + errorBuilder | ✅ Done | tri-state `AuthStatus`, pure `routeGuard`, 8 tests |
+| ✅ 10 | **H-4** `StatefulShellRoute.indexedStack`, nav bar once | ✅ Done | tab state now survives switching |
+| ✅ 11 | **H-7** Shared API client | ✅ Done | built on **Dio**, not `http` — see note |
+| ✅ 12 | Collapse auth service/repository duplication | ✅ Done | `services/auth.dart` has exactly one importer |
+| ✅ 13 | **H-5** Replace silent `catch (_)` | ✅ Done | 57 → **0** |
+| ✅ 14 | **M-2** Dead code | ✅ Done | ~60 lines; streams deleted, not adopted |
+| ✅ 15 | **M-3** Duplicate ViewModel name | ✅ Done | + `SpecialOfferItem` → `lib/models/` |
+| ✅ 16 | **H-2** Make `getRecommendations` honest | ✅ Done | bypass left in place deliberately |
+| ✅ 16b | **M-18** Extract the two missing ViewModels | ✅ Done | no screen touches Firebase but splash |
+| — | **M-11** String-matched navigation | ✅ Done | fell out of C-5 |
+| — | **L-9** Underscore-prefixed locals | ✅ Done | |
+
+**Verified:** `flutter analyze` 66 → 56; `dart format` clean; `flutter test` 8 passing
+(was 5); `flutter build apk --release` succeeds.
+
+### Deviations from the plan, and why
+
+- **H-7 is Dio, not `package:http`.** The roadmap assumed an `http`-based client.
+  A `FirebaseAuthInterceptor` and a `dio` dependency arrived in the working tree
+  before this phase started, so the client was built around them instead and
+  `package:http` was removed. The interceptor's 401-refresh-and-retry is now
+  app-wide rather than unused.
+- **`signInWithEmailAndPassword` no longer signs unverified users out.** It had to
+  change for C-5 to be coherent, and it fixes a standing bug: after that sign-out
+  there was no `currentUser`, so `resendEmailVerification` and
+  `refreshAndCheckEmailVerified` — the verification screen's only two actions —
+  could not work when reached from login.
+- **`_refreshRestaurantStats` is still present** (`TODO(C-1)`). The rating trigger
+  is not deployed yet, so removing it would swap a correct rating for a stale one.
+
+---
+
+### New findings raised during Phase 2
+
+#### M-20 — Unverified accounts hold valid ID tokens and can write reviews
+
+**Severity** Medium–High | **Location** `firestore.rules:43,56` | **Effort** S
+
+Now that unverified users stay signed in (see above), they hold a valid Firebase ID
+token. `firestore.rules` gates review creation on `request.auth != null` alone, so an
+unverified account can create reviews through the API even though `routeGuard` confines
+the UI to the verification screen. **The UI is not the security boundary.**
+
+```
+// firestore.rules — add to each review `create`
+allow create: if request.auth != null
+  && request.auth.token.email_verified == true;
+```
+
+Deliberately not fixed in Phase 2: it is a rules change with its own deploy path, and
+it should land together with the C-1 trigger.
+
+#### M-21 — Two screens still construct repositories directly
+
+**Severity** Low–Medium | **Location** `menu_list_screen.dart:29`, `food_screen.dart:40` | **Effort** S
+
+`final RestaurantRepository _repository = RestaurantRepository();` inside `State`. Same
+class as M-18 but outside that finding's scope, so left for a follow-up rather than
+silently widening the phase.
+
+---
+
 ## Refactoring Roadmap
 
 Sequenced so each phase unblocks the next. Estimates assume one engineer.
