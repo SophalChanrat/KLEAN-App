@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/services/chatbot.dart';
-import 'package:klean_app/data/repository/auth_repository.dart';
+import 'package:klean_app/ui/screens/chatbot/viewmodels/chatbot_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:provider/provider.dart';
+
 import 'widgets/widgets.dart';
 
-class ChatbotScreen extends StatefulWidget {
+class ChatbotScreen extends StatelessWidget {
   const ChatbotScreen({super.key});
 
   @override
-  State<ChatbotScreen> createState() => _ChatbotScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => ChatbotViewModel()..init(),
+      child: const _ChatbotView(),
+    );
+  }
 }
 
-class _ChatbotScreenState extends State<ChatbotScreen> {
+class _ChatbotView extends StatefulWidget {
+  const _ChatbotView();
+
+  @override
+  State<_ChatbotView> createState() => _ChatbotViewState();
+}
+
+class _ChatbotViewState extends State<_ChatbotView> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final ChatbotService _chatbotService = ChatbotService();
-  final AuthRepository _auth = AuthRepository();
-
-  final List<ChatMessage> _messages = [];
-  bool _isLoading = false;
-  bool _isConnected = true;
-  String _userName = 'User';
-  String? _userId;
+  bool _warnedOffline = false;
 
   static const List<String> _quickActions = [
     'How to Book',
@@ -29,51 +35,6 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     'Nearest Restaurant',
     'Budget Restaurant',
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _initialize();
-  }
-
-  Future<void> _initialize() async {
-    _loadUserInfo();
-    await _checkConnection();
-  }
-
-  void _loadUserInfo() {
-    final user = _auth.currentUser;
-    if (user != null) {
-      setState(() {
-        _userName = user.displayName ?? user.email?.split('@').first ?? 'User';
-        _userId = user.uid;
-      });
-    }
-  }
-
-  Future<void> _checkConnection() async {
-    final isConnected = await _chatbotService.healthCheck();
-    if (mounted) {
-      setState(() {
-        _isConnected = isConnected;
-      });
-
-      if (!isConnected) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('⚠️ Chatbot server is not reachable'),
-            backgroundColor: Colors.orange,
-            duration: const Duration(seconds: 4),
-            action: SnackBarAction(
-              label: 'Retry',
-              textColor: Colors.white,
-              onPressed: _checkConnection,
-            ),
-          ),
-        );
-      }
-    }
-  }
 
   @override
   void dispose() {
@@ -84,110 +45,101 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
+      if (!_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     });
   }
 
-  Future<void> _sendMessage(String message) async {
-    if (message.trim().isEmpty) return;
-
-    final userMessage = ChatMessage(content: message.trim(), isUser: true);
-
-    setState(() {
-      _messages.add(userMessage);
-      _isLoading = true;
-    });
-
+  Future<void> _send(String message) async {
     _messageController.clear();
     _scrollToBottom();
-
-    try {
-      final response = await _chatbotService.sendMessage(
-        message.trim(),
-        userId: _userId,
-      );
-
-      setState(() {
-        _messages.add(ChatMessage(content: response, isUser: false));
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _messages.add(
-          ChatMessage(
-            content:
-                'Sorry, I couldn\'t connect to the server. Please check your internet connection and try again.',
-            isUser: false,
-          ),
-        );
-        _isLoading = false;
-      });
-    }
-
+    await context.read<ChatbotViewModel>().send(message);
     _scrollToBottom();
+  }
+
+  void _showOfflineBanner(ChatbotViewModel vm) {
+    if (_warnedOffline || vm.isBackendReachable) return;
+    _warnedOffline = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Chatbot server is not reachable'),
+          backgroundColor: Colors.orange,
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: 'Retry',
+            textColor: Colors.white,
+            onPressed: () {
+              _warnedOffline = false;
+              context.read<ChatbotViewModel>().checkConnection();
+            },
+          ),
+        ),
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: KleanColors.primary,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            const ChatbotHeader(),
+    return Consumer<ChatbotViewModel>(
+      builder: (context, vm, _) {
+        _showOfflineBanner(vm);
 
-            // Chat area
-            Expanded(
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(KleanSpacings.radiusLarge),
-                    topRight: Radius.circular(KleanSpacings.radiusLarge),
+        return Scaffold(
+          backgroundColor: KleanColors.primary,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                const ChatbotHeader(),
+                Expanded(
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(KleanSpacings.radiusLarge),
+                        topRight: Radius.circular(KleanSpacings.radiusLarge),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(KleanSpacings.radiusLarge),
+                        topRight: Radius.circular(KleanSpacings.radiusLarge),
+                      ),
+                      child: vm.hasMessages
+                          ? _buildChatView(vm)
+                          : ChatbotWelcomeView(
+                              userName: vm.userName,
+                              quickActions: _quickActions,
+                              onQuickAction: _send,
+                            ),
+                    ),
                   ),
                 ),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(KleanSpacings.radiusLarge),
-                    topRight: Radius.circular(KleanSpacings.radiusLarge),
-                  ),
-                  child: _messages.isEmpty
-                      ? ChatbotWelcomeView(
-                          userName: _userName,
-                          quickActions: _quickActions,
-                          onQuickAction: _sendMessage,
-                        )
-                      : _buildChatView(),
-                ),
-              ),
+                ChatInputArea(controller: _messageController, onSend: _send),
+              ],
             ),
-
-            // Input area
-            ChatInputArea(controller: _messageController, onSend: _sendMessage),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildChatView() {
+  Widget _buildChatView(ChatbotViewModel vm) {
+    final messages = vm.messages;
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.all(KleanSpacings.m),
-      itemCount: _messages.length + (_isLoading ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == _messages.length && _isLoading) {
-          return const ChatLoadingBubble();
-        }
-        return ChatMessageBubble(message: _messages[index]);
-      },
+      itemCount: messages.length + (vm.isSending ? 1 : 0),
+      itemBuilder: (context, index) => index == messages.length
+          ? const ChatLoadingBubble()
+          : ChatMessageBubble(message: messages[index]),
     );
   }
 }
