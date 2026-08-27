@@ -166,14 +166,10 @@ class Auth {
       return;
     }
 
-    if (!user.emailVerified) {
-      await _auth.signOut();
-      throw FirebaseAuthException(
-        code: 'email-not-verified',
-        message: 'Please verify your email first.',
-      );
-    }
-
+    // An unverified user stays signed in, and the route guard confines them to
+    // the verification screen. Signing them out here (as this used to) left
+    // resendEmailVerification and refreshAndCheckEmailVerified with no
+    // currentUser to work from, so the verification screen could not function.
     await _upsertUserProfile(user);
   }
 

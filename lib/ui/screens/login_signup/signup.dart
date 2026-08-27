@@ -62,10 +62,9 @@ class _SignupViewState extends State<_SignupView> {
     }
 
     if (success) {
-      context.pushReplacement(
-        AppRouter.emailVerification,
-        extra: _emailController.text.trim(),
-      );
+      // No extra: the screen reads the address off the session, and the
+      // route guard would send an unverified user here anyway.
+      context.pushReplacement(AppRouter.emailVerification);
       return;
     }
 

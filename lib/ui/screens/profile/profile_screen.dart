@@ -375,18 +375,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                 ),
-
-                // ── Bottom Nav Bar ───────────────────────────────────────
-                SafeArea(
-                  top: false,
-                  child: KleanNavBar(
-                    items: _navItems,
-                    currentIndex: _navIndex,
-                    onTap: (index) {
-                      context.go(AppRouter.routeForBottomTab(index));
-                    },
-                  ),
-                ),
               ],
             ),
           );

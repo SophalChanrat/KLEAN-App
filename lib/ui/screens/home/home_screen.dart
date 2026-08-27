@@ -6,7 +6,6 @@ import 'package:klean_app/ui/screens/home/widgets/top_bar.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offers_section.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/dialogs/location_permission_dialog.dart';
-import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:klean_app/ui/widgets/inputs/search_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
@@ -114,27 +113,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 );
               },
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: KleanNavBar(
-                items: const [
-                  NavBarItem(icon: Icons.home, label: 'Home'),
-                  NavBarItem(icon: Icons.search, label: 'Search'),
-                  NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-                  NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
-                  NavBarItem(icon: Icons.person, label: 'Profile'),
-                ],
-                currentIndex: 0,
-                onTap: (index) {
-                  context.go(AppRouter.routeForBottomTab(index));
-                },
-              ),
             ),
           ),
         ],

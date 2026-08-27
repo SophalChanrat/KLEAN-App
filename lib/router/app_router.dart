@@ -27,20 +27,4 @@ class AppRouter {
   static const String userPreferences = '/user-preferences';
 
   static String restaurantDetailsById(String id) => '$restaurantDetails/$id';
-
-  static String routeForBottomTab(int index) {
-    switch (index) {
-      case 0:
-        return home;
-      case 1:
-        return explore;
-      case 2:
-        return chatbot;
-      case 3:
-        return favourite;
-      case 4:
-      default:
-        return profile;
-    }
-  }
 }

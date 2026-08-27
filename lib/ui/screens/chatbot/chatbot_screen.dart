@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/services/chatbot.dart';
 import 'package:klean_app/data/repository/auth_repository.dart';
 import 'package:klean_app/ui/theme/theme.dart';
-import 'package:klean_app/ui/widgets/display/nav_bar.dart';
-import 'package:go_router/go_router.dart';
-import 'package:klean_app/router/app_router.dart';
 import 'widgets/widgets.dart';
 
 class ChatbotScreen extends StatefulWidget {
@@ -174,22 +171,6 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
             // Input area
             ChatInputArea(controller: _messageController, onSend: _sendMessage),
-            SafeArea(
-              top: false,
-              child: KleanNavBar(
-                items: const [
-                  NavBarItem(icon: Icons.home, label: 'Home'),
-                  NavBarItem(icon: Icons.search, label: 'Search'),
-                  NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-                  NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
-                  NavBarItem(icon: Icons.person, label: 'Profile'),
-                ],
-                currentIndex: 2, // Chat tab selected
-                onTap: (index) {
-                  context.go(AppRouter.routeForBottomTab(index));
-                },
-              ),
-            ),
           ],
         ),
       ),

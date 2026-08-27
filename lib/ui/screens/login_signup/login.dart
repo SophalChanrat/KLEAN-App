@@ -67,15 +67,6 @@ class _LoginViewState extends State<_LoginView> {
       return;
     }
 
-    if (vm.errorMessage != null &&
-        vm.errorMessage!.contains('verify your email')) {
-      context.pushReplacement(
-        AppRouter.emailVerification,
-        extra: _emailController.text.trim(),
-      );
-      return;
-    }
-
     if (vm.errorMessage != null) {
       ScaffoldMessenger.of(
         context,

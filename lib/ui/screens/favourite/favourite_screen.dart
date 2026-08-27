@@ -4,7 +4,6 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/custom_header.dart';
 import 'package:klean_app/ui/widgets/display/custom_filter_tab.dart';
-import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_card.dart';
 import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
@@ -236,29 +235,6 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                   ),
                 ),
               ],
-            ),
-
-            // Bottom Nav Bar
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: SafeArea(
-                top: false,
-                child: KleanNavBar(
-                  items: const [
-                    NavBarItem(icon: Icons.home, label: 'Home'),
-                    NavBarItem(icon: Icons.search, label: 'Search'),
-                    NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-                    NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
-                    NavBarItem(icon: Icons.person, label: 'Profile'),
-                  ],
-                  currentIndex: 3, // Favourite tab selected
-                  onTap: (index) {
-                    context.go(AppRouter.routeForBottomTab(index));
-                  },
-                ),
-              ),
             ),
           ],
         ),

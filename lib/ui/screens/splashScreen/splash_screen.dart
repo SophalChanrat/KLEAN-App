@@ -6,11 +6,6 @@ import '../../../router/app_router.dart';
 
 const Duration _minimumSplashDuration = Duration(seconds: 2);
 
-/// Where this launch should land, plus anything that route needs passed as
-/// `extra` (only AppRouter.emailVerification uses it, and it requires a
-/// non-null String).
-typedef _Destination = (String path, Object? extra);
-
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -31,11 +26,11 @@ class _SplashScreenState extends State<SplashScreen> {
     final destination = _resolveDestination();
     final minimumWait = Future<void>.delayed(_minimumSplashDuration);
 
-    final (path, extra) = await destination;
+    final path = await destination;
     await minimumWait;
 
     if (!mounted) return;
-    context.go(path, extra: extra);
+    context.go(path);
   }
 
   /// Works out where this launch should land.
@@ -45,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> {
   /// asynchronously after `initializeApp()` -- `currentUser` can still be null
   /// at this point for a user who is in fact signed in, which would bounce
   /// them to onboarding on every cold start.
-  Future<_Destination> _resolveDestination() async {
+  Future<String> _resolveDestination() async {
     final User? user;
     try {
       user = await FirebaseAuth.instance.authStateChanges().first.timeout(
@@ -53,28 +48,25 @@ class _SplashScreenState extends State<SplashScreen> {
       );
     } catch (_) {
       // Nothing usable to route on; let the user sign in again.
-      return (AppRouter.onboarding, null);
+      return AppRouter.onboarding;
     }
 
     // No stored session.
-    if (user == null) return (AppRouter.onboarding, null);
+    if (user == null) return AppRouter.onboarding;
     try {
       await user.getIdToken(true).timeout(const Duration(seconds: 10));
     } on FirebaseAuthException catch (e) {
       if (e.code != 'network-request-failed') {
         await FirebaseAuth.instance.signOut();
-        return (AppRouter.onboarding, null);
+        return AppRouter.onboarding;
       }
     } catch (_) {
       // Timed out or some non-auth failure -- same reasoning: keep the session.
     }
 
-    if (!user.emailVerified) {
-      final email = user.email;
-      if (email == null || email.isEmpty) return (AppRouter.onboarding, null);
-      return (AppRouter.emailVerification, email);
-    }
-    return (AppRouter.home, null);
+    // The screen reads the address off the session; no payload needed.
+    if (!user.emailVerified) return AppRouter.emailVerification;
+    return AppRouter.home;
   }
 
   @override
