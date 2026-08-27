@@ -24,6 +24,8 @@ const _allLocations = <String>[
   AppRouter.restaurantLocation,
   AppRouter.restaurantMap,
   AppRouter.userPreferences,
+  // the one parameterised route
+  '/restaurant-details/abc123',
 ];
 
 void main() {
@@ -144,6 +146,44 @@ void main() {
           reason: '$status redirected away from splash',
         );
       }
+    });
+  });
+
+  group('status transitions', () {
+    // The guard settling for a fixed status is not enough: the bug that bit
+    // here was the status never changing. authStateChanges fires only on
+    // sign-in/sign-out, so a mid-session email verification left the user
+    // pinned to `unverified` and bounced off /home forever.
+    test('verifying an email unblocks the app', () {
+      expect(
+        routeGuard(
+          status: AuthStatus.unverified,
+          location: AppRouter.emailVerification,
+        ),
+        isNull,
+      );
+
+      // ...user taps the link, reload() runs, notifier recomputes.
+      expect(
+        routeGuard(status: AuthStatus.signedIn, location: AppRouter.home),
+        isNull,
+        reason: 'a freshly verified user must be able to reach home',
+      );
+      expect(
+        routeGuard(
+          status: AuthStatus.signedIn,
+          location: AppRouter.emailVerification,
+        ),
+        AppRouter.home,
+        reason: 'and must not be left sitting on the verification screen',
+      );
+    });
+
+    test('signing out from anywhere lands on login', () {
+      expect(
+        routeGuard(status: AuthStatus.signedOut, location: AppRouter.profile),
+        AppRouter.login,
+      );
     });
   });
 }

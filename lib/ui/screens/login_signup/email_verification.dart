@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:klean_app/core/auth/auth_status.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/login_signup/viewmodels/email_verification_viewmodel.dart';
@@ -78,6 +79,9 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
 
     _hasNavigatedToHome = true;
     _verificationTimer?.cancel();
+    // authStateChanges does not fire for a property change, so tell the guard
+    // directly -- otherwise it still sees `unverified` and bounces us back.
+    context.read<AuthStatusNotifier>().refresh();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Email verified successfully.')),

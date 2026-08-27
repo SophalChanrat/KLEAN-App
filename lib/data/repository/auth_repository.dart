@@ -12,6 +12,10 @@ class AuthRepository {
 
   Stream<User?> get authStateChanges => _authService.authStateChanges;
 
+  /// Superset of authStateChanges that also fires on user-property updates
+  /// such as reload() — needed to notice an email becoming verified.
+  Stream<User?> get userChanges => _authService.userChanges;
+
   Future<String> currentUserName() => _authService.getCurrentUserName();
 
   Future<String?> currentUserAvatarUrl() =>

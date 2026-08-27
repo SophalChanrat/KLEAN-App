@@ -11,6 +11,7 @@ class Auth {
 
   User? get currentUser => _auth.currentUser;
   Stream<User?> get authStateChanges => _auth.authStateChanges();
+  Stream<User?> get userChanges => _auth.userChanges();
 
   String? _readUsernameFromData(Map<String, dynamic>? data) {
     if (data == null) {

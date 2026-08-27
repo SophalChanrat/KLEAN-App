@@ -34,12 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    const navBarVisualHeight = 64.0;
-    const navBarVerticalPadding = KleanSpacings.s;
-    final navBarReservedSpace =
-        navBarVisualHeight + navBarVerticalPadding + bottomInset;
-
     return Scaffold(
       backgroundColor: KleanColors.textWhite,
       body: Stack(
@@ -48,7 +42,6 @@ class _HomeScreenState extends State<HomeScreen> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
-                  padding: EdgeInsets.only(bottom: navBarReservedSpace),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight,
