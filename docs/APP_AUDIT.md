@@ -795,9 +795,9 @@ All user-facing copy is inline (`Text('Restaurants')` in `router.dart:124`, `'Gu
 
 **Severity** Medium | **Location** `lib/main.dart:35` sets only `theme:`; **verified absence** of `darkTheme` and `ThemeMode` anywhere in `lib/` | **Effort** M
 
-`KleanColors` (`theme.dart:4-14`) hardcodes light values, and 282 raw `Colors.*` references in `lib/ui/` bypass the token system entirely.
+`KleanColors` (`theme.dart:4-14`) hardcodes light values, and 89 raw `Colors.*` references in `lib/ui/` bypass the token system entirely.
 
-**Why it matters.** On a device set to dark mode the app renders light — increasingly read as unpolished. The 282 raw references are the real blocker: dark mode is only achievable once colour access is centralised.
+**Why it matters.** On a device set to dark mode the app renders light — increasingly read as unpolished. The raw references are the real blocker: dark mode is only achievable once colour access is centralised.
 
 **Fix.** Move `KleanColors` into a `ThemeExtension`, replace raw `Colors.*` with `Theme.of(context).extension<KleanColors>()!`, then add `darkTheme`. Sequence it after M-15.
 
@@ -807,7 +807,12 @@ All user-facing copy is inline (`Text('Restaurants')` in `router.dart:124`, `'Gu
 
 **Severity** Medium | **Effort** M
 
-Adoption is genuinely good — 194 / 116 / 247 references to `KleanColors` / `KleanTextStyles` / `KleanSpacings`. But alongside them: **282 raw `Colors.*`** and **25 hardcoded `Color(0x…)` literals (22 distinct)** in `lib/ui/` outside `theme.dart`, including `Color(0xFFFFC107)` — which *is* `KleanColors.primary` (`theme.dart:5`), written out longhand. The orange gradient palette in `special_offers_viewmodel.dart:42-58` defines nine one-off colours that exist nowhere else.
+> **Correction (Phase 3).** This finding and M-14 originally said "282 raw
+> `Colors.*`". That count was produced by a `grep -o 'Colors\.'` that also
+> matched the tail of every `KleanColors.` reference. The real figure is **89**,
+> across 37 files; 194 + 89 ≈ 283 is where the original number came from.
+
+Adoption is genuinely good — 194 / 116 / 247 references to `KleanColors` / `KleanTextStyles` / `KleanSpacings`. But alongside them: **89 raw `Colors.*`** and **22 hardcoded `Color(0x…)` literals** in `lib/ui/` outside `theme.dart`, including `Color(0xFFFFC107)` — which *is* `KleanColors.primary` (`theme.dart:5`), written out longhand. The orange gradient palette in `special_offers_viewmodel.dart:42-58` defines nine one-off colours that exist nowhere else.
 
 Also, tokens themselves are inconsistent: `KleanColors.primary` is `static const`, every other colour is plain `static` (`theme.dart:5` vs `:7-13`), so only `primary` is usable in a `const` constructor.
 
@@ -1449,6 +1454,66 @@ it should land together with the C-1 trigger.
 `final RestaurantRepository _repository = RestaurantRepository();` inside `State`. Same
 class as M-18 but outside that finding's scope, so left for a follow-up rather than
 silently widening the phase.
+
+---
+
+## Phase 3 Status — IN PROGRESS (branch `chore/phase-1-critical`)
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| ✅ 17 | Strict `analysis_options.yaml`; analyzer to zero | ✅ Done | 56 → **0** |
+| ⬜ 18 | **H-1** Canonical schema; split `uid` into `id`/`ownerUid` | ⬜ Not started | |
+| ⬜ 19 | Typed models for favourites and recommendations | ⬜ Not started | ~20 `Map<String, dynamic>` sites |
+| ✅ 20 | **M-11** Typed `LoginResult` | ✅ Done in Phase 2 | fell out of C-5 |
+| ✅ 21 | **M-10** Remove `password` from `User` | ✅ Done | |
+| ✅ 22 | **M-15/M-16** Tokens; `AppButton` disabled/loading | ✅ Done | see deviation below |
+| ⬜ 23 | **M-7** `AsyncStateView` across data-backed sections | ⬜ Not started | |
+| ⬜ 24 | Folder/file renames (L-1, L-2, L-3) | ⬜ Not started | |
+| ⬜ 25 | Git workflow, `.gitignore`, branch protection | ⬜ Not started | |
+
+**Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
+**16 passing** (was 8); raw `Colors.*` 89 → **6**, all `Colors.transparent`;
+hardcoded `Color(0x…)` outside `theme.dart` 22 → **0**.
+
+### Deviations from the plan, and why
+
+- **Item 22 does not move the tokens to a `ThemeExtension`.** The roadmap row
+  conflates two findings. M-15's own fix is "make every token `static const`,
+  add the semantic colours that are inlined, then enable lints"; the
+  `ThemeExtension` move belongs to **M-14**, whose fix says in as many words
+  *"Sequence it after M-15"*, and which Phase 6 #43 already depends on
+  (`M-14 Dark mode (needs #22)`). Doing it now would also undo `35ef5d3`:
+  `Theme.of(context).extension<…>()` is not a constant, so every one of the 29
+  constructors that commit promoted to `const` would regress. Item 22 therefore
+  centralises *which* colours exist; #43 changes *how they are read*.
+
+- **`danger` is `0xFFD32F2F`, not Material's `0xFFF44336`.** Every site that
+  needed it renders error text, and §9 requires 4.5:1 on white. Material red is
+  3.7:1; this is 5.0:1.
+
+- **`Colors.transparent` is allowlisted, not replaced.** Six sites. It encodes
+  "no paint here", not a palette decision, and naming it would be worse.
+
+- **Enforcement is a test, not a lint.** No lint bans `Colors.*`, and CI is
+  item 38 in Phase 5, so `test/ui/theme/color_tokens_test.dart` is the earliest
+  place the §9 rule can actually run.
+
+The colour migration landed as two commits on purpose: `b87ea33` is 60 sites
+where the token and the raw value are the same ARGB, and `80e7018` is the 31
+where the rendered colour moves, each shift listed in the commit body. Nothing
+in the suite covers those 15 files, so the second commit is verified by reading.
+
+### New finding raised during Phase 3
+
+#### M-22 — Two category→colour switches disagree with each other
+
+**Severity** Low | **Location** `restaurant_list_screen.dart:44`, `menu_list_screen.dart:180` | **Effort** S
+
+Both map a category string to a chip colour, and both now read from
+`KleanCategoryColors`, but they are separate switches with different opinions:
+`dessert` is `pink` in one and `pinkAccent` in the other, and `favourite_screen.dart`
+plus `food_screen.dart` each carry a third copy of the fallback. Tokenising them
+was in scope for item 22; unifying them is a behaviour change and was not.
 
 ---
 
