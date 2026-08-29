@@ -70,6 +70,20 @@ class Restaurant {
     this.openingHours,
   });
 
+  /// A row from the recommendation endpoints, which may nest the restaurant
+  /// under `restaurant` — the only thing these rows need beyond [fromMap],
+  /// which already resolves the id from all eleven keys they use. Outer keys
+  /// win, matching what the two call sites this replaced both did.
+  factory Restaurant.fromRow(Map<String, dynamic> row) {
+    final nested = row['restaurant'];
+    if (nested is! Map) return Restaurant.fromMap(row);
+
+    return Restaurant.fromMap({
+      ...nested.map((key, value) => MapEntry(key.toString(), value)),
+      ...row,
+    });
+  }
+
   factory Restaurant.fromMap(Map<String, dynamic> map) {
     final ambienceValues = _asStringList(map['ambience'] ?? map['ambitence']);
     final featureValues = _asStringList(map['features'] ?? map['amenities']);

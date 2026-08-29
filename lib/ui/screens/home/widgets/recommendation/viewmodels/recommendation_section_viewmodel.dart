@@ -60,16 +60,12 @@ class RecommendationSectionViewModel extends ChangeNotifier {
     try {
       // Preferences are read inside getRecommendations; fetching them here too
       // was a second Firestore read whose result was then discarded.
-      final items = await _recommendationService.getRecommendations(
+      _restaurants = await _recommendationService.getRecommendations(
         userId: user.uid,
         latitude: coordinate.latitude,
         longitude: coordinate.longitude,
         limit: 50,
       );
-
-      _restaurants = items
-          .map((item) => Restaurant.fromMap(_normalizeRecommendationItem(item)))
-          .toList();
       _isLoading = false;
       notifyListeners();
       unawaited(_refreshRatingsInBackground());
@@ -143,34 +139,6 @@ class RecommendationSectionViewModel extends ChangeNotifier {
     }
   }
 
-  Map<String, dynamic> _normalizeRecommendationItem(Map<String, dynamic> item) {
-    final nestedRestaurant = item['restaurant'];
-    final nested = nestedRestaurant is Map
-        ? Map<String, dynamic>.from(nestedRestaurant)
-        : const <String, dynamic>{};
-
-    final normalized = <String, dynamic>{...nested, ...item};
-    final resolvedUid = _firstNonEmptyString([
-      normalized['id'],
-      normalized['_id'],
-      normalized['doc_id'],
-      normalized['docId'],
-      normalized['document_id'],
-      normalized['documentId'],
-      normalized['restaurant_id'],
-      normalized['restaurantId'],
-      normalized['restaurant_uid'],
-      normalized['restaurantUid'],
-      normalized['uid'],
-    ]);
-
-    if (resolvedUid != null) {
-      normalized['uid'] = resolvedUid;
-    }
-
-    return normalized;
-  }
-
   List<String> _ratingCandidateIds(Restaurant restaurant) {
     final ids = <String>{};
 
@@ -190,17 +158,6 @@ class RecommendationSectionViewModel extends ChangeNotifier {
     }
 
     return ids.toList(growable: false);
-  }
-
-  String? _firstNonEmptyString(List<dynamic> values) {
-    for (final value in values) {
-      final text = value?.toString().trim();
-      if (text != null && text.isNotEmpty) {
-        return text;
-      }
-    }
-
-    return null;
   }
 
   double _sanitizeRating(double value) {

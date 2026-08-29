@@ -55,22 +55,13 @@ class RestaurantSectionViewModel extends ChangeNotifier {
         limit: 50,
       );
 
-      _restaurants = nearby.map((item) {
-        final uid =
-            (item['id'] ??
-                    item['_id'] ??
-                    item['doc_id'] ??
-                    item['docId'] ??
-                    item['document_id'] ??
-                    item['documentId'] ??
-                    item['uid'])
-                ?.toString();
-        return Restaurant.fromMap({...item, 'uid': uid});
-      }).toList();
+      _restaurants = nearby
+          .map((item) => item.restaurant)
+          .toList(growable: false);
 
-      for (var i = 0; i < nearby.length && i < _restaurants.length; i++) {
-        final uid = _restaurants[i].uid;
-        final distance = (nearby[i]['distanceKm'] as num?)?.toDouble();
+      for (final item in nearby) {
+        final uid = item.restaurant.uid;
+        final distance = item.distanceKm;
         if (uid != null && uid.isNotEmpty && distance != null) {
           _distanceByUid[uid] = distance;
         }

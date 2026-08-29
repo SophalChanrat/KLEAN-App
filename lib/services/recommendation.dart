@@ -3,6 +3,7 @@ import 'package:klean_app/core/config/api_config.dart';
 import 'package:klean_app/core/errors/app_exception.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/core/network/api_client.dart';
+import 'package:klean_app/models/nearby_restaurant_model.dart';
 import 'package:klean_app/models/restaurant_model.dart';
 import 'package:klean_app/models/user_preference_model.dart';
 
@@ -28,14 +29,14 @@ class RecommendationService {
   /// change that needs the backend verified first. The parameters this honours
   /// are the only ones it accepts; the previous signature also took minRating,
   /// cuisine, ambience and priceTier and silently discarded all four.
-  Future<List<Map<String, dynamic>>> getRecommendations({
+  Future<List<Restaurant>> getRecommendations({
     required String userId,
     double? latitude,
     double? longitude,
     int limit = 10,
   }) => _getLocalRecommendations(userId, latitude, longitude, limit);
 
-  Future<List<Map<String, dynamic>>> getNearbyRestaurants({
+  Future<List<NearbyRestaurant>> getNearbyRestaurants({
     required double latitude,
     required double longitude,
     double maxDistance = 5,
@@ -51,27 +52,23 @@ class RecommendationService {
           'limit': limit,
         },
       );
-      return _asRows(data['data']);
+      return _asRows(data['data'])
+          .map(
+            (row) => NearbyRestaurant(
+              restaurant: Restaurant.fromRow(row),
+              distanceKm: _parseDouble(row['distanceKm'] ?? row['distance']),
+            ),
+          )
+          .toList(growable: false);
     } on AppException catch (e) {
       AppLog.d('nearby endpoint unavailable, scoring locally', e);
       return _getNearbyLocal(latitude, longitude, maxDistance, limit);
     }
   }
 
-  Future<List<Map<String, dynamic>>> getTopRatedRestaurants({
-    int limit = 10,
-    double minRating = 4.0,
-  }) async {
-    try {
-      final data = await _client.getJson(
-        ApiConfig.topRatedPath,
-        queryParameters: {'limit': limit, 'minRating': minRating},
-      );
-      return _asRows(data['data']);
-    } on AppException catch (e) {
-      AppLog.d('top-rated endpoint unavailable, scoring locally', e);
-      return _getTopRatedLocal(limit, minRating);
-    }
+  static double? _parseDouble(Object? value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '');
   }
 
   static List<Map<String, dynamic>> _asRows(Object? value) {
@@ -318,7 +315,7 @@ class RecommendationService {
   // Local fallback methods (Direct Firestore)
   // ============================================
 
-  Future<List<Map<String, dynamic>>> _getLocalRecommendations(
+  Future<List<Restaurant>> _getLocalRecommendations(
     String userId,
     double? latitude,
     double? longitude,
@@ -327,15 +324,14 @@ class RecommendationService {
     final preference = await getUserPreference(userId);
     final snapshot = await _firestore.collection('restaurants').get();
 
-    final scored = <Map<String, dynamic>>[];
+    final scored = <({Restaurant restaurant, double score})>[];
 
     for (final doc in snapshot.docs) {
-      final baseMap = <String, dynamic>{
+      final restaurant = Restaurant.fromMap({
         ...doc.data(),
         'id': doc.id,
         'uid': doc.id,
-      };
-      final restaurant = Restaurant.fromMap(baseMap);
+      });
 
       double score = 0;
 
@@ -392,90 +388,51 @@ class RecommendationService {
       // within a loop iteration and so added nothing.
       score += (doc.id.hashCode.abs() % 100) / 10000.0;
 
-      scored.add({...baseMap, 'score': score});
+      scored.add((restaurant: restaurant, score: score));
     }
 
-    scored.sort(
-      (a, b) =>
-          ((b['score'] as num?) ?? 0).compareTo(((a['score'] as num?) ?? 0)),
-    );
+    scored.sort((a, b) => b.score.compareTo(a.score));
 
+    final ranked = scored.map((entry) => entry.restaurant);
     if (limit <= 0 || scored.length <= limit) {
-      return scored;
+      return ranked.toList(growable: false);
     }
-    return scored.take(limit).toList(growable: false);
+    return ranked.take(limit).toList(growable: false);
   }
 
-  Future<List<Map<String, dynamic>>> _getNearbyLocal(
+  Future<List<NearbyRestaurant>> _getNearbyLocal(
     double latitude,
     double longitude,
     double maxDistance,
     int limit,
   ) async {
     final snapshot = await _firestore.collection('restaurants').get();
-    final nearby = <Map<String, dynamic>>[];
+    final nearby = <NearbyRestaurant>[];
 
     for (final doc in snapshot.docs) {
-      final baseMap = <String, dynamic>{
+      final restaurant = Restaurant.fromMap({
         ...doc.data(),
         'id': doc.id,
         'uid': doc.id,
-      };
-      final restaurant = Restaurant.fromMap(baseMap);
+      });
       final distance = restaurant.distanceTo(latitude, longitude);
       if (distance == null || distance > maxDistance) {
         continue;
       }
 
-      nearby.add({
-        ...baseMap,
-        'distance': double.parse(distance.toStringAsFixed(2)),
-      });
+      nearby.add(
+        NearbyRestaurant(
+          restaurant: restaurant,
+          distanceKm: double.parse(distance.toStringAsFixed(2)),
+        ),
+      );
     }
 
-    nearby.sort(
-      (a, b) => ((a['distance'] as num?) ?? 0).compareTo(
-        ((b['distance'] as num?) ?? 0),
-      ),
-    );
+    nearby.sort((a, b) => (a.distanceKm ?? 0).compareTo(b.distanceKm ?? 0));
 
     if (limit <= 0 || nearby.length <= limit) {
       return nearby;
     }
     return nearby.take(limit).toList(growable: false);
-  }
-
-  Future<List<Map<String, dynamic>>> _getTopRatedLocal(
-    int limit,
-    double minRating,
-  ) async {
-    final snapshot = await _firestore.collection('restaurants').get();
-    final topRated = <Map<String, dynamic>>[];
-
-    for (final doc in snapshot.docs) {
-      final baseMap = <String, dynamic>{
-        ...doc.data(),
-        'id': doc.id,
-        'uid': doc.id,
-      };
-      final restaurant = Restaurant.fromMap(baseMap);
-      final rating = restaurant.avgRating ?? 0.0;
-      if (rating < minRating) {
-        continue;
-      }
-
-      topRated.add({...baseMap, 'avgRating': rating});
-    }
-
-    topRated.sort(
-      (a, b) => ((b['avgRating'] as num?) ?? 0).compareTo(
-        ((a['avgRating'] as num?) ?? 0),
-      ),
-    );
-
-    if (limit <= 0 || topRated.length <= limit) {
-      return topRated;
-    }
-    return topRated.take(limit).toList(growable: false);
   }
 }
