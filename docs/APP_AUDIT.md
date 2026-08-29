@@ -1463,7 +1463,7 @@ silently widening the phase.
 |---|---|---|---|
 | ✅ 17 | Strict `analysis_options.yaml`; analyzer to zero | ✅ Done | 56 → **0** |
 | ⬜ 18 | **H-1** Canonical schema; split `uid` into `id`/`ownerUid` | ⬜ Not started | |
-| ⬜ 19 | Typed models for favourites and recommendations | ⬜ Not started | ~20 `Map<String, dynamic>` sites |
+| ✅ 19 | Typed models for favourites and recommendations | ✅ Done | `FavouriteMenu`, `NearbyRestaurant`, `Restaurant.fromRow` |
 | ✅ 20 | **M-11** Typed `LoginResult` | ✅ Done in Phase 2 | fell out of C-5 |
 | ✅ 21 | **M-10** Remove `password` from `User` | ✅ Done | |
 | ✅ 22 | **M-15/M-16** Tokens; `AppButton` disabled/loading | ✅ Done | see deviation below |
@@ -1472,11 +1472,12 @@ silently widening the phase.
 | 🟡 25 | Git workflow, `.gitignore`, branch protection | 🟡 Partly | protection needs repo admin |
 
 **Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
-**23 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
+**66 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
 89 → **6**, all `Colors.transparent`; hardcoded colour literals outside
 `theme.dart` 22 → **0**; hand-rolled loading/error/empty branches → **0**
 outside `async_state_view.dart`; the renamed splash asset is confirmed in the
-release APK.
+release APK; `Map<String, dynamic>` in `recommendation.dart` 19 → **10**, all
+of them Firestore document types rather than domain data.
 
 ### Deviations from the plan, and why
 
@@ -1595,6 +1596,40 @@ which also sets `pull.rebase true`. **Two things it deliberately does not do:**
 
 `CONTRIBUTING.md` is item 25's own deliverable and is not `README.md`, which is
 still `flutter create` boilerplate — that is **L-7, item 46, Phase 6**.
+
+
+Item 19 added `FavouriteMenu` and `NearbyRestaurant`, and moved the
+recommendation-row normalisation to `Restaurant.fromRow`. **It is the first
+Phase 3 item whose change is covered by tests rather than read** — 26 of them,
+pure Dart, no Firebase. Four things worth knowing:
+
+- **Three bugs surfaced, two fixed by construction, one locked.** `_getNearbyLocal`
+  wrote its distance under `distance` while the consumer read `distanceKm`, so
+  the local fallback's distance was silently discarded — `NearbyRestaurant` has
+  one field. `getTopRatedRestaurants` had no caller and was deleted (M-2). And
+  `Restaurant.fromMap` resolves the id with `??`, which only skips null, so a
+  present-but-blank `id` shadows a real `restaurant_id` — **locked by a test,
+  not fixed: H-1 / item 18 owns that chain.**
+
+- **`Restaurant.fromRow` is much smaller than the code it replaces.** Both old
+  normalisers re-implemented the eleven-key id chain `fromMap` already had. The
+  only genuinely missing behaviour was unwrapping a nested `restaurant`, so
+  that is all it does.
+
+- **`FavouriteMenu.colorValue` is an `int`, not a `Color`** — it is what
+  Firestore stores, and it keeps `dart:ui` out of `lib/models/`. Two behaviours
+  were preserved on purpose: `key` keeps its name-based branch, because the two
+  screens that favourite a dish supply `menuId` from different sources; and
+  `price` still coalesces out of `discountedPrice`, because `menu_list_screen`
+  never had a price to give.
+
+- **`score` deliberately did not become a field.** It sorts inside
+  `_getLocalRecommendations` and nothing outside reads it; exposing it would
+  re-create the dead field `094abf0` removed.
+
+`lib/models/` was renamed to `*_model.dart` in `cfbade5` before this item, at
+the user's direction. Note that §1 asks for `lib/data/models/` with unsuffixed
+names, so the structure move will rename these again.
 
 ### New finding raised during Phase 3
 
