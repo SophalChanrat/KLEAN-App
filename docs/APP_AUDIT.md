@@ -1457,7 +1457,12 @@ silently widening the phase.
 
 ---
 
-## Phase 3 Status — IN PROGRESS (branch `chore/phase-1-critical`)
+## Phase 3 Status — COMPLETE IN REPO (branch `chore/phase-1-critical`)
+
+Seven of nine items are done. **18 and 25 are finished as far as the
+repository goes** — each has one step left that needs a person with
+credentials this codebase does not contain: running the schema migration,
+and enabling branch protection. Neither is code.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
@@ -1472,7 +1477,8 @@ silently widening the phase.
 | 🟡 25 | Git workflow, `.gitignore`, branch protection | 🟡 Partly | protection needs repo admin |
 
 **Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
-**66 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
+**77 passing** (was 8, and 0 when the audit was written — C-6); `node --test
+scripts/migrate_restaurant_schema.test.js` **10 passing**; `flutter build apk --release` succeeds; raw `Colors.*`
 89 → **6**, all `Colors.transparent`; hardcoded colour literals outside
 `theme.dart` 22 → **0**; hand-rolled loading/error/empty branches → **0**
 outside `async_state_view.dart`; the renamed splash asset is confirmed in the
