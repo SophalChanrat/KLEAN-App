@@ -1,0 +1,33 @@
+#!/bin/sh
+# Conventional Commits, per CONTRIBUTING.md. Installed by tool/setup-git.sh.
+#
+# This only runs in clones that ran that script, so it is a fast local check,
+# not the enforcement point -- CI (roadmap item 38) is.
+
+subject=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+# Subjects git writes itself, and the rebase helpers.
+case "$subject" in
+  'Merge '*|'Revert "'*|'fixup! '*|'squash! '*|'amend! '*) exit 0 ;;
+esac
+
+types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+
+if printf '%s' "$subject" | grep -Eq "^($types)(\([a-z0-9._/-]+\))?!?: .+"; then
+  exit 0
+fi
+
+cat >&2 <<USAGE
+commit-msg: not a Conventional Commit.
+
+  got:      $subject
+  expected: <type>(<optional scope>): <subject>
+  types:    build chore ci docs feat fix perf refactor revert style test
+
+  feat(reviews): compute rating aggregates in a Cloud Function
+  fix(router): guard extra casts on map and verification routes
+  chore: apply dart format across lib/
+
+See CONTRIBUTING.md. To bypass once: git commit --no-verify
+USAGE
+exit 1
