@@ -1468,14 +1468,15 @@ silently widening the phase.
 | ✅ 21 | **M-10** Remove `password` from `User` | ✅ Done | |
 | ✅ 22 | **M-15/M-16** Tokens; `AppButton` disabled/loading | ✅ Done | see deviation below |
 | ✅ 23 | **M-7** `AsyncStateView` across data-backed sections | ✅ Done | 9 wrappers + 4 primitive sites, 13 files |
-| ⬜ 24 | Folder/file renames (L-1, L-2, L-3) | ⬜ Not started | |
+| ✅ 24 | Folder/file renames (L-1, L-2, L-3) | ✅ Done | + `assets/SplashScreen/` |
 | ⬜ 25 | Git workflow, `.gitignore`, branch protection | ⬜ Not started | |
 
 **Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
 **23 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
 89 → **6**, all `Colors.transparent`; hardcoded colour literals outside
 `theme.dart` 22 → **0**; hand-rolled loading/error/empty branches → **0**
-outside `async_state_view.dart`.
+outside `async_state_view.dart`; the renamed splash asset is confirmed in the
+release APK.
 
 ### Deviations from the plan, and why
 
@@ -1545,6 +1546,25 @@ Item 23 notes, since M-7's table lists more than its fix does:
   `favourite_screen` showed "You don't have any favourite menus yet!" both
   while loading and after a failure that `loadFavourites` caught and logged.
   That screen was the purest instance of the M-7/H-5 compound in the app.
+
+
+Item 24 renamed four paths. **Findings written 2026-08-26 still cite the old
+ones** — they are a dated record and were left alone rather than rewritten, so
+map them when chasing a location:
+
+| Written as | Now |
+|---|---|
+| `data/repository/restuarant_repository.dart` | `…/restaurant_repository.dart` |
+| `ui/screens/splashScreen/` | `ui/screens/splash_screen/` |
+| `ui/screens/favourite/viewmodel/` | `…/favourite/viewmodels/` |
+| `assets/SplashScreen/` | `assets/splash_screen/` |
+
+Still out of scope, and not covered by any numbered finding: §1 also wants
+`lib/models/` → `lib/data/models/`, `lib/services/` → `lib/data/sources/`, and
+`data/repository/` → `data/repositories/` (singular, the same inconsistency as
+L-3). Those are structure moves across most of `lib/`, not renames, and the
+first two collide with item 19's typed-model work — they want their own commit
+after it.
 
 ### New finding raised during Phase 3
 
