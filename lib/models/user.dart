@@ -2,7 +2,6 @@ class User {
   final int? userId;
   final String name;
   final String email;
-  final String password;
   final String? phone;
   final String? avatarUrl;
   final int? roleId;
@@ -11,7 +10,6 @@ class User {
     this.userId,
     required this.name,
     required this.email,
-    required this.password,
     this.phone,
     this.avatarUrl,
     this.roleId,
@@ -22,7 +20,6 @@ class User {
       userId: map['user_id'] as int?,
       name: (map['name'] ?? '').toString(),
       email: (map['email'] ?? '').toString(),
-      password: (map['password'] ?? '').toString(),
       phone: map['phone'] as String?,
       avatarUrl: map['avatar_url'] as String?,
       roleId: map['role_id'] as int?,
@@ -34,7 +31,6 @@ class User {
       'user_id': userId,
       'name': name,
       'email': email,
-      'password': password,
       'phone': phone,
       'avatar_url': avatarUrl,
       'role_id': roleId,

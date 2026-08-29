@@ -36,7 +36,7 @@ class ProfileViewModel extends ChangeNotifier {
     AccountProvider(type: AccountProviderType.facebook, id: 'facebook.com'),
   ];
 
-  User _user = const User(name: 'User', email: '', password: '');
+  User _user = const User(name: 'User', email: '');
 
   List<AccountBinding> _accountBindings = const [
     AccountBinding(
@@ -76,7 +76,7 @@ class ProfileViewModel extends ChangeNotifier {
     try {
       final firebaseUser = _firebaseAuth.currentUser;
       if (firebaseUser == null) {
-        _user = const User(name: 'Guest', email: '', password: '');
+        _user = const User(name: 'Guest', email: '');
         _accountBindings = _emptyBindings();
         return;
       }
@@ -109,7 +109,6 @@ class ProfileViewModel extends ChangeNotifier {
       _user = User(
         name: resolvedName,
         email: resolvedEmail,
-        password: '',
         phone: resolvedPhone,
         avatarUrl: resolvedAvatarUrl,
       );
@@ -167,7 +166,6 @@ class ProfileViewModel extends ChangeNotifier {
         userId: _user.userId,
         name: _user.name,
         email: _user.email,
-        password: _user.password,
         phone: _user.phone,
         avatarUrl: imageUrl,
         roleId: _user.roleId,
@@ -232,7 +230,6 @@ class ProfileViewModel extends ChangeNotifier {
         userId: _user.userId,
         name: nextName ?? _user.name,
         email: _user.email,
-        password: _user.password,
         phone: nextPhone ?? _user.phone,
         avatarUrl: _user.avatarUrl,
         roleId: _user.roleId,
