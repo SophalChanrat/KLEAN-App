@@ -1564,7 +1564,14 @@ Still out of scope, and not covered by any numbered finding: §1 also wants
 `data/repository/` → `data/repositories/` (singular, the same inconsistency as
 L-3). Those are structure moves across most of `lib/`, not renames, and the
 first two collide with item 19's typed-model work — they want their own commit
-after it.
+after it. §2 also calls for `Login` → `LoginScreen` and `Signup` →
+`SignupScreen` (`login.dart:13`, `signup.dart:10`); a class rename, not a path
+one, so it sat outside item 24's row.
+
+`flutter_native_splash` was checked and is unaffected: its config points at
+`assets/logo/logo.png`, not the renamed folder, so a regenerate still works.
+The `android:windowSplashScreen*` entries in `values-v31/styles.xml` are
+platform attribute names, not paths.
 
 ### New finding raised during Phase 3
 
