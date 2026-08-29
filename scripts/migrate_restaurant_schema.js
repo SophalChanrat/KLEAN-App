@@ -16,18 +16,24 @@
  *   GOOGLE_APPLICATION_CREDENTIALS=./service_key.json \
  *     node scripts/migrate_restaurant_schema.js
  *
- * --dry-run writes nothing and prints a census of which keys actually occur.
- * Read that first: nobody has been able to see the live schema, so it is the
- * evidence for whether the canonical choices below are the right ones.
+ * --dry-run writes nothing and prints a census of which keys actually occur,
+ * plus every document holding two aliases with different values. Read that
+ * first: nobody has been able to see the live schema, so it is the evidence
+ * for whether the canonical choices below are the right ones.
  *
  * Idempotent: re-running it is a no-op once every doc is migrated.
+ *
+ * Tested by migrate_restaurant_schema.test.js, which needs no credentials:
+ *
+ *   node --test scripts/migrate_restaurant_schema.test.js
+ *
+ * (not `--test scripts/` — that also loads the other scripts, which connect
+ * to Firestore on require. Worth wiring into CI, roadmap item 38.)
  */
-const admin = require('firebase-admin');
-
-const DRY_RUN = process.argv.includes('--dry-run');
-const BATCH_LIMIT = 400; // Firestore caps a write batch at 500.
 
 // canonical <- the older keys that mean the same thing, in fromMap's order.
+// Order is load-bearing: fromMap reads through `??`, so the FIRST non-empty
+// key wins, and planUpdate has to promote the same one.
 const ALIASES = {
   restaurantName: ['restaurant_name', 'name'],
   address: ['location'],
@@ -64,14 +70,75 @@ const isEmpty = (value) =>
   value === null ||
   (typeof value === 'string' && value.trim() === '');
 
-admin.initializeApp();
-const db = admin.firestore();
+/**
+ * What this document needs, as plain data: `set` are values to write, `remove`
+ * are keys to drop. Pure, so the ordering rule above is testable without
+ * Firestore.
+ */
+function planUpdate(data) {
+  const set = {};
+  const remove = [];
 
-async function main() {
+  for (const [canonical, aliases] of Object.entries(ALIASES)) {
+    for (const alias of aliases) {
+      if (!(alias in data)) continue;
+
+      // Promote only when nothing usable is there yet -- neither on the
+      // document nor already promoted this pass. Checking `data` alone would
+      // let each later alias overwrite the earlier one, so the LAST alias
+      // would win while fromMap's `??` chain takes the FIRST.
+      if (
+        isEmpty(data[canonical]) &&
+        isEmpty(set[canonical]) &&
+        !isEmpty(data[alias])
+      ) {
+        set[canonical] = data[alias];
+      }
+      remove.push(alias);
+    }
+  }
+
+  for (const key of STRAY_ID_KEYS) {
+    if (key in data) remove.push(key);
+  }
+
+  return { set, remove };
+}
+
+/**
+ * Documents where two keys for one field disagree. Whichever loses is deleted
+ * and unrecoverable, so the operator sees these before anything is written.
+ */
+function findConflicts(data) {
+  const conflicts = [];
+
+  for (const [canonical, aliases] of Object.entries(ALIASES)) {
+    const present = [canonical, ...aliases]
+      .filter((key) => key in data && !isEmpty(data[key]))
+      .map((key) => [key, data[key]]);
+
+    const distinct = new Set(present.map(([, value]) => JSON.stringify(value)));
+    if (present.length > 1 && distinct.size > 1) {
+      conflicts.push({ canonical, present });
+    }
+  }
+
+  return conflicts;
+}
+
+async function run() {
+  const admin = require('firebase-admin');
+
+  const DRY_RUN = process.argv.includes('--dry-run');
+  const BATCH_LIMIT = 400; // Firestore caps a write batch at 500.
+
+  admin.initializeApp();
+  const db = admin.firestore();
+
   const snapshot = await db.collection('restaurants').get();
 
   const census = new Map();
-  const note = (key) => census.set(key, (census.get(key) || 0) + 1);
+  const conflicted = [];
 
   let touched = 0;
   let ownerUidLooksLikeDocId = 0;
@@ -81,26 +148,12 @@ async function main() {
 
   for (const doc of snapshot.docs) {
     const data = doc.data();
-    const update = {};
+    const { set, remove } = planUpdate(data);
 
-    for (const [canonical, aliases] of Object.entries(ALIASES)) {
-      for (const alias of aliases) {
-        if (!(alias in data)) continue;
-        note(alias);
+    for (const key of remove) census.set(key, (census.get(key) || 0) + 1);
 
-        // Promote only when the canonical key has nothing usable: never
-        // overwrite a value someone has already set correctly.
-        if (isEmpty(data[canonical]) && !isEmpty(data[alias])) {
-          update[canonical] = data[alias];
-        }
-        update[alias] = admin.firestore.FieldValue.delete();
-      }
-    }
-
-    for (const key of STRAY_ID_KEYS) {
-      if (!(key in data)) continue;
-      note(key);
-      update[key] = admin.firestore.FieldValue.delete();
+    for (const conflict of findConflicts(data)) {
+      conflicted.push({ id: doc.id, ...conflict });
     }
 
     // Reported, never written. firestore.rules:13 gates writes on this field,
@@ -109,14 +162,18 @@ async function main() {
       ownerUidMissing++;
     } else if (data.uid === doc.id) {
       ownerUidLooksLikeDocId++;
-      console.warn(`  ! ${doc.id}: uid equals the document id, not an owner`);
     }
 
-    const keys = Object.keys(update);
-    if (keys.length === 0) continue;
+    if (remove.length === 0 && Object.keys(set).length === 0) continue;
     touched++;
 
-    console.log(`${DRY_RUN ? '[dry-run] ' : ''}${doc.id}: ${keys.join(', ')}`);
+    const update = { ...set };
+    for (const key of remove) update[key] = admin.firestore.FieldValue.delete();
+
+    console.log(
+      `${DRY_RUN ? '[dry-run] ' : ''}${doc.id}: ` +
+        `${Object.keys(update).join(', ')}`
+    );
     if (DRY_RUN) continue;
 
     batch.update(doc.ref, update);
@@ -141,6 +198,21 @@ async function main() {
     console.log('\nNo legacy keys. The fallback chains can be deleted.');
   }
 
+  if (conflicted.length > 0) {
+    console.warn(
+      `\n! ${conflicted.length} field(s) across the collection hold two keys ` +
+        'with different values. The one this script keeps is the first listed; ' +
+        'the rest are deleted and cannot be recovered. Check these before ' +
+        'running without --dry-run:'
+    );
+    for (const { id, canonical, present } of conflicted) {
+      const shown = present
+        .map(([key, value]) => `${key}=${JSON.stringify(value)}`)
+        .join('  ');
+      console.warn(`  ${id}  ${canonical}:  ${shown}`);
+    }
+  }
+
   console.log(
     `\nOwner uid: ${ownerUidMissing} doc(s) have none, ` +
       `${ownerUidLooksLikeDocId} hold their own document id. ` +
@@ -149,7 +221,11 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+module.exports = { ALIASES, STRAY_ID_KEYS, isEmpty, planUpdate, findConflicts };
+
+if (require.main === module) {
+  run().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
