@@ -92,10 +92,11 @@ class _FoodScreenState extends State<FoodScreen> {
         _reviewError = 'Unable to load food reviews.';
       });
     } finally {
-      if (!mounted) return;
-      setState(() {
-        _isLoadingReviews = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoadingReviews = false;
+        });
+      }
     }
   }
 
