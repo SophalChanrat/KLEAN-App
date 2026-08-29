@@ -1521,15 +1521,22 @@ Item 23 notes, since M-7's table lists more than its fix does:
   (`review_screen`, `food_screen`), so `KleanLoader` / `KleanErrorView` /
   `KleanEmptyView` are public and used directly there.
 
-- **`KleanErrorView` is sized for its tightest caller.** The home category
-  strip is a fixed 96px box, so the message caps at two lines and the retry
-  button at 40px. A test renders an over-long message at 96px; removing the cap
-  makes it fail with "overflowed by 4.0 pixels".
+- **The two-line cap is opt-in via `compact`, not the default.** The home feed's
+  sections are fixed 96px and 200px boxes, so their messages cap at two lines;
+  everywhere else the view owns most of a screen and truncating would hide the
+  only diagnostic the user gets. Two tests: an over-long message at 96px with
+  `compact` (removing the cap fails it with "overflowed by 4.0 pixels"), and the
+  full-size view asserting `maxLines` stays null.
 
-- **Home sections gain a Retry button and an error colour shift.** They
-  rendered `errorMessage` in `textSecondary` with no action; they now use
-  `danger` with a button, matching what `restaurant_list` and `review` already
-  did. Same category of change as the 31 colour swaps in `80e7018`.
+- **Appearance changes, none of them covered by a test — verified by reading,
+  as with `80e7018`:**
+  - home sections, `menu_list` and `special_offers`: error text
+    `textSecondary` → `danger`
+  - home sections, `special_offers`, `food`: gained a Retry button where the
+    error was previously a dead end
+  - `restaurant_list`, `review`, `restaurant_details`: `ElevatedButton('Retry')`
+    → a 40px `TextButton`
+  - `review`'s empty state and `food`'s review error: left-aligned → centred
 
 - **M-7 says this "drops in with no state-layer changes". Two were needed.**
   `RestaurantSectionViewModel._init` became public `load()` — it was the one

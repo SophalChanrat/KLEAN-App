@@ -23,7 +23,7 @@ class CategoryRow extends StatelessWidget {
               data: vm.categories,
               emptyMessage: 'No categories found',
               onRetry: vm.fetchCategories,
-              strokeWidth: 2,
+              compact: true,
               builder: (context, categories) => ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(

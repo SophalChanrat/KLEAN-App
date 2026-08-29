@@ -34,13 +34,22 @@ class KleanEmptyView extends StatelessWidget {
   }
 }
 
-/// Sized to survive the 96px category strip on the home feed: two lines of
-/// message and a short retry button, never more.
 class KleanErrorView extends StatelessWidget {
-  const KleanErrorView({super.key, required this.message, this.onRetry});
+  const KleanErrorView({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.compact = false,
+  });
 
   final String message;
   final VoidCallback? onRetry;
+
+  /// For the home feed, whose sections are fixed 96px and 200px boxes: caps the
+  /// message at two lines so a long one cannot overflow. Off everywhere else,
+  /// where the view owns most of a screen and truncating would hide the only
+  /// diagnostic the user gets.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +62,8 @@ class KleanErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              maxLines: compact ? 2 : null,
+              overflow: compact ? TextOverflow.ellipsis : null,
               style: KleanTextStyles.label.copyWith(color: KleanColors.danger),
             ),
             if (onRetry != null)
@@ -92,7 +101,7 @@ class AsyncStateView<T> extends StatelessWidget {
     required this.emptyMessage,
     required this.builder,
     this.onRetry,
-    this.strokeWidth = 4,
+    this.compact = false,
   });
 
   final bool isLoading;
@@ -101,12 +110,20 @@ class AsyncStateView<T> extends StatelessWidget {
   final String emptyMessage;
   final Widget Function(BuildContext context, List<T> data) builder;
   final VoidCallback? onRetry;
-  final double strokeWidth;
+
+  /// Thin spinner and a two-line error cap, for the home feed's short boxes.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading) return KleanLoader(strokeWidth: strokeWidth);
-    if (error != null) return KleanErrorView(message: error!, onRetry: onRetry);
+    if (isLoading) return KleanLoader(strokeWidth: compact ? 2 : 4);
+    if (error != null) {
+      return KleanErrorView(
+        message: error!,
+        onRetry: onRetry,
+        compact: compact,
+      );
+    }
     if (data.isEmpty) return KleanEmptyView(message: emptyMessage);
     return builder(context, data);
   }

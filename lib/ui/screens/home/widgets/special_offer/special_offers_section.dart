@@ -120,7 +120,7 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
                 data: offers,
                 emptyMessage: 'No promotions yet',
                 onRetry: vm.fetchLatestOffers,
-                strokeWidth: 2,
+                compact: true,
                 builder: _buildCarousel,
               ),
             ),

@@ -72,20 +72,29 @@ void main() {
     });
   });
 
-  testWidgets('the error view fits the 96px category strip', (tester) async {
+  const longMessage =
+      'Location is required to show nearby restaurants, and this '
+      'message is deliberately far longer than any real one';
+
+  testWidgets('a compact error view fits the 96px category strip', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
-        KleanErrorView(
-          message:
-              'Location is required to show nearby restaurants, and this '
-              'message is deliberately far longer than any real one',
-          onRetry: () {},
-        ),
+        KleanErrorView(message: longMessage, onRetry: () {}, compact: true),
         height: 96,
       ),
     );
 
     expect(tester.takeException(), isNull);
     expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('a full-size error view does not truncate', (tester) async {
+    await tester.pumpWidget(host(const KleanErrorView(message: longMessage)));
+
+    final text = tester.widget<Text>(find.text(longMessage));
+    expect(text.maxLines, isNull);
+    expect(text.overflow, isNull);
   });
 }

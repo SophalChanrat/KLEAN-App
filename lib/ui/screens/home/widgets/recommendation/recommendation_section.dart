@@ -77,7 +77,7 @@ class _RecommendationSectionState extends State<RecommendationSection> {
                   data: vm.restaurants,
                   emptyMessage: 'No recommendations yet',
                   onRetry: vm.loadRecommendations,
-                  strokeWidth: 2,
+                  compact: true,
                   builder: (context, restaurants) =>
                       _buildCarousel(vm, restaurants),
                 ),

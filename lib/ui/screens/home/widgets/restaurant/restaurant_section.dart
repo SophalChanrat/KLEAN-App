@@ -76,7 +76,7 @@ class _RestaurantSectionState extends State<RestaurantSection> {
                   data: vm.restaurants,
                   emptyMessage: 'No restaurants nearby',
                   onRetry: vm.load,
-                  strokeWidth: 2,
+                  compact: true,
                   builder: (context, restaurants) =>
                       _buildCarousel(vm, restaurants),
                 ),
