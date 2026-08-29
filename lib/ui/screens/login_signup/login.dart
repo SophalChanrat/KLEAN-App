@@ -134,7 +134,7 @@ class _LoginViewState extends State<_LoginView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Welcome Back", style: KleanTextStyles.heading),
+                const Text("Welcome Back", style: KleanTextStyles.heading),
                 const SizedBox(height: 2),
                 Text(
                   "Sign in to your account",
@@ -148,7 +148,7 @@ class _LoginViewState extends State<_LoginView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text("Email", style: KleanTextStyles.body),
+                      const Text("Email", style: KleanTextStyles.body),
                       const SizedBox(height: 5),
                       KleanTextField(
                         label: "Email",
@@ -167,7 +167,7 @@ class _LoginViewState extends State<_LoginView> {
                         },
                       ),
                       const SizedBox(height: 6),
-                      Text("Password", style: KleanTextStyles.body),
+                      const Text("Password", style: KleanTextStyles.body),
                       const SizedBox(height: 5),
                       KleanTextField(
                         label: "Password",
@@ -218,7 +218,7 @@ class _LoginViewState extends State<_LoginView> {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Divider(
                         color: KleanColors.textSecondary,
                         thickness: 1,
@@ -233,7 +233,7 @@ class _LoginViewState extends State<_LoginView> {
                         ),
                       ),
                     ),
-                    Expanded(
+                    const Expanded(
                       child: Divider(
                         color: KleanColors.textSecondary,
                         thickness: 1,

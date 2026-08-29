@@ -30,7 +30,7 @@ class RouteErrorScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.explore_off_outlined,
                   size: 56,
                   color: KleanColors.textSecondary,

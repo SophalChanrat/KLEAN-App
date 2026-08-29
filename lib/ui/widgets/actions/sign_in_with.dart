@@ -27,7 +27,7 @@ class SignInWith extends StatelessWidget {
           backgroundColor: KleanColors.textWhite,
           foregroundColor: KleanColors.textPrimary,
           elevation: 0,
-          side: BorderSide(color: KleanColors.textSecondary),
+          side: const BorderSide(color: KleanColors.textSecondary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
           ),

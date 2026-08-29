@@ -105,7 +105,7 @@ class _BotAvatar extends StatelessWidget {
 class _UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return CircleAvatar(
+    return const CircleAvatar(
       radius: 16,
       backgroundColor: KleanColors.backgroundAccent,
       child: Icon(Icons.person, size: 20, color: KleanColors.textSecondary),

@@ -60,9 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         Positioned.fill(
                           top: 200,
                           child: Container(
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               color: KleanColors.textWhite,
-                              borderRadius: const BorderRadius.only(
+                              borderRadius: BorderRadius.only(
                                 topLeft: Radius.circular(
                                   KleanSpacings.radiusLarge,
                                 ),

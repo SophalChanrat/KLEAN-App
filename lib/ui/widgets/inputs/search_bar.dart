@@ -42,7 +42,7 @@ class _SearchBarState extends State<KleanSearchBar> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hintText,
-        prefixIcon: Icon(Icons.search, color: KleanColors.inactive),
+        prefixIcon: const Icon(Icons.search, color: KleanColors.inactive),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
           borderSide: BorderSide.none,

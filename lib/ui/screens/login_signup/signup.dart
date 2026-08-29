@@ -95,7 +95,7 @@ class _SignupViewState extends State<_SignupView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Sign Up", style: KleanTextStyles.heading),
+                const Text("Sign Up", style: KleanTextStyles.heading),
                 const SizedBox(height: 2),
                 Text(
                   "Create your account to start exploring nearby restaurants and personalized recommendations.",
@@ -109,7 +109,7 @@ class _SignupViewState extends State<_SignupView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text("Fullname", style: KleanTextStyles.body),
+                      const Text("Fullname", style: KleanTextStyles.body),
                       const SizedBox(height: 5),
                       KleanTextField(
                         label: "Fullname",
@@ -123,7 +123,7 @@ class _SignupViewState extends State<_SignupView> {
                           return null;
                         },
                       ),
-                      Text("Email", style: KleanTextStyles.body),
+                      const Text("Email", style: KleanTextStyles.body),
                       const SizedBox(height: 5),
                       KleanTextField(
                         label: "Email",
@@ -142,7 +142,7 @@ class _SignupViewState extends State<_SignupView> {
                         },
                       ),
                       const SizedBox(height: 6),
-                      Text("Password", style: KleanTextStyles.body),
+                      const Text("Password", style: KleanTextStyles.body),
                       const SizedBox(height: 5),
                       KleanTextField(
                         label: "Password",

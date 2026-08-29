@@ -25,7 +25,7 @@ class Offer extends StatelessWidget {
           AppRouter.specialOffers,
           extra: {'restaurantId': restaurantId},
         ),
-        icon: Icon(
+        icon: const Icon(
           Icons.arrow_forward_ios,
           color: KleanColors.textPrimary,
           size: 14,

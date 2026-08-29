@@ -52,7 +52,7 @@ class About extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 "About",
                 style: TextStyle(
                   fontSize: 18,

@@ -84,7 +84,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                     Expanded(
                       child: Text(
                         widget.title,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                           color: KleanColors.textPrimary,

@@ -157,7 +157,7 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
               color: KleanColors.primary,
             ),
             const SizedBox(height: 16),
-            Text('Verify Your Email', style: KleanTextStyles.heading),
+            const Text('Verify Your Email', style: KleanTextStyles.heading),
             const SizedBox(height: 8),
             Text(
               'We sent a verification link to:\n${widget.email}\n\nPlease open your inbox and verify your account before continuing.',

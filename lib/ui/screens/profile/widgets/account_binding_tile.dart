@@ -65,7 +65,7 @@ class AccountBindingTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(
+              const Icon(
                 Icons.chevron_right,
                 color: KleanColors.textSecondary,
                 size: 20,

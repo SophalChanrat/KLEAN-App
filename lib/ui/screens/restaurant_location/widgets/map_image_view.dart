@@ -33,7 +33,7 @@ class RestaurantGoogleMapView extends StatelessWidget {
     if (!_isSupportedPlatform) {
       return Container(
         color: KleanColors.inactive,
-        child: Center(
+        child: const Center(
           child: Icon(
             Icons.map_outlined,
             size: 52,

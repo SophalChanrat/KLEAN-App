@@ -4,35 +4,35 @@ import 'package:klean_app/utils/animation.dart';
 class KleanColors {
   static const Color primary = Color(0xFFFFC107);
 
-  static Color backgroundAccent = const Color(0xFFEDEDED);
+  static const Color backgroundAccent = Color(0xFFEDEDED);
 
-  static Color textPrimary = const Color(0xFF212121);
-  static Color textSecondary = const Color(0xFF757575);
-  static Color inactive = const Color(0xFFD9D9D9);
+  static const Color textPrimary = Color(0xFF212121);
+  static const Color textSecondary = Color(0xFF757575);
+  static const Color inactive = Color(0xFFD9D9D9);
 
-  static Color textWhite = Colors.white;
+  static const Color textWhite = Colors.white;
 }
 
 ///
 /// Definition of App text styles.
 ///
 class KleanTextStyles {
-  static TextStyle heading = const TextStyle(
+  static const TextStyle heading = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w500,
   );
 
-  static TextStyle body = const TextStyle(
+  static const TextStyle body = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle label = const TextStyle(
+  static const TextStyle label = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle button = const TextStyle(
+  static const TextStyle button = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,
   );

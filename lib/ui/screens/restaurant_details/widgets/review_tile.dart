@@ -38,7 +38,7 @@ class ReviewTile extends StatelessWidget {
         backgroundImage: avatarProvider,
         backgroundColor: Colors.grey.shade200,
         child: avatarProvider == null
-            ? Icon(Icons.person, color: KleanColors.textSecondary)
+            ? const Icon(Icons.person, color: KleanColors.textSecondary)
             : null,
       ),
       title: Column(
@@ -71,7 +71,7 @@ class ReviewTile extends StatelessWidget {
         ),
       ),
       trailing: hasTrailing
-          ? Icon(
+          ? const Icon(
               Icons.arrow_forward_ios,
               color: KleanColors.textPrimary,
               size: 16,

@@ -39,7 +39,7 @@ class ProfileInfoTile extends StatelessWidget {
                 ),
               if (onTap != null) const SizedBox(width: 4),
               if (onTap != null)
-                Icon(
+                const Icon(
                   Icons.chevron_right,
                   color: KleanColors.textSecondary,
                   size: 20,

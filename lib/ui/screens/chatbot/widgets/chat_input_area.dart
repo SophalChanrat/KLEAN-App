@@ -71,7 +71,7 @@ class _MessageTextField extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: KleanSpacings.m),
-          Icon(Icons.search, color: KleanColors.textSecondary),
+          const Icon(Icons.search, color: KleanColors.textSecondary),
           const SizedBox(width: KleanSpacings.xs),
           Expanded(
             child: TextField(

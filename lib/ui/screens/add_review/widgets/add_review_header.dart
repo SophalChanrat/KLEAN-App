@@ -15,7 +15,7 @@ class AddReviewHeader extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       leading: IconButton(
         onPressed: () => context.pop(),
-        icon: Icon(Icons.close, color: KleanColors.textPrimary),
+        icon: const Icon(Icons.close, color: KleanColors.textPrimary),
       ),
       centerTitle: false,
       titleSpacing: 0,

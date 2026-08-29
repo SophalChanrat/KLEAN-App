@@ -29,7 +29,7 @@ class KleanTextField extends StatelessWidget {
       obscureText: isObscue,
       decoration: InputDecoration(
         border: OutlineInputBorder(
-          borderSide: BorderSide(color: KleanColors.inactive),
+          borderSide: const BorderSide(color: KleanColors.inactive),
           borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
         ),
         labelText: label,

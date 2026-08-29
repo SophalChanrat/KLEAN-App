@@ -49,7 +49,7 @@ class TopBar extends StatelessWidget {
                   backgroundColor: KleanColors.textWhite,
                   backgroundImage: imageProvider,
                   child: imageProvider == null
-                      ? Icon(Icons.person, color: KleanColors.textPrimary)
+                      ? const Icon(Icons.person, color: KleanColors.textPrimary)
                       : null,
                 );
               },

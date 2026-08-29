@@ -96,7 +96,7 @@ class _QuickActionChip extends StatelessWidget {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: KleanColors.inactive),
+        side: const BorderSide(color: KleanColors.inactive),
       ),
       onPressed: onPressed,
     );

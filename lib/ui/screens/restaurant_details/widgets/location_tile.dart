@@ -34,7 +34,7 @@ class LocationTile extends StatelessWidget {
       ),
       trailing: onTap == null
           ? null
-          : Icon(
+          : const Icon(
               Icons.arrow_forward_ios,
               size: 16,
               color: KleanColors.textSecondary,
