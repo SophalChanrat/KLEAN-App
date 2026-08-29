@@ -165,8 +165,9 @@ class _SignupViewState extends State<_SignupView> {
                 ),
                 const SizedBox(height: 15),
                 AppButton(
-                  text: vm.isLoading ? "Creating account..." : "Register",
-                  onPressed: vm.isLoading ? () {} : _handleSignup,
+                  text: "Register",
+                  onPressed: _handleSignup,
+                  isLoading: vm.isLoading,
                 ),
                 const SizedBox(height: 15),
                 Center(
@@ -177,7 +178,7 @@ class _SignupViewState extends State<_SignupView> {
                       AppButton(
                         text: "Log In",
                         onPressed: vm.isLoading
-                            ? () {}
+                            ? null
                             : () {
                                 context.push(AppRouter.login);
                               },

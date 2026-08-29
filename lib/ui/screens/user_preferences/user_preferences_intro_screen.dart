@@ -198,8 +198,9 @@ class _UserPreferencesIntroView extends StatelessWidget {
                     ),
                     const SizedBox(height: KleanSpacings.m),
                     AppButton(
-                      text: vm.isSaving ? 'Saving...' : 'Save & Continue',
-                      onPressed: vm.isSaving ? () {} : () => _submit(context),
+                      text: 'Save & Continue',
+                      onPressed: () => _submit(context),
+                      isLoading: vm.isSaving,
                     ),
                   ],
                 ),

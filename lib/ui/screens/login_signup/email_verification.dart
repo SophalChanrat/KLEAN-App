@@ -167,12 +167,9 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: _isResendInProgress
-                  ? 'Sending verification email...'
-                  : 'Resend Verification Email',
-              onPressed: _isResendInProgress
-                  ? () {}
-                  : () => _handleResendEmail(context),
+              text: 'Resend Verification Email',
+              onPressed: () => _handleResendEmail(context),
+              isLoading: _isResendInProgress,
               type: ButtonType.secondary,
             ),
             const SizedBox(height: 12),

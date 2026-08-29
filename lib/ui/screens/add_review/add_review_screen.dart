@@ -144,10 +144,9 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                     const Spacer(),
                     if (canPost)
                       AppButton(
-                        text: vm.isSubmitting ? 'Posting...' : 'Post',
-                        onPressed: vm.isSubmitting
-                            ? () {}
-                            : () => _onPostReview(vm),
+                        text: 'Post',
+                        onPressed: () => _onPostReview(vm),
+                        isLoading: vm.isSubmitting,
                       ),
                   ],
                 ),

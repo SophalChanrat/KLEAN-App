@@ -194,8 +194,9 @@ class _LoginViewState extends State<_LoginView> {
                 ),
                 const SizedBox(height: 8),
                 AppButton(
-                  text: vm.isLoading ? "Logging in..." : "Log in",
-                  onPressed: vm.isLoading ? () {} : _handleLogin,
+                  text: "Log in",
+                  onPressed: _handleLogin,
+                  isLoading: vm.isLoading,
                 ),
                 const SizedBox(height: 15),
                 Center(
@@ -244,7 +245,8 @@ class _LoginViewState extends State<_LoginView> {
                 const SizedBox(height: 20),
                 SignInWith(
                   label: "Sign in with Google",
-                  onPressed: vm.isLoading ? () {} : _handleGoogleSignIn,
+                  onPressed: _handleGoogleSignIn,
+                  isLoading: vm.isLoading,
                   iconWidget: Image.asset(
                     "assets/images/google.png",
                     fit: BoxFit.contain,
@@ -253,7 +255,8 @@ class _LoginViewState extends State<_LoginView> {
                 const SizedBox(height: 20),
                 SignInWith(
                   label: "Sign in with Facebook",
-                  onPressed: vm.isLoading ? () {} : _handleFacebookSignIn,
+                  onPressed: _handleFacebookSignIn,
+                  isLoading: vm.isLoading,
                   iconWidget: const FaIcon(
                     FontAwesomeIcons.facebook,
                     color: Color(0xFF1877F2),

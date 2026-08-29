@@ -9,12 +9,14 @@ class SignInWith extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.iconColor,
+    this.isLoading = false,
   });
   final IconData? icon;
   final Widget? iconWidget;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? iconColor;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class SignInWith extends StatelessWidget {
       height: 52,
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: KleanColors.textWhite,
           foregroundColor: KleanColors.textPrimary,

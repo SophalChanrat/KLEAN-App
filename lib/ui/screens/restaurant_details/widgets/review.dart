@@ -47,7 +47,7 @@ class Review extends StatelessWidget {
 
               AppButton(
                 text: 'Add Review',
-                onPressed: onAddReview ?? () {},
+                onPressed: onAddReview,
                 type: ButtonType.text,
               ),
             ],
