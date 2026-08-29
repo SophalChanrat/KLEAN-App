@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
-import 'package:klean_app/data/repository/restuarant_repository.dart';
+import 'package:klean_app/data/repository/restaurant_repository.dart';
 import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/services/location_service.dart';
 import 'package:klean_app/services/recommendation.dart';

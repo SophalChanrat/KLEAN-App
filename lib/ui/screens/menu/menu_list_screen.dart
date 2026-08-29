@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
-import 'package:klean_app/data/repository/restuarant_repository.dart';
+import 'package:klean_app/data/repository/restaurant_repository.dart';
 import 'package:klean_app/models/menu.dart';
 import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/router/app_router.dart';
@@ -9,7 +9,7 @@ import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:provider/provider.dart';
-import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodels/favourite_viewmodel.dart';
 
 class MenuListScreen extends StatefulWidget {
   final String? restaurantId;

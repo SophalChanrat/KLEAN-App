@@ -6,7 +6,7 @@ import 'package:klean_app/ui/screens/restaurant_list/widgets/restaurant_card.dar
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_viewmodel.dart';
-import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodels/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantListScreen extends StatefulWidget {

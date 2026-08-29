@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/core/auth/auth_status.dart';
 import 'package:klean_app/router/router.dart';
-import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodels/favourite_viewmodel.dart';
 import 'package:klean_app/ui/screens/restaurant_list/viewmodels/restaurant_list_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:provider/provider.dart';

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:klean_app/data/repository/restuarant_repository.dart';
+import 'package:klean_app/data/repository/restaurant_repository.dart';
 import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/services/location_service.dart';
 

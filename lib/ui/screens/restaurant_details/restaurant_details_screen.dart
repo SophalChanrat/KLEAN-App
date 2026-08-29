@@ -10,7 +10,7 @@ import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/dialogs/location_permission_dialog.dart';
-import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
+import 'package:klean_app/ui/screens/favourite/viewmodels/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantDetailsScreen extends StatelessWidget {

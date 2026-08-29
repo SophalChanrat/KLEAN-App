@@ -1,3 +1,3 @@
 class AppAssets {
-  static const String splashScreen = 'assets/SplashScreen/start_page.png';
+  static const String splashScreen = 'assets/splash_screen/start_page.png';
 }

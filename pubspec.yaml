@@ -85,7 +85,7 @@ flutter:
     - assets/images/
     - assets/images/circle_image/
     - assets/images/restaurant_image/
-    - assets/SplashScreen/
+    - assets/splash_screen/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

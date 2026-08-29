@@ -23,7 +23,7 @@ import 'package:klean_app/ui/screens/restaurant_location/restaurant_location_scr
 import 'package:klean_app/ui/screens/restaurant_location/restaurant_map_screen.dart';
 import 'package:klean_app/ui/screens/review/review_screen.dart';
 import 'package:klean_app/ui/screens/special_offers/special_offers_screen.dart';
-import 'package:klean_app/ui/screens/splashScreen/splash_screen.dart';
+import 'package:klean_app/ui/screens/splash_screen/splash_screen.dart';
 import 'package:klean_app/ui/screens/user_preferences/user_preferences_intro_screen.dart';
 import 'package:klean_app/ui/widgets/display/klean_shell.dart';
 
