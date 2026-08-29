@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/special_offers/viewmodels/special_offers_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/display/custom_filter_tab.dart';
 import 'package:klean_app/ui/screens/special_offers/widgets/special_offer_card.dart';
 import 'package:provider/provider.dart';
@@ -102,37 +103,14 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                               ),
                             ),
                             const SizedBox(height: KleanSpacings.l),
-                            if (vm.isLoading)
-                              const Expanded(
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              )
-                            else if (vm.errorMessage != null)
-                              Expanded(
-                                child: Center(
-                                  child: Text(
-                                    vm.errorMessage!,
-                                    style: KleanTextStyles.label.copyWith(
-                                      color: KleanColors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else if (offers.isEmpty)
-                              Expanded(
-                                child: Center(
-                                  child: Text(
-                                    'No valid promotions available',
-                                    style: KleanTextStyles.label.copyWith(
-                                      color: KleanColors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              Expanded(
-                                child: ListView.builder(
+                            Expanded(
+                              child: AsyncStateView<SpecialOfferListItem>(
+                                isLoading: vm.isLoading,
+                                error: vm.errorMessage,
+                                data: offers,
+                                emptyMessage: 'No valid promotions available',
+                                onRetry: vm.fetchOffers,
+                                builder: (context, offers) => ListView.builder(
                                   itemCount: offers.length,
                                   padding: const EdgeInsets.only(
                                     bottom: KleanSpacings.l,
@@ -166,6 +144,7 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                                   },
                                 ),
                               ),
+                            ),
                           ],
                         );
                       },

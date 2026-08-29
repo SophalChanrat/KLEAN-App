@@ -7,6 +7,7 @@ import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/menu/widgets/menu_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:provider/provider.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 
@@ -250,42 +251,20 @@ class _MenuListScreenState extends State<MenuListScreen> {
   }
 
   Widget _buildBody(FavouriteViewModel favouriteVm) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    return AsyncStateView<Menu>(
+      isLoading: _isLoading,
+      error: _errorMessage,
+      data: _menus,
+      emptyMessage: 'No menu items found.',
+      onRetry: _fetchMenus,
+      builder: (context, menus) => _buildList(favouriteVm, menus),
+    );
+  }
 
-    if (_errorMessage != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _errorMessage!,
-              style: KleanTextStyles.label.copyWith(
-                color: KleanColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: KleanSpacings.s),
-            TextButton(onPressed: _fetchMenus, child: const Text('Retry')),
-          ],
-        ),
-      );
-    }
-
-    if (_menus.isEmpty) {
-      return Center(
-        child: Text(
-          'No menu items found.',
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
+  Widget _buildList(FavouriteViewModel favouriteVm, List<Menu> menus) {
     return Column(
-      children: List.generate(_menus.length, (index) {
-        final menu = _menus[index];
+      children: List.generate(menus.length, (index) {
+        final menu = menus[index];
         final discounted = _discountedPriceFor(menu);
         final originalPrice = menu.price.toStringAsFixed(
           menu.price % 1 == 0 ? 0 : 2,
