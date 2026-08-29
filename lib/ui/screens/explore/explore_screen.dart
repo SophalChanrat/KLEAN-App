@@ -33,6 +33,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Future<void> _openResult(SearchResultItem result) async {
     await _viewModel.recordRecentFromResult(result);
+    if (!mounted) return;
 
     if (result.type == SearchResultType.restaurant) {
       final restaurantId = (result.restaurantId ?? '').trim();
