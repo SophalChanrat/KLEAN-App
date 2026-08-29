@@ -16,7 +16,11 @@ class HistoryTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: Row(
           children: [
-            const Icon(Icons.history, color: Colors.grey, size: 20),
+            const Icon(
+              Icons.history,
+              color: KleanColors.textSecondary,
+              size: 20,
+            ),
             const SizedBox(width: KleanSpacings.s),
             Expanded(
               child: Text(
@@ -27,7 +31,11 @@ class HistoryTile extends StatelessWidget {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.close, color: Colors.black, size: 20),
+              icon: const Icon(
+                Icons.close,
+                color: KleanColors.textPrimary,
+                size: 20,
+              ),
               onPressed: onClear,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),

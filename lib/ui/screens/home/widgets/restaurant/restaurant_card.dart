@@ -89,8 +89,8 @@ class RestaurantCard extends StatelessWidget {
     return Container(
       height: 110,
       width: 170,
-      color: Colors.grey[200],
-      child: const Icon(Icons.restaurant, color: Colors.grey),
+      color: KleanColors.backgroundAccent,
+      child: const Icon(Icons.restaurant, color: KleanColors.textSecondary),
     );
   }
 }

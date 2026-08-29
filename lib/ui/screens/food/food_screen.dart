@@ -125,7 +125,7 @@ class _FoodScreenState extends State<FoodScreen> {
     final bottomPanelTop = screenHeight * (1 - bottomPanelHeightFactor);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F1F1),
+      backgroundColor: KleanColors.surfaceMuted,
       body: Stack(
         children: [
           SizedBox(
@@ -160,7 +160,7 @@ class _FoodScreenState extends State<FoodScreen> {
                     onTap: () {
                       context.pop();
                     },
-                    color: Colors.black,
+                    color: KleanColors.textPrimary,
                   ),
                   _iconCircle(
                     isFavourite ? Icons.favorite : Icons.favorite_border,
@@ -177,7 +177,7 @@ class _FoodScreenState extends State<FoodScreen> {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
               decoration: const BoxDecoration(
-                color: Color(0xFFF4F4F4),
+                color: KleanColors.surfaceMuted,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
               ),
               child: Column(
@@ -201,7 +201,7 @@ class _FoodScreenState extends State<FoodScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         _reviewError!,
-                        style: const TextStyle(color: Colors.red),
+                        style: const TextStyle(color: KleanColors.danger),
                       ),
                     )
                   else
@@ -239,7 +239,7 @@ class _FoodScreenState extends State<FoodScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF4F4F4),
+                color: KleanColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: [
                   BoxShadow(

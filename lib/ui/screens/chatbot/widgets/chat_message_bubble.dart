@@ -48,7 +48,7 @@ class ChatMessageBubble extends StatelessWidget {
               child: Text(
                 message.content,
                 style: KleanTextStyles.body.copyWith(
-                  color: isUser ? Colors.black : KleanColors.textPrimary,
+                  color: KleanColors.textPrimary,
                 ),
               ),
             ),

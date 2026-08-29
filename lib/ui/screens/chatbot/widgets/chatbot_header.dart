@@ -18,14 +18,14 @@ class ChatbotHeader extends StatelessWidget {
               Text(
                 'Chatbot',
                 style: KleanTextStyles.heading.copyWith(
-                  color: Colors.black,
+                  color: KleanColors.textPrimary,
                   fontSize: 22,
                 ),
               ),
               Text(
                 'Explore more restaurants with our Chatbot',
                 style: KleanTextStyles.label.copyWith(
-                  color: Colors.black87,
+                  color: KleanColors.textSecondary,
                   fontSize: 12,
                 ),
               ),

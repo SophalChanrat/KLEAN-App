@@ -67,7 +67,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                 children: [
                   Text(
                     vm.errorMessage!,
-                    style: const TextStyle(color: Colors.red),
+                    style: const TextStyle(color: KleanColors.danger),
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton(
@@ -148,7 +148,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                             ),
                             color: isFavourite
                                 ? KleanColors.primary
-                                : Colors.black,
+                                : KleanColors.textPrimary,
                             onPressed: () =>
                                 favouriteVm.toggleRestaurantFavourite(r),
                           ),
@@ -240,8 +240,12 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
     return Container(
       width: double.infinity,
       height: 220,
-      color: Colors.grey[200],
-      child: const Icon(Icons.restaurant, size: 60, color: Colors.grey),
+      color: KleanColors.backgroundAccent,
+      child: const Icon(
+        Icons.restaurant,
+        size: 60,
+        color: KleanColors.textSecondary,
+      ),
     );
   }
 }

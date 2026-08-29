@@ -36,7 +36,7 @@ class ReviewTile extends StatelessWidget {
     return ListTile(
       leading: CircleAvatar(
         backgroundImage: avatarProvider,
-        backgroundColor: Colors.grey.shade200,
+        backgroundColor: KleanColors.backgroundAccent,
         child: avatarProvider == null
             ? const Icon(Icons.person, color: KleanColors.textSecondary)
             : null,

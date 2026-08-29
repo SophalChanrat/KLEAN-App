@@ -45,7 +45,7 @@ class ProfileHeader extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 36,
-                    backgroundColor: Colors.grey[300],
+                    backgroundColor: KleanColors.inactive,
                     backgroundImage: _imageProvider,
                     child: _imageProvider == null
                         ? const Icon(
@@ -76,13 +76,13 @@ class ProfileHeader extends StatelessWidget {
                                 height: 14,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: KleanColors.textPrimary,
                                 ),
                               )
                             : const Icon(
                                 Icons.camera_alt,
                                 size: 14,
-                                color: Colors.black87,
+                                color: KleanColors.textPrimary,
                               ),
                       ),
                     ),

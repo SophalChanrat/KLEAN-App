@@ -105,7 +105,7 @@ class _StartScreenState extends State<StartScreen> {
             Text(
               page['description']!,
               style: KleanTextStyles.body.copyWith(
-                color: Colors.grey,
+                color: KleanColors.textSecondary,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,

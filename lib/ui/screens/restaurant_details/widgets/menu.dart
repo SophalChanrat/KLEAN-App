@@ -103,8 +103,8 @@ class MenuCard extends StatelessWidget {
   Widget _placeholder() {
     return Container(
       height: 100,
-      color: Colors.grey[200],
-      child: const Icon(Icons.fastfood, color: Colors.grey),
+      color: KleanColors.backgroundAccent,
+      child: const Icon(Icons.fastfood, color: KleanColors.textSecondary),
     );
   }
 }

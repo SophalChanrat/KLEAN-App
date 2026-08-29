@@ -52,7 +52,10 @@ class ReviewScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(vm.errorMessage!, style: const TextStyle(color: Colors.red)),
+            Text(
+              vm.errorMessage!,
+              style: const TextStyle(color: KleanColors.danger),
+            ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: vm.fetchReviews,

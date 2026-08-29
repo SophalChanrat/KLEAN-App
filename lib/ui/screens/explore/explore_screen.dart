@@ -100,7 +100,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 const SizedBox(width: KleanSpacings.m),
                                 const Icon(
                                   Icons.tune,
-                                  color: Colors.grey,
+                                  color: KleanColors.textSecondary,
                                   size: 30,
                                 ),
                               ],

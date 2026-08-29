@@ -24,9 +24,9 @@ class BudgetInput extends StatelessWidget {
           child: Container(
             height: 36,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: KleanColors.surface,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: KleanColors.inactive),
             ),
             child: TextField(
               controller: controller,
@@ -37,7 +37,7 @@ class BudgetInput extends StatelessWidget {
               decoration: const InputDecoration(
                 prefixText: r'$ ',
                 hintText: '0.00',
-                hintStyle: TextStyle(color: Colors.grey),
+                hintStyle: TextStyle(color: KleanColors.textSecondary),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(

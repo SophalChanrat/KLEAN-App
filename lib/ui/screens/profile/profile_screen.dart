@@ -235,7 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   child: Text(
                                     vm.errorMessage!,
                                     style: KleanTextStyles.label.copyWith(
-                                      color: Colors.redAccent,
+                                      color: KleanColors.danger,
                                     ),
                                   ),
                                 ),
@@ -360,7 +360,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     }
                                   },
                                   type: ButtonType.secondary,
-                                  color: Colors.redAccent,
+                                  color: KleanColors.danger,
                                 ),
                               ),
 
