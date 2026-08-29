@@ -1673,6 +1673,19 @@ whose `uid` is missing or holds their own document ID — the residue of the old
 injection. `firestore.rules:13` gates writes on that field, so guessing an
 owner would hand someone else's restaurant away.
 
+**One consequence to watch.** `Restaurant.fromRow`, the HTTP path for
+`ApiConfig.nearbyPath`, no longer accepts a bare `uid` as an id either. The
+backend's contract is unverified; if it returns the document identifier there,
+those rows get `id = ''` and the symptom is nearby cards that are not
+tappable, with nothing in the logs. Recorded by a test rather than
+accommodated — `uid` means owner, and `restaurant_uid` / `restaurantUid` are
+still honoured. `_getNearbyLocal`, the fallback that runs when the endpoint
+errors, goes through `fromFirestore` and is unaffected.
+
+`ownerUid` is **recovered but unconsumed**: nothing outside the model reads it,
+and `fromMap(toMap(x)).ownerUid` is null by design — only a snapshot can
+populate it. That is deliberate until the census says what the field holds.
+
 > **Correction.** H-1 says "142 `??` operators across `lib/models/` and
 > `lib/data/` — the large majority of them schema-key fallbacks … 20 in
 > `user_preference.dart`". The count conflates two kinds. Of the 149 there

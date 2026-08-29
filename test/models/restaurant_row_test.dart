@@ -49,6 +49,19 @@ void main() {
       expect(restaurant.id, 'r1');
     });
 
+    // The nearby endpoint's contract is unverified. If it returns the document
+    // identifier under a bare `uid`, these rows now get no id -- the symptom
+    // would be nearby cards that are not tappable, with nothing in the logs.
+    // Recorded rather than accommodated: `uid` means owner (H-1), and the
+    // backend spellings restaurant_uid/restaurantUid are still honoured.
+    test('a bare uid is not an id, even from the backend', () {
+      expect(Restaurant.fromRow({'name': 'Malis', 'uid': 'x'}).id, isEmpty);
+      expect(
+        Restaurant.fromRow({'name': 'Malis', 'restaurant_uid': 'x'}).id,
+        'x',
+      );
+    });
+
     test('trims the id it resolves', () {
       expect(Restaurant.fromRow({'id': ' r1 '}).id, 'r1');
     });
