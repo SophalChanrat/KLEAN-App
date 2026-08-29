@@ -48,28 +48,24 @@ class KleanCategoryColors {
 
 /// Promotion card palettes, cycled by index.
 class KleanPromoPalette {
-  const KleanPromoPalette(this.gradient, this.badge, this.imageTint);
+  const KleanPromoPalette(this.gradient, this.badge);
 
   final List<Color> gradient;
   final Color badge;
-  final Color imageTint;
 
   static const List<KleanPromoPalette> values = [
-    KleanPromoPalette(
-      [Color(0xFFFFD89B), Color(0xFFFF9A3C)],
-      Color(0xFFF57C00),
-      Color(0xFFFFC78A),
-    ),
-    KleanPromoPalette(
-      [Color(0xFFFFE7C6), Color(0xFFFFB04C)],
-      Color(0xFFF39C12),
-      Color(0xFFFFD8A4),
-    ),
-    KleanPromoPalette(
-      [Color(0xFFFFD5C2), Color(0xFFFF7B54)],
-      Color(0xFFF05A28),
-      Color(0xFFFFB59D),
-    ),
+    KleanPromoPalette([
+      Color(0xFFFFD89B),
+      Color(0xFFFF9A3C),
+    ], Color(0xFFF57C00)),
+    KleanPromoPalette([
+      Color(0xFFFFE7C6),
+      Color(0xFFFFB04C),
+    ], Color(0xFFF39C12)),
+    KleanPromoPalette([
+      Color(0xFFFFD5C2),
+      Color(0xFFFF7B54),
+    ], Color(0xFFF05A28)),
   ];
 
   static KleanPromoPalette forIndex(int index) =>

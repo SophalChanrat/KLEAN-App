@@ -1594,7 +1594,7 @@ Sequenced so each phase unblocks the next. Estimates assume one engineer.
 | 40 | Firebase Analytics + Performance Monitoring | M |
 | 41 | Firebase App Check | M |
 | 42 | **M-13** Localisation: English + Khmer | L |
-| 43 | **M-14** Dark mode (needs #22) | M |
+| 43 | **M-14** Dark mode: move `KleanColors` to a `ThemeExtension`, then add `darkTheme` — #22 centralised *which* colours exist, not *how* they are read, and the move costs the `const` promotion from `35ef5d3` | L |
 | 44 | **M-17** Accessibility pass: semantics, contrast, tap targets | M |
 | 45 | `firestore.indexes.json` under version control | S |
 | 46 | Release checklist + versioning policy + `README.md` (L-7) | S |

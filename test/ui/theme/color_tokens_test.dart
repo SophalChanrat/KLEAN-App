@@ -12,7 +12,9 @@ void main() {
   const allowedRawColors = {'Colors.transparent'};
 
   final rawColor = RegExp(r'(?:^|[^A-Za-z0-9_])(Colors\.[a-zA-Z0-9_]+)');
-  final hexColor = RegExp(r'Color\(0x[0-9a-fA-F]+\)');
+  final hexColor = RegExp(
+    r'Color\(0x[0-9a-fA-F]+\)|Color\.from(?:ARGB|RGBO)\(',
+  );
 
   late List<File> sources;
 
@@ -48,7 +50,7 @@ void main() {
     );
   });
 
-  test('no hardcoded Color(0x…) literals outside the token file', () {
+  test('no hardcoded colour literals outside the token file', () {
     final offenders = <String>[];
 
     for (final file in sources) {
