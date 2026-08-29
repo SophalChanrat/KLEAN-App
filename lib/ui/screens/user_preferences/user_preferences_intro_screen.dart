@@ -84,6 +84,7 @@ class _UserPreferencesIntroView extends StatelessWidget {
     );
   }
 
+  @override
   Widget build(BuildContext context) {
     final vm = context.watch<UserPreferencesViewModel>();
 

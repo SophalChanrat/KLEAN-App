@@ -8,7 +8,6 @@ import 'package:klean_app/ui/screens/profile/widgets/profile_header.dart';
 import 'package:klean_app/ui/screens/profile/widgets/profile_info_tile.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
-import 'package:klean_app/ui/widgets/display/nav_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
@@ -21,16 +20,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final int _navIndex = 4; // profile tab active
-
-  static const List<NavBarItem> _navItems = [
-    NavBarItem(icon: Icons.home, label: 'Home'),
-    NavBarItem(icon: Icons.search, label: 'Search'),
-    NavBarItem(icon: Icons.chat_bubble_outline, label: 'Chat'),
-    NavBarItem(icon: Icons.favorite_border, label: 'Favourite'),
-    NavBarItem(icon: Icons.person, label: 'Profile'),
-  ];
-
   void _showEditSheet(
     BuildContext context,
     ProfileViewModel vm, {

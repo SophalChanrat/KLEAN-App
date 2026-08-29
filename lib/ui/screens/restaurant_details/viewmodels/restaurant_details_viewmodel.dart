@@ -29,7 +29,7 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
   List<Review> get reviews => _latestReviews;
   double get displayRating {
     if (_reviews.isNotEmpty) {
-      final total = _reviews.fold<int>(0, (sum, r) => sum + r.rating);
+      final total = _reviews.fold<int>(0, (acc, r) => acc + r.rating);
       return total / _reviews.length;
     }
     return _restaurant?.avgRating ?? 0.0;
