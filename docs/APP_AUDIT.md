@@ -1472,8 +1472,9 @@ silently widening the phase.
 | ⬜ 25 | Git workflow, `.gitignore`, branch protection | ⬜ Not started | |
 
 **Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
-**16 passing** (was 8); raw `Colors.*` 89 → **6**, all `Colors.transparent`;
-hardcoded `Color(0x…)` outside `theme.dart` 22 → **0**.
+**16 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
+89 → **6**, all `Colors.transparent`; hardcoded colour literals outside
+`theme.dart` 22 → **0**.
 
 ### Deviations from the plan, and why
 
