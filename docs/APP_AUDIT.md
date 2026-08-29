@@ -1467,14 +1467,15 @@ silently widening the phase.
 | ✅ 20 | **M-11** Typed `LoginResult` | ✅ Done in Phase 2 | fell out of C-5 |
 | ✅ 21 | **M-10** Remove `password` from `User` | ✅ Done | |
 | ✅ 22 | **M-15/M-16** Tokens; `AppButton` disabled/loading | ✅ Done | see deviation below |
-| ⬜ 23 | **M-7** `AsyncStateView` across data-backed sections | ⬜ Not started | |
+| ✅ 23 | **M-7** `AsyncStateView` across data-backed sections | ✅ Done | 9 wrappers + 4 primitive sites, 13 files |
 | ⬜ 24 | Folder/file renames (L-1, L-2, L-3) | ⬜ Not started | |
 | ⬜ 25 | Git workflow, `.gitignore`, branch protection | ⬜ Not started | |
 
 **Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
-**16 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
+**23 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
 89 → **6**, all `Colors.transparent`; hardcoded colour literals outside
-`theme.dart` 22 → **0**.
+`theme.dart` 22 → **0**; hand-rolled loading/error/empty branches → **0**
+outside `async_state_view.dart`.
 
 ### Deviations from the plan, and why
 
@@ -1503,6 +1504,40 @@ The colour migration landed as two commits on purpose: `b87ea33` is 60 sites
 where the token and the raw value are the same ARGB, and `80e7018` is the 31
 where the rendered colour moves, each shift listed in the commit body. Nothing
 in the suite covers those 15 files, so the second commit is verified by reading.
+
+
+Item 23 notes, since M-7's table lists more than its fix does:
+
+- **M-7's fix names only `AsyncStateView`, so that is what item 23 delivered.**
+  The finding's table also flags `loadingBuilder` (0 sites) and pull-to-refresh
+  (1 site). `loadingBuilder` is roadmap **item 30, Phase 4**, alongside
+  `cached_network_image`; pull-to-refresh is in neither M-7's fix nor item 23,
+  and the Retry button now covers "cannot retry without leaving the screen",
+  which was the stated harm. Both rows are deliberately untouched.
+
+- **The wrapper is generic over `List<T>`, as M-7 sketches, so `builder` only
+  ever sees a non-empty list.** Three callers render a whole `Scaffold` per
+  state (`restaurant_details`) or already own their empty state
+  (`review_screen`, `food_screen`), so `KleanLoader` / `KleanErrorView` /
+  `KleanEmptyView` are public and used directly there.
+
+- **`KleanErrorView` is sized for its tightest caller.** The home category
+  strip is a fixed 96px box, so the message caps at two lines and the retry
+  button at 40px. A test renders an over-long message at 96px; removing the cap
+  makes it fail with "overflowed by 4.0 pixels".
+
+- **Home sections gain a Retry button and an error colour shift.** They
+  rendered `errorMessage` in `textSecondary` with no action; they now use
+  `danger` with a button, matching what `restaurant_list` and `review` already
+  did. Same category of change as the 31 colour swaps in `80e7018`.
+
+- **M-7 says this "drops in with no state-layer changes". Two were needed.**
+  `RestaurantSectionViewModel._init` became public `load()` — it was the one
+  section VM with no public refetch, and it does nothing but fetch. And
+  `FavouriteViewModel` gained an `errorMessage`: it had none, so
+  `favourite_screen` showed "You don't have any favourite menus yet!" both
+  while loading and after a failure that `loadFavourites` caught and logged.
+  That screen was the purest instance of the M-7/H-5 compound in the app.
 
 ### New finding raised during Phase 3
 
