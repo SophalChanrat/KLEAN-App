@@ -1469,7 +1469,7 @@ silently widening the phase.
 | ✅ 22 | **M-15/M-16** Tokens; `AppButton` disabled/loading | ✅ Done | see deviation below |
 | ✅ 23 | **M-7** `AsyncStateView` across data-backed sections | ✅ Done | 9 wrappers + 4 primitive sites, 13 files |
 | ✅ 24 | Folder/file renames (L-1, L-2, L-3) | ✅ Done | + `assets/SplashScreen/` |
-| ⬜ 25 | Git workflow, `.gitignore`, branch protection | ⬜ Not started | |
+| 🟡 25 | Git workflow, `.gitignore`, branch protection | 🟡 Partly | protection needs repo admin |
 
 **Verified:** `flutter analyze` **0 issues**; `dart format` clean; `flutter test`
 **23 passing** (was 8); `flutter build apk --release` succeeds; raw `Colors.*`
@@ -1572,6 +1572,29 @@ one, so it sat outside item 24's row.
 `assets/logo/logo.png`, not the renamed folder, so a regenerate still works.
 The `android:windowSplashScreen*` entries in `values-v31/styles.xml` are
 platform attribute names, not paths.
+
+
+Item 25 landed the parts that live in the repository. `.gitignore` was already
+correct — Phase 1 did it in `23d592e` and `accbe24`, and every §11 bullet
+checks out: no `*.lock`, `**/service_key.json` without the broken `./` prefix,
+`key.properties` / `*.jks` / `*.keystore`, and `.env.*` with `!.env.example`.
+`git ls-files -ci --exclude-standard` is empty.
+
+What is new is enforcement: `.githooks/commit-msg` plus `tool/setup-git.sh`,
+which also sets `pull.rebase true`. **Two things it deliberately does not do:**
+
+- **The hook binds only clones that ran the setup script.** Git does not read
+  `.git/hooks` from the repository, so the hook is a fast local check and
+  **item 38 (CI, Phase 5) is the actual lock.** The hook is POSIX `sh` so that
+  workflow can run the same file.
+- **Branch protection is documented, not applied.** It needs admin on
+  `SophalChanrat/KLEAN-App`; `CONTRIBUTING.md` carries both the `gh api` call
+  and the Settings path. Until someone runs it, "no direct pushes to `main`"
+  and "≥1 approval" are conventions, not rules. Add the `build` status check
+  only after item 38 exists, or `main` blocks on a check that never reports.
+
+`CONTRIBUTING.md` is item 25's own deliverable and is not `README.md`, which is
+still `flutter create` boilerplate — that is **L-7, item 46, Phase 6**.
 
 ### New finding raised during Phase 3
 
