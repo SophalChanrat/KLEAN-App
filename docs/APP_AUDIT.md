@@ -1462,7 +1462,7 @@ silently widening the phase.
 | # | Item | Status | Notes |
 |---|---|---|---|
 | ✅ 17 | Strict `analysis_options.yaml`; analyzer to zero | ✅ Done | 56 → **0** |
-| ⬜ 18 | **H-1** Canonical schema; split `uid` into `id`/`ownerUid` | ⬜ Not started | |
+| 🟡 18 | **H-1** Canonical schema; split `uid` into `id`/`ownerUid` | 🟡 Partly | split done; migration written, not run |
 | ✅ 19 | Typed models for favourites and recommendations | ✅ Done | `FavouriteMenu`, `NearbyRestaurant`, `Restaurant.fromRow` |
 | ✅ 20 | **M-11** Typed `LoginResult` | ✅ Done in Phase 2 | fell out of C-5 |
 | ✅ 21 | **M-10** Remove `password` from `User` | ✅ Done | |
@@ -1477,7 +1477,8 @@ silently widening the phase.
 `theme.dart` 22 → **0**; hand-rolled loading/error/empty branches → **0**
 outside `async_state_view.dart`; the renamed splash asset is confirmed in the
 release APK; `Map<String, dynamic>` in `recommendation.dart` 19 → **10**, all
-of them Firestore document types rather than domain data.
+of them Firestore document types rather than domain data; `Restaurant.uid`
+→ **0** references, replaced by `id` and `ownerUid` across 30 call sites.
 
 ### Deviations from the plan, and why
 
@@ -1630,6 +1631,54 @@ pure Dart, no Firebase. Four things worth knowing:
 `lib/models/` was renamed to `*_model.dart` in `cfbade5` before this item, at
 the user's direction. Note that §1 asks for `lib/data/models/` with unsuffixed
 names, so the structure move will rename these again.
+
+
+Item 18 is **the only Phase 3 item that cannot be finished from inside the
+repository**, and it is split accordingly.
+
+**Done — the correctness half.** `Restaurant.uid` was documented as "Firestore
+owner uid / doc reference" and was genuinely both: the repository injected
+`'uid': doc.id` on read, destroying the stored owner UID that
+`firestore.rules:13` compares against `request.auth.uid`, while all 30 call
+sites used the field as a document ID. It is now `id` (non-null, the
+document's own) and `ownerUid` (nullable, only ever set by the new
+`Restaurant.fromFirestore`, the single Firestore read path). Per §5.
+
+Three things fell out of that split:
+
+- **`uid` is out of `idKeys`.** Nothing injects a document ID there any more,
+  so the only `uid` in stored data is the owner's. Leaving it in the chain
+  would make every `toMap`-then-`fromMap` set `id` to the owner's auth UID —
+  H-1 rebuilt. Locked by a test.
+- **The blank-id bug is fixed.** The chain was `??`, which only skips null, so
+  a present-but-blank `id` shadowed a real `restaurant_id`. It is now a loop
+  that skips blanks and trims. `15bdbe4` locked that bug with a test; this
+  item owns it, so the test now asserts the fix.
+- **`toMap()` was writing different keys than `fromMap` read** — `name` and
+  `cuisineType` against `restaurantName` and `category`. That is the half of
+  H-1 that made the pair non-round-trippable, and it survived because nothing
+  in the app calls `toMap()` at all. Both now agree on one canonical set.
+
+**Not done — the fallback deletion, and it is blocked on a person.**
+`scripts/migrate_restaurant_schema.js` normalises documents onto that
+canonical set, following `migrate_phone_field.js`: idempotent, `--dry-run`,
+batched, never overwriting a value already set. **It has not been run** — that
+needs admin credentials against `klean-ba62e`. The chains in
+`restaurant_model.dart` stay until it has, marked `TODO(item 18)`.
+
+Run `--dry-run` first and read the census it prints. Nobody involved in this
+audit could see the live schema, so that output is the evidence for whether
+the canonical choices are right. It also reports, without repairing, documents
+whose `uid` is missing or holds their own document ID — the residue of the old
+injection. `firestore.rules:13` gates writes on that field, so guessing an
+owner would hand someone else's restaurant away.
+
+> **Correction.** H-1 says "142 `??` operators across `lib/models/` and
+> `lib/data/` — the large majority of them schema-key fallbacks … 20 in
+> `user_preference.dart`". The count conflates two kinds. Of the 149 there
+> today, **84 are schema-key fallbacks** and 65 are value defaults (`?? ''`,
+> `?? 0`). All 20 in `user_preference_model.dart` are value defaults — none is
+> migration-gated. Only the 84 are item 18's business.
 
 ### New finding raised during Phase 3
 
