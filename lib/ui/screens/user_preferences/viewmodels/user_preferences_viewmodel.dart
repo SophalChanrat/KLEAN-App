@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/data/repository/auth_repository.dart';
-import 'package:klean_app/models/user_preference.dart';
+import 'package:klean_app/models/user_preference_model.dart';
 import 'package:klean_app/services/recommendation.dart';
 
 class UserPreferencesViewModel extends ChangeNotifier {

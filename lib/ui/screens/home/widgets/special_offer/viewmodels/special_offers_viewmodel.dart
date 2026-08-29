@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/data/repository/restaurant_repository.dart';
-import 'package:klean_app/models/promotion.dart';
-import 'package:klean_app/models/special_offer.dart';
+import 'package:klean_app/models/promotion_model.dart';
+import 'package:klean_app/models/special_offer_model.dart';
 
 class HomeSpecialOffersViewModel extends ChangeNotifier {
   final RestaurantRepository _repository;

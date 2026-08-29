@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
-import 'package:klean_app/models/menu.dart';
+import 'package:klean_app/models/menu_model.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/menu.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';

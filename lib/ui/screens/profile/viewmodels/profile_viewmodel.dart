@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:klean_app/data/repository/auth_repository.dart';
-import 'package:klean_app/models/user.dart';
-import 'package:klean_app/models/user_profile.dart';
+import 'package:klean_app/models/user_model.dart';
+import 'package:klean_app/models/user_profile_model.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   final ImagePicker _picker;

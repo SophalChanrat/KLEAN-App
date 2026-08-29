@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:klean_app/models/user_preference.dart';
+import 'package:klean_app/models/user_preference_model.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/user_preferences/viewmodels/user_preferences_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/models/review.dart' as model;
+import 'package:klean_app/models/review_model.dart' as model;
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review_tile.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';

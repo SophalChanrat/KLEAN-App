@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
-import 'package:klean_app/models/category.dart';
+import 'package:klean_app/models/category_model.dart';
 
 class CategoryRowViewModel extends ChangeNotifier {
   static const List<String> _categoryOptions = [

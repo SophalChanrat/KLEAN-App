@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/models/special_offer.dart';
+import 'package:klean_app/models/special_offer_model.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class SpecialOfferCard extends StatelessWidget {

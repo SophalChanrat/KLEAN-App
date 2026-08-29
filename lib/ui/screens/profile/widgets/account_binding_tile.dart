@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:klean_app/models/user_profile.dart';
+import 'package:klean_app/models/user_profile_model.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
 class AccountBindingTile extends StatelessWidget {

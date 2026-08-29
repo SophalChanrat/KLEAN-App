@@ -3,8 +3,8 @@ import 'package:klean_app/core/config/api_config.dart';
 import 'package:klean_app/core/errors/app_exception.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/core/network/api_client.dart';
-import 'package:klean_app/models/restaurant.dart';
-import 'package:klean_app/models/user_preference.dart';
+import 'package:klean_app/models/restaurant_model.dart';
+import 'package:klean_app/models/user_preference_model.dart';
 
 /// Service for restaurant recommendations and user preferences.
 class RecommendationService {

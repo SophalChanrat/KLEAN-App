@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/data/repository/restaurant_repository.dart';
-import 'package:klean_app/models/review.dart' as model;
+import 'package:klean_app/models/review_model.dart' as model;
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodels/favourite_viewmodel.dart';
 import 'package:klean_app/ui/screens/food/widgets/about.dart';

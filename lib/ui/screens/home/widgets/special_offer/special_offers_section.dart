@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:klean_app/models/special_offer.dart';
+import 'package:klean_app/models/special_offer_model.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offer_card.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/viewmodels/special_offers_viewmodel.dart';

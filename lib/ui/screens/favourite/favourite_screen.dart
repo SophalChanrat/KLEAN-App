@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:klean_app/models/restaurant.dart';
+import 'package:klean_app/models/restaurant_model.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 import 'package:klean_app/ui/widgets/display/async_state_view.dart';

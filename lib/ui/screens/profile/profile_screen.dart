@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:klean_app/models/user_profile.dart';
+import 'package:klean_app/models/user_profile_model.dart';
 import 'package:klean_app/ui/screens/profile/viewmodels/profile_viewmodel.dart';
 import 'package:klean_app/ui/screens/profile/widgets/account_binding_tile.dart';
 import 'package:klean_app/ui/screens/profile/widgets/profile_header.dart';

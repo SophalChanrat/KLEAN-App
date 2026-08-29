@@ -3,10 +3,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restaurant_repository.dart';
-import 'package:klean_app/models/menu.dart';
-import 'package:klean_app/models/promotion.dart';
-import 'package:klean_app/models/restaurant.dart';
-import 'package:klean_app/models/review.dart';
+import 'package:klean_app/models/menu_model.dart';
+import 'package:klean_app/models/promotion_model.dart';
+import 'package:klean_app/models/restaurant_model.dart';
+import 'package:klean_app/models/review_model.dart';
 import 'package:klean_app/services/location_service.dart';
 
 class RestaurantDetailsViewModel extends ChangeNotifier {

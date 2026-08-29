@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:klean_app/models/category.dart';
+import 'package:klean_app/models/category_model.dart';
 import 'package:klean_app/ui/screens/home/widgets/category/category_tile.dart';
 import 'package:klean_app/ui/screens/home/widgets/category/viewmodels/category_row_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
