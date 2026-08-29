@@ -6,6 +6,7 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/special_offer_card.dart';
 import 'package:klean_app/ui/screens/home/widgets/special_offer/viewmodels/special_offers_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -111,7 +112,18 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
               ],
             ),
             const SizedBox(height: KleanSpacings.s),
-            SizedBox(height: 200, child: _buildBody(context, vm, offers)),
+            SizedBox(
+              height: 200,
+              child: AsyncStateView<SpecialOffer>(
+                isLoading: vm.isLoading,
+                error: vm.errorMessage,
+                data: offers,
+                emptyMessage: 'No promotions yet',
+                onRetry: vm.fetchLatestOffers,
+                strokeWidth: 2,
+                builder: _buildCarousel,
+              ),
+            ),
             if (offers.length > 1) ...[
               const SizedBox(height: KleanSpacings.s),
               Row(
@@ -139,37 +151,7 @@ class _SpecialOffersContentState extends State<_SpecialOffersContent> {
     );
   }
 
-  Widget _buildBody(
-    BuildContext context,
-    HomeSpecialOffersViewModel vm,
-    List<SpecialOffer> offers,
-  ) {
-    if (vm.isLoading) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-    }
-
-    if (vm.errorMessage != null) {
-      return Center(
-        child: Text(
-          vm.errorMessage!,
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
-    if (offers.isEmpty) {
-      return Center(
-        child: Text(
-          'No promotions yet',
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
+  Widget _buildCarousel(BuildContext context, List<SpecialOffer> offers) {
     return PageView.builder(
       controller: _pageController,
       itemCount: offers.length,

@@ -5,6 +5,7 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/recommendation/viewmodels/recommendation_section_viewmodel.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/restaurant_card.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:provider/provider.dart';
 
 class RecommendationSection extends StatefulWidget {
@@ -68,7 +69,19 @@ class _RecommendationSectionState extends State<RecommendationSection> {
               ),
               if (vm.isRefreshingRatings && !vm.isLoading)
                 const SizedBox(height: KleanSpacings.s),
-              SizedBox(height: 200, child: _buildBody(vm)),
+              SizedBox(
+                height: 200,
+                child: AsyncStateView<Restaurant>(
+                  isLoading: vm.isLoading,
+                  error: vm.errorMessage,
+                  data: vm.restaurants,
+                  emptyMessage: 'No recommendations yet',
+                  onRetry: vm.loadRecommendations,
+                  strokeWidth: 2,
+                  builder: (context, restaurants) =>
+                      _buildCarousel(vm, restaurants),
+                ),
+              ),
             ],
           );
         },
@@ -76,34 +89,10 @@ class _RecommendationSectionState extends State<RecommendationSection> {
     );
   }
 
-  Widget _buildBody(RecommendationSectionViewModel vm) {
-    if (vm.isLoading) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-    }
-
-    if (vm.errorMessage != null) {
-      return Center(
-        child: Text(
-          vm.errorMessage!,
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
-    final restaurants = vm.restaurants;
-    if (restaurants.isEmpty) {
-      return Center(
-        child: Text(
-          'No recommendations yet',
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
+  Widget _buildCarousel(
+    RecommendationSectionViewModel vm,
+    List<Restaurant> restaurants,
+  ) {
     final visibleRestaurants = restaurants.take(2).toList();
 
     return PageView.builder(

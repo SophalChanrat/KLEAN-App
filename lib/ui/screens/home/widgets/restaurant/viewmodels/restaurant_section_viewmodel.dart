@@ -31,10 +31,10 @@ class RestaurantSectionViewModel extends ChangeNotifier {
        _locationService = locationService ?? LocationService(),
        _recommendationService =
            recommendationService ?? RecommendationService() {
-    _init();
+    load();
   }
 
-  Future<void> _init() async {
+  Future<void> load() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();

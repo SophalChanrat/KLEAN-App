@@ -5,6 +5,7 @@ import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/restaurant_card.dart';
 import 'package:klean_app/ui/screens/home/widgets/restaurant/viewmodels/restaurant_section_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:provider/provider.dart';
 
 class RestaurantSection extends StatefulWidget {
@@ -67,7 +68,19 @@ class _RestaurantSectionState extends State<RestaurantSection> {
                 ],
               ),
               const SizedBox(height: KleanSpacings.s),
-              SizedBox(height: 220, child: _buildBody(vm)),
+              SizedBox(
+                height: 220,
+                child: AsyncStateView<Restaurant>(
+                  isLoading: vm.isLoading,
+                  error: vm.errorMessage,
+                  data: vm.restaurants,
+                  emptyMessage: 'No restaurants nearby',
+                  onRetry: vm.load,
+                  strokeWidth: 2,
+                  builder: (context, restaurants) =>
+                      _buildCarousel(vm, restaurants),
+                ),
+              ),
             ],
           );
         },
@@ -75,34 +88,10 @@ class _RestaurantSectionState extends State<RestaurantSection> {
     );
   }
 
-  Widget _buildBody(RestaurantSectionViewModel vm) {
-    if (vm.isLoading) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-    }
-
-    if (vm.errorMessage != null) {
-      return Center(
-        child: Text(
-          vm.errorMessage!,
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
-    final restaurants = vm.restaurants;
-    if (restaurants.isEmpty) {
-      return Center(
-        child: Text(
-          'No restaurants nearby',
-          style: KleanTextStyles.label.copyWith(
-            color: KleanColors.textSecondary,
-          ),
-        ),
-      );
-    }
-
+  Widget _buildCarousel(
+    RestaurantSectionViewModel vm,
+    List<Restaurant> restaurants,
+  ) {
     final visibleRestaurants = restaurants.take(2).toList();
 
     return PageView.builder(
