@@ -49,6 +49,19 @@ void main() {
       expect(menu.colorValue, isNull);
     });
 
+    test('is stable across a second write-read cycle', () {
+      for (final data in [
+        stored(),
+        {'menu_id': 'm1'},
+        {'name': 'Amok', 'discounted_price': '', 'original_price': '  '},
+      ]) {
+        final once = FavouriteMenu.fromMap(data).toMap();
+        final twice = FavouriteMenu.fromMap(once).toMap();
+
+        expect(twice, once, reason: 'drifted on $data');
+      }
+    });
+
     test('reads a colour stored as a numeric string', () {
       final data = stored()..['color'] = '4294951175';
 
