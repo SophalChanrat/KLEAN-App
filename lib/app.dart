@@ -38,7 +38,7 @@ class _KleanAppState extends State<KleanApp> {
       providers: [
         // Exposed so the verification screen can force a recompute after
         // User.reload(); the guard reads it on every navigation.
-        Provider<AuthStatusNotifier>.value(value: _authStatus),
+        ChangeNotifierProvider<AuthStatusNotifier>.value(value: _authStatus),
         ChangeNotifierProvider(create: (_) => RestaurantListViewModel()),
         ChangeNotifierProvider(create: (_) => FavouriteViewModel()),
       ],

@@ -115,7 +115,6 @@ class HomeSpecialOffersViewModel extends ChangeNotifier {
     if (value != null && value > 0) {
       return "${value.toStringAsFixed(value % 1 == 0 ? 0 : 1)}%";
     }
-
     return null;
   }
 }

@@ -11,11 +11,6 @@ import 'package:klean_app/firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Bootstrap runs before the error handlers can exist -- Crashlytics is not
-  // usable until Firebase.initializeApp has completed. So it gets its own
-  // guard: a failure here used to surface as a blank screen with nothing
-  // logged anywhere, which is the hardest possible thing to diagnose from a
-  // user report.
   try {
     await _bootstrap();
   } catch (error, stack) {
