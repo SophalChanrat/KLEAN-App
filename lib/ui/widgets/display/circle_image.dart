@@ -17,12 +17,12 @@ class CircleImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final circle = Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KleanColors.surface,
         shape: BoxShape.circle,
         border: Border.all(color: KleanColors.textPrimary, width: 2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: KleanColors.shadow.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),

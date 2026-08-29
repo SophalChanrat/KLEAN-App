@@ -65,7 +65,7 @@ class Review extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(KleanSpacings.m),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: KleanColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(KleanSpacings.radius),
               ),
               child: Text(

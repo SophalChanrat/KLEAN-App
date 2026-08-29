@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../router/app_router.dart';
+import 'package:klean_app/ui/theme/theme.dart';
 
 const Duration _minimumSplashDuration = Duration(seconds: 2);
 
@@ -76,7 +77,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return const Scaffold(
       // Set your desired color here
-      backgroundColor: Colors.white,
+      backgroundColor: KleanColors.surface,
     );
   }
 }

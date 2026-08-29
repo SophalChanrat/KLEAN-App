@@ -70,7 +70,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       animation: _viewModel,
       builder: (context, _) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F5F5),
+          backgroundColor: KleanColors.surfaceMuted,
           body: SafeArea(
             bottom: false,
             top: false,
@@ -120,7 +120,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(
+                                      color: KleanColors.shadow.withValues(
                                         alpha: 0.08,
                                       ),
                                       blurRadius: 10,

@@ -51,7 +51,7 @@ class ProfileHeader extends StatelessWidget {
                         ? const Icon(
                             Icons.person,
                             size: 36,
-                            color: Colors.white,
+                            color: KleanColors.textWhite,
                           )
                         : null,
                   ),
@@ -63,7 +63,7 @@ class ProfileHeader extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: KleanColors.surface,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: KleanColors.primary,

@@ -33,7 +33,7 @@ class ReviewScreen extends StatelessWidget {
                   color: KleanColors.textPrimary,
                 ),
               ),
-              backgroundColor: Colors.white,
+              backgroundColor: KleanColors.surface,
             ),
             body: _buildBody(context, vm),
           );

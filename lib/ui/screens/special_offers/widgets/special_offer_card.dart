@@ -39,7 +39,7 @@ class SpecialOfferCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: KleanColors.shadow.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -75,11 +75,11 @@ class SpecialOfferCard extends StatelessWidget {
           right: 90, // Leave some space for the colored background to show
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: KleanColors.surface,
               borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
+                  color: KleanColors.shadow.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(2, 0),
                 ),

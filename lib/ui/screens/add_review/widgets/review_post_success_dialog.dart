@@ -49,7 +49,7 @@ class ReviewPostSuccessDialog extends StatelessWidget {
             width: 140,
             height: 140,
             decoration: const BoxDecoration(
-              color: Color(0xFFCDEFD1),
+              color: KleanColors.successSurface,
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -57,10 +57,14 @@ class ReviewPostSuccessDialog extends StatelessWidget {
                 width: 88,
                 height: 88,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF46D369),
+                  color: KleanColors.success,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, color: Colors.white, size: 48),
+                child: const Icon(
+                  Icons.check,
+                  color: KleanColors.textWhite,
+                  size: 48,
+                ),
               ),
             ),
           ),

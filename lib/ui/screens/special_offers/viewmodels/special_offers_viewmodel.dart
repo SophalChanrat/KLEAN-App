@@ -4,6 +4,7 @@ import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/promotion.dart';
 import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/services/location_service.dart';
+import 'package:klean_app/ui/theme/theme.dart';
 
 class SpecialOfferListItem {
   final String restaurantId;
@@ -106,12 +107,6 @@ class SpecialOffersViewModel extends ChangeNotifier {
         restaurantById,
       );
 
-      final palette = <Color>[
-        const Color(0xFFFF4848),
-        const Color(0xFF00CBE5),
-        const Color(0xFFFF9533),
-      ];
-
       _allOffers = deduplicatedPromotions.asMap().entries.map((entry) {
         final index = entry.key;
         final promotion = entry.value;
@@ -157,7 +152,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
           imageUrl: (restaurant?.coverImageUrl?.trim().isNotEmpty ?? false)
               ? restaurant!.coverImageUrl!
               : 'assets/images/restaurant_test.png',
-          badgeColor: palette[index % palette.length],
+          badgeColor: KleanOfferBadgeColors.forIndex(index),
           discount: (isNonDiscountOffer && offerDetails.isNotEmpty)
               ? offerDetails
               : ((isMenuDiscount || isRestaurantDiscount) &&

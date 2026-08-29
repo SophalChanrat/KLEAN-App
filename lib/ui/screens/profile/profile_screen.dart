@@ -204,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (context, vm, _) {
           final user = vm.user;
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: KleanColors.surface,
             body: Column(
               children: [
                 // ── Yellow Header ────────────────────────────────────────

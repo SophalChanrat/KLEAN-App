@@ -22,7 +22,7 @@ class HistoryTile extends StatelessWidget {
               child: Text(
                 label,
                 style: KleanTextStyles.body.copyWith(
-                  color: Colors.grey.shade600,
+                  color: KleanColors.textSecondary,
                 ),
               ),
             ),

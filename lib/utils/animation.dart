@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:klean_app/ui/theme/theme.dart';
 
 class KleanPageTransitionBuilder extends PageTransitionsBuilder {
   @override
@@ -86,7 +87,7 @@ class AnimationUtils {
         return GestureDetector(
           onTap: () => Navigator.pop(context), // Close when tapping outside
           child: Scaffold(
-            backgroundColor: Colors.black.withValues(
+            backgroundColor: KleanColors.scrim.withValues(
               alpha: 0.5,
             ), // Semi-transparent overlay
             body: Align(
@@ -95,7 +96,7 @@ class AnimationUtils {
                 widthFactor: 1, // Full width
                 heightFactor: maxHeightFactor, // Customizable height
                 child: Material(
-                  color: Colors.white,
+                  color: KleanColors.surface,
                   borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(20),
                   ),

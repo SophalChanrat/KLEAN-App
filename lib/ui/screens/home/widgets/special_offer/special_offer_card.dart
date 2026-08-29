@@ -2,36 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/models/special_offer.dart';
 import 'package:klean_app/ui/theme/theme.dart';
 
-/// Card palettes, cycled by SpecialOffer.paletteIndex.
-class _OfferPalette {
-  const _OfferPalette(this.gradient, this.badge, this.imageTint);
-
-  final List<Color> gradient;
-  final Color badge;
-  final Color imageTint;
-
-  static const List<_OfferPalette> values = [
-    _OfferPalette(
-      [Color(0xFFFFD89B), Color(0xFFFF9A3C)],
-      Color(0xFFF57C00),
-      Color(0xFFFFC78A),
-    ),
-    _OfferPalette(
-      [Color(0xFFFFE7C6), Color(0xFFFFB04C)],
-      Color(0xFFF39C12),
-      Color(0xFFFFD8A4),
-    ),
-    _OfferPalette(
-      [Color(0xFFFFD5C2), Color(0xFFFF7B54)],
-      Color(0xFFF05A28),
-      Color(0xFFFFB59D),
-    ),
-  ];
-
-  static _OfferPalette forIndex(int index) =>
-      values[index.abs() % values.length];
-}
-
 class SpecialOfferCard extends StatelessWidget {
   final SpecialOffer offer;
 
@@ -41,7 +11,7 @@ class SpecialOfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage =
         offer.imageUrl != null && offer.imageUrl!.trim().isNotEmpty;
-    final palette = _OfferPalette.forIndex(offer.paletteIndex);
+    final palette = KleanPromoPalette.forIndex(offer.paletteIndex);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
@@ -67,8 +37,8 @@ class SpecialOfferCard extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withValues(alpha: 0.15),
-                    Colors.black.withValues(alpha: 0.5),
+                    KleanColors.scrim.withValues(alpha: 0.15),
+                    KleanColors.scrim.withValues(alpha: 0.5),
                   ],
                 ),
               ),

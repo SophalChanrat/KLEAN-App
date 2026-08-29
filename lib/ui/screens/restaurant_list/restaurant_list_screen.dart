@@ -43,19 +43,19 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
   Color _colorForCategory(String? category) {
     switch (category?.toLowerCase()) {
       case 'bbq':
-        return Colors.deepOrange;
+        return KleanCategoryColors.deepOrange;
       case 'burger':
-        return Colors.red;
+        return KleanCategoryColors.red;
       case 'sushi':
-        return Colors.lightBlue;
+        return KleanCategoryColors.lightBlue;
       case 'pizza':
-        return Colors.orange;
+        return KleanCategoryColors.orange;
       case 'vegan':
-        return Colors.green;
+        return KleanCategoryColors.green;
       case 'dessert':
-        return Colors.pink;
+        return KleanCategoryColors.pink;
       default:
-        return Colors.amber;
+        return KleanCategoryColors.fallback;
     }
   }
 
@@ -100,7 +100,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
               hasScrollBody: true,
               child: Container(
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: KleanColors.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
                 ),
                 child: Consumer2<RestaurantListViewModel, FavouriteViewModel>(

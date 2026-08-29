@@ -119,9 +119,9 @@ class _LoginViewState extends State<_LoginView> {
     return Consumer<LoginViewModel>(
       builder: (context, vm, _) {
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: KleanColors.surface,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: KleanColors.surface,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () {
@@ -259,7 +259,7 @@ class _LoginViewState extends State<_LoginView> {
                   isLoading: vm.isLoading,
                   iconWidget: const FaIcon(
                     FontAwesomeIcons.facebook,
-                    color: Color(0xFF1877F2),
+                    color: KleanColors.facebookBrand,
                   ),
                 ),
               ],

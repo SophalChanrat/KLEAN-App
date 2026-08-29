@@ -33,7 +33,7 @@ class ChatbotWelcomeView extends StatelessWidget {
             child: const Icon(
               Icons.smart_toy_outlined,
               size: 64,
-              color: Colors.white,
+              color: KleanColors.textWhite,
             ),
           ),
 
@@ -93,7 +93,7 @@ class _QuickActionChip extends StatelessWidget {
         label,
         style: KleanTextStyles.label.copyWith(color: KleanColors.textPrimary),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: KleanColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: KleanColors.inactive),

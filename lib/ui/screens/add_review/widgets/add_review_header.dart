@@ -10,7 +10,7 @@ class AddReviewHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: KleanColors.surface,
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(

@@ -181,14 +181,14 @@ class _MenuListScreenState extends State<MenuListScreen> {
     switch ((category ?? '').toLowerCase()) {
       case 'drink':
       case 'beverage':
-        return Colors.lightBlue;
+        return KleanCategoryColors.lightBlue;
       case 'dessert':
-        return Colors.pinkAccent;
+        return KleanCategoryColors.pinkAccent;
       case 'main':
       case 'main_course':
-        return Colors.orange;
+        return KleanCategoryColors.orange;
       default:
-        return Colors.amber;
+        return KleanCategoryColors.fallback;
     }
   }
 
@@ -234,7 +234,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
               hasScrollBody: false,
               child: Container(
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: KleanColors.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
                 ),
                 child: Padding(

@@ -29,7 +29,7 @@ class AccountBindingTile extends StatelessWidget {
         return const FaIcon(
           FontAwesomeIcons.facebook,
           size: 24,
-          color: Color(0xFF1877F2),
+          color: KleanColors.facebookBrand,
         );
       case AccountProviderType.unknown:
         return const FaIcon(FontAwesomeIcons.link, size: 24);

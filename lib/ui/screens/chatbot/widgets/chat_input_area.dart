@@ -65,7 +65,7 @@ class _MessageTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: KleanColors.surface,
         borderRadius: BorderRadius.circular(KleanSpacings.radius),
       ),
       child: Row(

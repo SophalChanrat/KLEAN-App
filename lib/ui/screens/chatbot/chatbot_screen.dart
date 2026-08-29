@@ -70,11 +70,11 @@ class _ChatbotViewState extends State<_ChatbotView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Chatbot server is not reachable'),
-          backgroundColor: Colors.orange,
+          backgroundColor: KleanColors.warning,
           duration: const Duration(seconds: 4),
           action: SnackBarAction(
             label: 'Retry',
-            textColor: Colors.white,
+            textColor: KleanColors.textWhite,
             onPressed: () {
               _warnedOffline = false;
               context.read<ChatbotViewModel>().checkConnection();
@@ -101,7 +101,7 @@ class _ChatbotViewState extends State<_ChatbotView> {
                 Expanded(
                   child: Container(
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: KleanColors.surface,
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(KleanSpacings.radiusLarge),
                         topRight: Radius.circular(KleanSpacings.radiusLarge),

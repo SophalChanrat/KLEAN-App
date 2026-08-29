@@ -141,9 +141,9 @@ class _EmailVerificationViewState extends State<_EmailVerificationView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: KleanColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: KleanColors.surface,
         automaticallyImplyLeading: false,
       ),
       body: Padding(

@@ -96,7 +96,7 @@ class _BotAvatar extends StatelessWidget {
       child: const Icon(
         Icons.smart_toy_outlined,
         size: 20,
-        color: Colors.white,
+        color: KleanColors.textWhite,
       ),
     );
   }

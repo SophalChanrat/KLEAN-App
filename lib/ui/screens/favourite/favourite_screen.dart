@@ -48,13 +48,13 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
       final parsed = int.tryParse(value);
       if (parsed != null) return Color(parsed);
     }
-    return Colors.amber;
+    return KleanCategoryColors.fallback;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5), // Light gray background
+      backgroundColor: KleanColors.surfaceMuted,
       body: SafeArea(
         bottom: false,
         top: false,
@@ -211,7 +211,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                         r.avgSetPrice ??
                                         'N/A',
                                     imageUrl: r.coverImageUrl ?? '',
-                                    color: Colors.amber, // Fallback color
+                                    color: KleanCategoryColors.fallback,
                                     isFavourite: true,
                                     onFavouritePressed: () =>
                                         vm.toggleRestaurantFavourite(r),

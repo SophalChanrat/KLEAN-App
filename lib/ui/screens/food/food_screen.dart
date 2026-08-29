@@ -113,7 +113,7 @@ class _FoodScreenState extends State<FoodScreen> {
       ),
       'originalPrice': null,
       'imageUrl': widget.imageUrl,
-      'color': Colors.amber,
+      'color': KleanCategoryColors.fallback,
       'restaurantId': widget.restaurantId,
       'menuId': widget.menuId,
       'price': widget.price,
@@ -241,18 +241,18 @@ class _FoodScreenState extends State<FoodScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFF4F4F4),
                 borderRadius: BorderRadius.circular(28),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Colors.black12,
+                    color: KleanColors.shadow.withValues(alpha: 0.12),
                     blurRadius: 8,
-                    offset: Offset(0, 2),
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: Text(
                 '\$${widget.price.toStringAsFixed(widget.price % 1 == 0 ? 0 : 2)}',
                 style: const TextStyle(
-                  color: Color(0xFFF5B400),
+                  color: KleanColors.primaryStrong,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -276,7 +276,7 @@ class _FoodScreenState extends State<FoodScreen> {
         height: 36,
         width: 36,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
+          color: KleanColors.surface.withValues(alpha: 0.9),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, size: 18, color: color),

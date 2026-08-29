@@ -59,7 +59,7 @@ class _SpecialOffersScreenState extends State<SpecialOffersScreen> {
                 hasScrollBody: true,
                 child: Container(
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: KleanColors.surface,
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(40),
                     ),

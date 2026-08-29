@@ -80,9 +80,9 @@ class _SignupViewState extends State<_SignupView> {
     return Consumer<SignupViewModel>(
       builder: (context, vm, _) {
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: KleanColors.surface,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: KleanColors.surface,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () {

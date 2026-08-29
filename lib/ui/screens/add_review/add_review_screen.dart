@@ -97,7 +97,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
           showDialog<void>(
             context: context,
             barrierDismissible: false,
-            barrierColor: Colors.black26,
+            barrierColor: KleanColors.scrim.withValues(alpha: 0.26),
             builder: (dialogContext) => ReviewPostSuccessDialog(
               onBack: () {
                 Navigator.of(dialogContext).pop();
