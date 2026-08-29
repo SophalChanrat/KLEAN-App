@@ -1666,10 +1666,22 @@ batched, never overwriting a value already set. **It has not been run** — that
 needs admin credentials against `klean-ba62e`. The chains in
 `restaurant_model.dart` stay until it has, marked `TODO(item 18)`.
 
+A cloud review caught a destructive bug in it before it ran (`8012af5`): the
+promotion guard checked the document's own data rather than what the pass had
+already promoted, so the **last** alias won where `fromMap`'s `??` chain takes
+the **first**. A document holding `{avg_rating: 4.5, rating: 3.0}` would have
+had its displayed rating rewritten to 3.0, and the losing key is deleted, so
+re-running could not recover it. The same applied to the displayed name and
+cover image. The planning logic is now pure and covered by 10 Node tests —
+`node --test scripts/migrate_restaurant_schema.test.js`, worth adding to item
+38's CI.
+
 Run `--dry-run` first and read the census it prints. Nobody involved in this
 audit could see the live schema, so that output is the evidence for whether
-the canonical choices are right. It also reports, without repairing, documents
-whose `uid` is missing or holds their own document ID — the residue of the old
+the canonical choices are right. It now also lists every document where two keys for one
+field disagree — the only case where the migration destroys data. And it
+reports, without repairing, documents whose `uid` is missing or holds their
+own document ID — the residue of the old
 injection. `firestore.rules:13` gates writes on that field, so guessing an
 owner would hand someone else's restaurant away.
 
