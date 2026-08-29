@@ -162,20 +162,33 @@ class Restaurant {
     );
   }
 
+  /// The canonical key for every field, and the target
+  /// `scripts/migrate_restaurant_schema.js` normalises documents onto. It used
+  /// to disagree with [fromMap] — writing `name` and `cuisineType` where the
+  /// reader preferred `restaurantName` and `category` — which is the half of
+  /// H-1 that made the pair non-round-trippable. Nothing in the app writes a
+  /// restaurant yet, so there was nothing to arbitrate between them.
   Map<String, dynamic> toMap() {
     return {
       'uid': ownerUid,
       'restaurant_id': restaurantId,
       'owner_id': ownerId,
-      'name': name,
+      'restaurantName': name,
       'address': address,
+      'coverImageUrl': coverImageUrl,
       'googleMapLink': googleMapLink,
       'latitude': latitude,
       'longitude': longitude,
       'phone': phone,
+      'contactInfo': contactInfo,
       'description': description,
       'ambience': ambience,
-      'cuisineType': cuisineType,
+      'category': cuisineType,
+      'affordability': affordability,
+      'spending': spending,
+      'avgSetPrice': avgSetPrice,
+      'offersFixedSets': offersFixedSets,
+      'targetCustomers': targetCustomers,
       'features': features,
       'status': status,
       'avgRating': avgRating,
