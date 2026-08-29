@@ -8,6 +8,7 @@ import 'package:klean_app/ui/screens/restaurant_details/widgets/offer.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/restaurant_details_tile.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/dialogs/location_permission_dialog.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -54,28 +55,14 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
         final favouriteVm = context.watch<FavouriteViewModel>();
 
         if (vm.isLoading) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const Scaffold(body: KleanLoader());
         }
 
         if (vm.errorMessage != null) {
           return Scaffold(
-            body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    vm.errorMessage!,
-                    style: const TextStyle(color: KleanColors.danger),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: vm.fetchAll,
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
+            body: KleanErrorView(
+              message: vm.errorMessage!,
+              onRetry: vm.fetchAll,
             ),
           );
         }

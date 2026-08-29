@@ -7,6 +7,7 @@ import 'package:klean_app/ui/screens/profile/widgets/account_binding_tile.dart';
 import 'package:klean_app/ui/screens/profile/widgets/profile_header.dart';
 import 'package:klean_app/ui/screens/profile/widgets/profile_info_tile.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -219,7 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // ── Scrollable content ───────────────────────────────────
                 Expanded(
                   child: vm.isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const KleanLoader()
                       : SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(
                             vertical: KleanSpacings.m,

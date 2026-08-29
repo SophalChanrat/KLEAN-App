@@ -4,6 +4,7 @@ import 'package:klean_app/models/user_preference.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/user_preferences/viewmodels/user_preferences_viewmodel.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:provider/provider.dart';
 
@@ -96,7 +97,7 @@ class _UserPreferencesIntroView extends StatelessWidget {
       ),
       body: SafeArea(
         child: vm.isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const KleanLoader()
             : SingleChildScrollView(
                 padding: const EdgeInsets.all(KleanSpacings.m),
                 child: Column(

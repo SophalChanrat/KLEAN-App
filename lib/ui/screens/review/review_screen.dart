@@ -6,6 +6,7 @@ import 'package:klean_app/ui/screens/restaurant_details/widgets/review_tile.dart
 import 'package:klean_app/ui/screens/review/viewmodels/review_viewmodel.dart';
 import 'package:klean_app/ui/screens/review/widgets/rating_summary.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/actions/button.dart';
 import 'package:provider/provider.dart';
 
@@ -43,26 +44,12 @@ class ReviewScreen extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, ReviewViewModel vm) {
-    if (vm.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    if (vm.isLoading) return const KleanLoader();
 
     if (vm.errorMessage != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              vm.errorMessage!,
-              style: const TextStyle(color: KleanColors.danger),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: vm.fetchReviews,
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
+      return KleanErrorView(
+        message: vm.errorMessage!,
+        onRetry: vm.fetchReviews,
       );
     }
 
@@ -113,16 +100,9 @@ class ReviewScreen extends StatelessWidget {
                 ),
               ),
               if (vm.reviews.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: KleanSpacings.m,
-                  ),
-                  child: Text(
-                    'No reviews yet. Be the first to review this restaurant.',
-                    style: KleanTextStyles.label.copyWith(
-                      color: KleanColors.textSecondary,
-                    ),
-                  ),
+                const KleanEmptyView(
+                  message:
+                      'No reviews yet. Be the first to review this restaurant.',
                 )
               else
                 ...vm.reviews.map(

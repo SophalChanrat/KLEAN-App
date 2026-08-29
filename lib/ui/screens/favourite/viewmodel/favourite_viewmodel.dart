@@ -23,6 +23,7 @@ class FavouriteViewModel extends ChangeNotifier {
   late final StreamSubscription<User?> _authSubscription;
 
   bool _isLoading = false;
+  String? _errorMessage;
   int _loadRevision = 0;
 
   FavouriteViewModel({FirebaseFirestore? firestore, FirebaseAuth? auth})
@@ -39,6 +40,7 @@ class FavouriteViewModel extends ChangeNotifier {
   List<Restaurant> get favouriteRestaurants => _favouriteRestaurants;
   List<Map<String, dynamic>> get favouriteMenus => _favouriteMenus;
   bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   double ratingForRestaurant(String? restaurantId, {double fallback = 0.0}) {
     final id = (restaurantId ?? '').trim();
@@ -62,11 +64,13 @@ class FavouriteViewModel extends ChangeNotifier {
       _menuFavoriteIdByKey.clear();
       _distanceByRestaurantId.clear();
       _ratingByRestaurantId.clear();
+      _errorMessage = null;
       notifyListeners();
       return;
     }
 
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     try {
@@ -181,6 +185,7 @@ class FavouriteViewModel extends ChangeNotifier {
       await _refreshRestaurantStats(nextRestaurants);
     } catch (e, st) {
       AppLog.w('failed to load favourites', e, st);
+      _errorMessage = 'Could not load your favourites';
     } finally {
       _isLoading = false;
       notifyListeners();

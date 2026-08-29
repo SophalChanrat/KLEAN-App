@@ -10,6 +10,7 @@ import 'package:klean_app/ui/screens/food/widgets/about.dart';
 import 'package:klean_app/ui/screens/food/widgets/cook_time.dart';
 import 'package:klean_app/ui/screens/restaurant_details/widgets/review.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:provider/provider.dart';
 
 class FoodScreen extends StatefulWidget {
@@ -191,18 +192,13 @@ class _FoodScreenState extends State<FoodScreen> {
                   CookTime(label: widget.cookTime),
                   if (_isLoadingReviews)
                     const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
+                      padding: EdgeInsets.all(KleanSpacings.m),
+                      child: KleanLoader(strokeWidth: 2),
                     )
                   else if (_reviewError != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        _reviewError!,
-                        style: const TextStyle(color: KleanColors.danger),
-                      ),
+                    KleanErrorView(
+                      message: _reviewError!,
+                      onRetry: _fetchFoodReviews,
                     )
                   else
                     Review(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:klean_app/models/restaurant.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
+import 'package:klean_app/ui/widgets/display/async_state_view.dart';
 import 'package:klean_app/ui/widgets/display/custom_header.dart';
 import 'package:klean_app/ui/widgets/display/custom_filter_tab.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodel/favourite_viewmodel.dart';
@@ -102,130 +104,137 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                           builder: (context, vm, _) {
                             if (_selectedTabIndex == 0) {
                               // Menu Tab
-                              if (vm.favouriteMenus.isEmpty) {
-                                return Center(
-                                  child: Text(
+                              return AsyncStateView<Map<String, dynamic>>(
+                                isLoading: vm.isLoading,
+                                error: vm.errorMessage,
+                                data: vm.favouriteMenus,
+                                emptyMessage:
                                     "You don't have any favourite menus yet!",
-                                    style: KleanTextStyles.body.copyWith(
-                                      color: KleanColors.textSecondary,
-                                    ),
+                                onRetry: vm.loadFavourites,
+                                builder: (context, menus) => ListView.separated(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: KleanSpacings.l,
                                   ),
-                                );
-                              }
-                              return ListView.separated(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: KleanSpacings.l,
-                                ),
-                                itemCount: vm.favouriteMenus.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: KleanSpacings.l),
-                                itemBuilder: (context, index) {
-                                  final menu = vm.favouriteMenus[index];
-                                  return MenuCard(
-                                    name: (menu['name'] ?? 'Menu').toString(),
-                                    shortDescription:
-                                        (menu['shortDescription'] ?? '')
-                                            .toString(),
-                                    rating: _asDouble(menu['rating']),
-                                    discountedPrice:
-                                        (menu['discountedPrice'] ??
-                                                menu['price'] ??
-                                                '0')
-                                            .toString(),
-                                    originalPrice: _asNullableText(
-                                      menu['originalPrice'],
-                                    ),
-                                    imageUrl:
-                                        (menu['imageUrl'] ??
-                                                'assets/images/restaurant_test.png')
-                                            .toString(),
-                                    color: _asColor(menu['color']),
-                                    isFavourite: true,
-                                    onTap: () async {
-                                      await context.push(
-                                        AppRouter.food,
-                                        extra: {
-                                          'title': (menu['name'] ?? 'Menu')
+                                  itemCount: menus.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: KleanSpacings.l),
+                                  itemBuilder: (context, index) {
+                                    final menu = menus[index];
+                                    return MenuCard(
+                                      name: (menu['name'] ?? 'Menu').toString(),
+                                      shortDescription:
+                                          (menu['shortDescription'] ?? '')
                                               .toString(),
-                                          'description':
-                                              (menu['shortDescription'] ?? '')
-                                                  .toString(),
-                                          'imageUrl':
-                                              (menu['imageUrl'] ??
-                                                      'assets/images/restaurant_test.png')
-                                                  .toString(),
-                                          'price': _asDouble(
-                                            menu['price'] ??
-                                                menu['discountedPrice'],
-                                          ),
-                                          'foodRating': _asDouble(
-                                            menu['rating'],
-                                          ),
-                                          'cookTime': '10 - 20 mins',
-                                          'restaurantId': menu['restaurantId']
-                                              ?.toString(),
-                                          'menuId': menu['menuId']?.toString(),
-                                        },
-                                      );
-                                      if (!context.mounted) return;
-                                      await vm.loadFavourites();
-                                    },
-                                    onFavouritePressed: () =>
-                                        vm.toggleMenuFavourite(menu),
-                                  );
-                                },
+                                      rating: _asDouble(menu['rating']),
+                                      discountedPrice:
+                                          (menu['discountedPrice'] ??
+                                                  menu['price'] ??
+                                                  '0')
+                                              .toString(),
+                                      originalPrice: _asNullableText(
+                                        menu['originalPrice'],
+                                      ),
+                                      imageUrl:
+                                          (menu['imageUrl'] ??
+                                                  'assets/images/restaurant_test.png')
+                                              .toString(),
+                                      color: _asColor(menu['color']),
+                                      isFavourite: true,
+                                      onTap: () async {
+                                        await context.push(
+                                          AppRouter.food,
+                                          extra: {
+                                            'title': (menu['name'] ?? 'Menu')
+                                                .toString(),
+                                            'description':
+                                                (menu['shortDescription'] ?? '')
+                                                    .toString(),
+                                            'imageUrl':
+                                                (menu['imageUrl'] ??
+                                                        'assets/images/restaurant_test.png')
+                                                    .toString(),
+                                            'price': _asDouble(
+                                              menu['price'] ??
+                                                  menu['discountedPrice'],
+                                            ),
+                                            'foodRating': _asDouble(
+                                              menu['rating'],
+                                            ),
+                                            'cookTime': '10 - 20 mins',
+                                            'restaurantId': menu['restaurantId']
+                                                ?.toString(),
+                                            'menuId': menu['menuId']
+                                                ?.toString(),
+                                          },
+                                        );
+                                        if (!context.mounted) return;
+                                        await vm.loadFavourites();
+                                      },
+                                      onFavouritePressed: () =>
+                                          vm.toggleMenuFavourite(menu),
+                                    );
+                                  },
+                                ),
                               );
                             } else {
                               // Restaurant Tab
-                              if (vm.favouriteRestaurants.isEmpty) {
-                                return Center(
-                                  child: Text(
+                              return AsyncStateView<Restaurant>(
+                                isLoading: vm.isLoading,
+                                error: vm.errorMessage,
+                                data: vm.favouriteRestaurants,
+                                emptyMessage:
                                     "You don't have any favourite restaurants yet!",
-                                    style: KleanTextStyles.body.copyWith(
-                                      color: KleanColors.textSecondary,
+                                onRetry: vm.loadFavourites,
+                                builder: (context, restaurants) =>
+                                    ListView.separated(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: KleanSpacings.l,
+                                      ),
+                                      itemCount: restaurants.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(
+                                            height: KleanSpacings.l,
+                                          ),
+                                      itemBuilder: (context, index) {
+                                        final r = restaurants[index];
+                                        return RestaurantCard(
+                                          name: r.name,
+                                          shortDescription:
+                                              r.description.isNotEmpty
+                                              ? r.description
+                                              : r.address,
+                                          rating: vm.ratingForRestaurant(
+                                            r.uid,
+                                            fallback: r.avgRating ?? 0.0,
+                                          ),
+                                          distance: vm.distanceForRestaurant(
+                                            r.uid,
+                                          ),
+                                          priceRange:
+                                              r.affordability ??
+                                              r.avgSetPrice ??
+                                              'N/A',
+                                          imageUrl: r.coverImageUrl ?? '',
+                                          color: KleanCategoryColors.fallback,
+                                          isFavourite: true,
+                                          onFavouritePressed: () =>
+                                              vm.toggleRestaurantFavourite(r),
+                                          onPressed: () async {
+                                            final id = r.uid;
+                                            if (id == null || id.isEmpty) {
+                                              return;
+                                            }
+                                            await context.push(
+                                              AppRouter.restaurantDetailsById(
+                                                id,
+                                              ),
+                                            );
+                                            if (!context.mounted) return;
+                                            await vm.loadFavourites();
+                                          },
+                                        );
+                                      },
                                     ),
-                                  ),
-                                );
-                              }
-                              return ListView.separated(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: KleanSpacings.l,
-                                ),
-                                itemCount: vm.favouriteRestaurants.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: KleanSpacings.l),
-                                itemBuilder: (context, index) {
-                                  final r = vm.favouriteRestaurants[index];
-                                  return RestaurantCard(
-                                    name: r.name,
-                                    shortDescription: r.description.isNotEmpty
-                                        ? r.description
-                                        : r.address,
-                                    rating: vm.ratingForRestaurant(
-                                      r.uid,
-                                      fallback: r.avgRating ?? 0.0,
-                                    ),
-                                    distance: vm.distanceForRestaurant(r.uid),
-                                    priceRange:
-                                        r.affordability ??
-                                        r.avgSetPrice ??
-                                        'N/A',
-                                    imageUrl: r.coverImageUrl ?? '',
-                                    color: KleanCategoryColors.fallback,
-                                    isFavourite: true,
-                                    onFavouritePressed: () =>
-                                        vm.toggleRestaurantFavourite(r),
-                                    onPressed: () async {
-                                      final id = r.uid;
-                                      if (id == null || id.isEmpty) return;
-                                      await context.push(
-                                        AppRouter.restaurantDetailsById(id),
-                                      );
-                                      if (!context.mounted) return;
-                                      await vm.loadFavourites();
-                                    },
-                                  );
-                                },
                               );
                             }
                           },
