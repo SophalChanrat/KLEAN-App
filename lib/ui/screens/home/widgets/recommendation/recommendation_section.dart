@@ -110,7 +110,7 @@ class _RecommendationSectionState extends State<RecommendationSection> {
         return Padding(
           padding: const EdgeInsets.only(right: KleanSpacings.s),
           child: RestaurantCard(
-            restaurantId: restaurant.uid ?? '',
+            restaurantId: restaurant.id,
             name: restaurant.name,
             imagePath: imagePath,
             rating: vm.ratingFor(restaurant),

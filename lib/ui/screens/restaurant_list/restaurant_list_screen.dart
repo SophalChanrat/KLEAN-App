@@ -127,7 +127,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                                 ? r.description
                                 : r.address,
                             rating: vm.ratingFor(r),
-                            distance: vm.distanceFor(r.uid),
+                            distance: vm.distanceFor(r.id),
                             priceRange:
                                 r.affordability ?? r.avgSetPrice ?? 'N/A',
                             imageUrl: r.coverImageUrl ?? '',
@@ -136,8 +136,8 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                             onFavouritePressed: () =>
                                 favouriteVm.toggleRestaurantFavourite(r),
                             onPressed: () {
-                              final id = r.uid;
-                              if (id == null || id.isEmpty) return;
+                              final id = r.id;
+                              if (id.isEmpty) return;
                               context.push(
                                 '${AppRouter.restaurantDetails}/$id',
                               );

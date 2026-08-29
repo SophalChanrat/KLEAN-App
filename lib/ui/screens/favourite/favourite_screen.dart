@@ -162,11 +162,11 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                               ? r.description
                                               : r.address,
                                           rating: vm.ratingForRestaurant(
-                                            r.uid,
+                                            r.id,
                                             fallback: r.avgRating ?? 0.0,
                                           ),
                                           distance: vm.distanceForRestaurant(
-                                            r.uid,
+                                            r.id,
                                           ),
                                           priceRange:
                                               r.affordability ??
@@ -178,10 +178,8 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                           onFavouritePressed: () =>
                                               vm.toggleRestaurantFavourite(r),
                                           onPressed: () async {
-                                            final id = r.uid;
-                                            if (id == null || id.isEmpty) {
-                                              return;
-                                            }
+                                            final id = r.id;
+                                            if (id.isEmpty) return;
                                             await context.push(
                                               AppRouter.restaurantDetailsById(
                                                 id,

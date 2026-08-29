@@ -111,7 +111,7 @@ class FavouriteViewModel extends ChangeNotifier {
           } else {
             nextRestaurants.add(
               Restaurant(
-                uid: restaurantId,
+                id: restaurantId,
                 name: (data['name'] ?? 'Restaurant').toString(),
                 address: (data['address'] ?? '').toString(),
                 phone: (data['phone'] ?? '').toString(),
@@ -177,7 +177,7 @@ class FavouriteViewModel extends ChangeNotifier {
   }
 
   bool isRestaurantFavourite(Restaurant restaurant) {
-    final restaurantId = (restaurant.uid ?? '').trim();
+    final restaurantId = restaurant.id.trim();
     if (restaurantId.isEmpty) return false;
     return _restaurantFavoriteIdByRestaurantId.containsKey(restaurantId);
   }
@@ -186,7 +186,7 @@ class FavouriteViewModel extends ChangeNotifier {
     final user = _auth.currentUser;
     if (user == null) return;
 
-    final restaurantId = (restaurant.uid ?? '').trim();
+    final restaurantId = restaurant.id.trim();
     if (restaurantId.isEmpty) return;
 
     final favoritesRef = _firestore
@@ -199,7 +199,7 @@ class FavouriteViewModel extends ChangeNotifier {
       if (favoriteId == null || favoriteId.isEmpty) return;
 
       _restaurantFavoriteIdByRestaurantId.remove(restaurantId);
-      _favouriteRestaurants.removeWhere((r) => r.uid == restaurantId);
+      _favouriteRestaurants.removeWhere((r) => r.id == restaurantId);
       notifyListeners();
 
       try {
@@ -232,7 +232,7 @@ class FavouriteViewModel extends ChangeNotifier {
       };
 
       _restaurantFavoriteIdByRestaurantId[restaurantId] = docRef.id;
-      if (!_favouriteRestaurants.any((r) => r.uid == restaurantId)) {
+      if (!_favouriteRestaurants.any((r) => r.id == restaurantId)) {
         _favouriteRestaurants.add(restaurant);
       }
       notifyListeners();
@@ -242,7 +242,7 @@ class FavouriteViewModel extends ChangeNotifier {
       } catch (e, st) {
         AppLog.w('failed to add favourite, rolling back', e, st);
         _restaurantFavoriteIdByRestaurantId.remove(restaurantId);
-        _favouriteRestaurants.removeWhere((r) => r.uid == restaurantId);
+        _favouriteRestaurants.removeWhere((r) => r.id == restaurantId);
         notifyListeners();
       }
     }
@@ -338,7 +338,7 @@ class FavouriteViewModel extends ChangeNotifier {
     final coordinate = await _locationService.getCurrentCoordinate();
 
     for (final restaurant in restaurants) {
-      final id = (restaurant.uid ?? '').trim();
+      final id = restaurant.id.trim();
       if (id.isEmpty) continue;
 
       var rating = restaurant.avgRating ?? 0.0;

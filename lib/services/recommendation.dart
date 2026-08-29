@@ -327,11 +327,7 @@ class RecommendationService {
     final scored = <({Restaurant restaurant, double score})>[];
 
     for (final doc in snapshot.docs) {
-      final restaurant = Restaurant.fromMap({
-        ...doc.data(),
-        'id': doc.id,
-        'uid': doc.id,
-      });
+      final restaurant = Restaurant.fromFirestore(doc);
 
       double score = 0;
 
@@ -410,11 +406,7 @@ class RecommendationService {
     final nearby = <NearbyRestaurant>[];
 
     for (final doc in snapshot.docs) {
-      final restaurant = Restaurant.fromMap({
-        ...doc.data(),
-        'id': doc.id,
-        'uid': doc.id,
-      });
+      final restaurant = Restaurant.fromFirestore(doc);
       final distance = restaurant.distanceTo(latitude, longitude);
       if (distance == null || distance > maxDistance) {
         continue;

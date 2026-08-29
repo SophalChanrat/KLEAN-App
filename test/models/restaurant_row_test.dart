@@ -14,7 +14,7 @@ void main() {
         'doc_id': 'highest',
       });
 
-      expect(restaurant.uid, 'highest');
+      expect(restaurant.id, 'highest');
     });
 
     test('unwraps a nested restaurant, with the outer row winning', () {
@@ -26,7 +26,7 @@ void main() {
 
       expect(restaurant.name, 'Outer');
       expect(restaurant.address, 'Street 240');
-      expect(restaurant.uid, 'r1');
+      expect(restaurant.id, 'r1');
     });
 
     test('finds an id that only the nested map carries', () {
@@ -34,24 +34,27 @@ void main() {
         'restaurant': {'name': 'Nested', 'id': 'r1'},
       });
 
-      expect(restaurant.uid, 'r1');
+      expect(restaurant.id, 'r1');
     });
 
-    // fromMap resolves the id with `??`, which only skips null -- a present
-    // but blank id wins over a real one further down the chain. Locked as it
-    // is rather than fixed: H-1 / item 18 owns that chain.
-    test('a blank id still shadows a real one (H-1, item 18)', () {
+    // Was a bug until item 18: the chain was `??`, which only skips null, so
+    // a present-but-blank id shadowed a real one further down.
+    test('skips a blank id and keeps looking', () {
       final restaurant = Restaurant.fromRow({
         'name': 'Malis',
         'id': '   ',
         'restaurant_id': 'r1',
       });
 
-      expect(restaurant.uid, '   ');
+      expect(restaurant.id, 'r1');
+    });
+
+    test('trims the id it resolves', () {
+      expect(Restaurant.fromRow({'id': ' r1 '}).id, 'r1');
     });
 
     test('leaves uid unset when no key carries one', () {
-      expect(Restaurant.fromRow({'name': 'Malis'}).uid, isNull);
+      expect(Restaurant.fromRow({'name': 'Malis'}).id, isEmpty);
     });
   });
 }

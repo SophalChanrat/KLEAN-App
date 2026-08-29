@@ -78,8 +78,8 @@ class RestaurantListViewModel extends ChangeNotifier {
 
     if (sortByDistance) {
       _restaurants.sort((a, b) {
-        final da = distanceFor(a.uid);
-        final db = distanceFor(b.uid);
+        final da = distanceFor(a.id);
+        final db = distanceFor(b.id);
         return da.compareTo(db);
       });
     }
@@ -92,8 +92,8 @@ class RestaurantListViewModel extends ChangeNotifier {
     if (coordinate == null) return;
 
     for (final restaurant in _restaurants) {
-      final uid = restaurant.uid;
-      if (uid == null || uid.isEmpty) continue;
+      final id = restaurant.id;
+      if (id.isEmpty) continue;
 
       final distance = restaurant.distanceTo(
         coordinate.latitude,
@@ -101,7 +101,7 @@ class RestaurantListViewModel extends ChangeNotifier {
       );
 
       if (distance != null) {
-        _distanceByUid[uid] = distance;
+        _distanceByUid[id] = distance;
       }
     }
   }
@@ -150,9 +150,9 @@ class RestaurantListViewModel extends ChangeNotifier {
   List<String> _ratingCandidateIds(Restaurant restaurant) {
     final ids = <String>{};
 
-    final uid = restaurant.uid?.trim();
-    if (uid != null && uid.isNotEmpty) {
-      ids.add(uid);
+    final id = restaurant.id.trim();
+    if (id.isNotEmpty) {
+      ids.add(id);
     }
 
     final restaurantId = restaurant.restaurantId?.toString().trim();

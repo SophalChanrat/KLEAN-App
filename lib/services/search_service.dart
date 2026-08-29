@@ -67,7 +67,7 @@ class SearchService {
               ? restaurant.cuisineType!
               : 'Restaurant',
           imageUrl: restaurant.coverImageUrl,
-          restaurantId: restaurant.uid,
+          restaurantId: restaurant.id,
         ),
       ),
       ...foods.map(
@@ -106,7 +106,7 @@ class SearchService {
         continue;
       }
 
-      final restaurantId = (restaurant.uid ?? '').trim();
+      final restaurantId = restaurant.id.trim();
       if (restaurantId.isEmpty) continue;
 
       try {

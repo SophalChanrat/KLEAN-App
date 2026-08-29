@@ -183,7 +183,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                             context.push(
                               AppRouter.review,
                               extra: {
-                                'restaurantId': r.uid,
+                                'restaurantId': r.id,
                                 'restaurantName': r.name,
                               },
                             );
@@ -193,7 +193,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                               AppRouter.addReview,
                               extra: {
                                 'restaurantName': r.name,
-                                'restaurantId': r.uid,
+                                'restaurantId': r.id,
                               },
                             );
 
@@ -203,11 +203,11 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                         ),
                         Offer(
                           offerCount: vm.promotions.length,
-                          restaurantId: r.uid,
+                          restaurantId: r.id,
                         ),
                         MenuTile(
                           menus: vm.menus,
-                          restaurantId: r.uid,
+                          restaurantId: r.id,
                           restaurantName: r.name,
                           discountedPriceForMenu: vm.discountedPriceForMenu,
                         ),

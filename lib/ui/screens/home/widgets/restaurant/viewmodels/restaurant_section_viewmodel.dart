@@ -60,10 +60,10 @@ class RestaurantSectionViewModel extends ChangeNotifier {
           .toList(growable: false);
 
       for (final item in nearby) {
-        final uid = item.restaurant.uid;
+        final id = item.restaurant.id;
         final distance = item.distanceKm;
-        if (uid != null && uid.isNotEmpty && distance != null) {
-          _distanceByUid[uid] = distance;
+        if (id.isNotEmpty && distance != null) {
+          _distanceByUid[id] = distance;
         }
       }
 
@@ -80,9 +80,9 @@ class RestaurantSectionViewModel extends ChangeNotifier {
   }
 
   double? distanceFor(Restaurant restaurant) {
-    final uid = restaurant.uid;
-    if (uid == null || uid.isEmpty) return null;
-    return _distanceByUid[uid];
+    final id = restaurant.id;
+    if (id.isEmpty) return null;
+    return _distanceByUid[id];
   }
 
   double ratingFor(Restaurant restaurant) {
@@ -100,8 +100,8 @@ class RestaurantSectionViewModel extends ChangeNotifier {
   void _refreshDistancesAndSort() {
     if (_currentCoordinate != null) {
       for (final restaurant in _restaurants) {
-        final uid = restaurant.uid;
-        if (uid == null || uid.isEmpty) continue;
+        final id = restaurant.id;
+        if (id.isEmpty) continue;
 
         final calculatedDistance = restaurant.distanceTo(
           _currentCoordinate!.latitude,
@@ -109,7 +109,7 @@ class RestaurantSectionViewModel extends ChangeNotifier {
         );
 
         if (calculatedDistance != null) {
-          _distanceByUid.putIfAbsent(uid, () => calculatedDistance);
+          _distanceByUid.putIfAbsent(id, () => calculatedDistance);
         }
       }
 
@@ -163,9 +163,9 @@ class RestaurantSectionViewModel extends ChangeNotifier {
   List<String> _ratingCandidateIds(Restaurant restaurant) {
     final ids = <String>{};
 
-    final uid = restaurant.uid?.trim();
-    if (uid != null && uid.isNotEmpty) {
-      ids.add(uid);
+    final id = restaurant.id.trim();
+    if (id.isNotEmpty) {
+      ids.add(id);
     }
 
     final restaurantId = restaurant.restaurantId?.toString().trim();

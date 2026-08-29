@@ -81,7 +81,7 @@ class SpecialOffersViewModel extends ChangeNotifier {
 
       final restaurantById = <String, Restaurant>{
         for (final r in restaurants)
-          if (r.uid != null && r.uid!.isNotEmpty) r.uid!: r,
+          if (r.id.isNotEmpty) r.id: r,
       };
 
       final filterRestaurantId = (_restaurantId ?? '').trim();

@@ -19,16 +19,14 @@ class RestaurantRepository {
   /// Fetch all restaurants.
   Future<List<Restaurant>> getRestaurants() async {
     final snapshot = await _firestore.collection('restaurants').get();
-    return snapshot.docs
-        .map((doc) => Restaurant.fromMap({...doc.data(), 'uid': doc.id}))
-        .toList();
+    return snapshot.docs.map(Restaurant.fromFirestore).toList();
   }
 
   /// Fetch a single restaurant by its Firestore document ID.
   Future<Restaurant?> getRestaurantById(String id) async {
     final doc = await _firestore.collection('restaurants').doc(id).get();
     if (!doc.exists) return null;
-    return Restaurant.fromMap({...doc.data()!, 'uid': doc.id});
+    return Restaurant.fromFirestore(doc);
   }
 
   Future<List<Restaurant>> getRestaurantsByCategory(String category) async {

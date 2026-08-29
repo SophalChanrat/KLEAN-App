@@ -1,7 +1,18 @@
 import 'dart:math' as math;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Restaurant {
-  final String? uid; // Firestore owner uid / doc reference
+  /// The Firestore document ID. Not a stored field — the document knows it,
+  /// which is why [fromFirestore] is the only read path that can be trusted
+  /// to set it. Empty only when a Restaurant was built from a loose map.
+  final String id;
+
+  /// The owner's auth UID: the `uid` field `firestore.rules:13` compares
+  /// against `request.auth.uid`. Only [fromFirestore] can populate it — the
+  /// repository used to overwrite the stored value with the document ID on
+  /// every read, which is what made one field mean two things (H-1).
+  final String? ownerUid;
   final int? restaurantId;
   final int? ownerId;
   final String name;
@@ -43,7 +54,8 @@ class Restaurant {
   ];
 
   const Restaurant({
-    this.uid,
+    this.id = '',
+    this.ownerUid,
     this.restaurantId,
     this.ownerId,
     required this.name,
@@ -74,6 +86,15 @@ class Restaurant {
   /// under `restaurant` — the only thing these rows need beyond [fromMap],
   /// which already resolves the id from all eleven keys they use. Outer keys
   /// win, matching what the two call sites this replaced both did.
+  factory Restaurant.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? const <String, dynamic>{};
+    return Restaurant.fromMap(
+      data,
+      id: doc.id,
+      ownerUid: _asString(data['uid']),
+    );
+  }
+
   factory Restaurant.fromRow(Map<String, dynamic> row) {
     final nested = row['restaurant'];
     if (nested is! Map) return Restaurant.fromMap(row);
@@ -84,27 +105,22 @@ class Restaurant {
     });
   }
 
-  factory Restaurant.fromMap(Map<String, dynamic> map) {
+  /// [id] and [ownerUid] come from the document, not the data, so a caller
+  /// that has the snapshot should use [fromFirestore]. Without one, the id is
+  /// guessed from the eleven keys the app has written over its life —
+  /// migration-gated, see `scripts/migrate_restaurant_schema.js`.
+  // TODO(item 18): collapse idKeys to `id` once that script has run.
+  factory Restaurant.fromMap(
+    Map<String, dynamic> map, {
+    String? id,
+    String? ownerUid,
+  }) {
     final ambienceValues = _asStringList(map['ambience'] ?? map['ambitence']);
     final featureValues = _asStringList(map['features'] ?? map['amenities']);
 
     return Restaurant(
-      uid:
-          _asString(
-            map['id'] ??
-                map['_id'] ??
-                map['doc_id'] ??
-                map['docId'] ??
-                map['document_id'] ??
-                map['documentId'] ??
-                map['restaurant_id'] ??
-                map['restaurantId'] ??
-                map['restaurant_uid'] ??
-                map['restaurantUid'] ??
-                map['uid'],
-          ) ??
-          _asString(map['ownerId']) ??
-          _asString(map['owner_id']),
+      id: id ?? _resolveLegacyId(map) ?? '',
+      ownerUid: ownerUid,
       restaurantId: _asInt(map['restaurant_id'] ?? map['restaurantId']),
       ownerId: _asInt(map['owner_id'] ?? map['ownerId']),
       // Firestore uses "restaurantName"; fallback to "name" for older docs
@@ -148,6 +164,7 @@ class Restaurant {
 
   Map<String, dynamic> toMap() {
     return {
+      'uid': ownerUid,
       'restaurant_id': restaurantId,
       'owner_id': ownerId,
       'name': name,
@@ -189,6 +206,34 @@ class Restaurant {
   }
 
   static double _toRadians(double degrees) => degrees * math.pi / 180;
+
+  /// In priority order — every key the app has used for a document ID.
+  ///
+  /// `uid` is deliberately absent. The repository used to inject the document
+  /// ID there on read, which is what made it ambiguous; now that it does not,
+  /// the only `uid` in stored data is the owner's, and reading it as an ID is
+  /// the H-1 bug itself. It is also what `toMap` writes, so leaving it in
+  /// would make every toMap-then-fromMap set `id` to the owner's auth UID.
+  static const List<String> idKeys = [
+    'id',
+    '_id',
+    'doc_id',
+    'docId',
+    'document_id',
+    'documentId',
+    'restaurant_id',
+    'restaurantId',
+    'restaurant_uid',
+    'restaurantUid',
+  ];
+
+  static String? _resolveLegacyId(Map<String, dynamic> map) {
+    for (final key in idKeys) {
+      final value = _asString(map[key])?.trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return null;
+  }
 
   static String? _asString(dynamic value) {
     if (value == null) return null;

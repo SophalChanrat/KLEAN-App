@@ -142,9 +142,9 @@ class RecommendationSectionViewModel extends ChangeNotifier {
   List<String> _ratingCandidateIds(Restaurant restaurant) {
     final ids = <String>{};
 
-    final uid = restaurant.uid?.trim();
-    if (uid != null && uid.isNotEmpty) {
-      ids.add(uid);
+    final id = restaurant.id.trim();
+    if (id.isNotEmpty) {
+      ids.add(id);
     }
 
     final restaurantId = restaurant.restaurantId?.toString().trim();
