@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/data/repository/restaurant_repository.dart';
+import 'package:klean_app/models/favourite_menu_model.dart';
 import 'package:klean_app/models/review_model.dart' as model;
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/screens/favourite/viewmodels/favourite_viewmodel.dart';
@@ -105,20 +106,19 @@ class _FoodScreenState extends State<FoodScreen> {
   @override
   Widget build(BuildContext context) {
     final favouriteVm = context.watch<FavouriteViewModel>();
-    final favouriteMenu = <String, dynamic>{
-      'name': widget.title,
-      'shortDescription': widget.description,
-      'rating': _foodRating,
-      'discountedPrice': widget.price.toStringAsFixed(
+    final favouriteMenu = FavouriteMenu.fromScreen(
+      name: widget.title,
+      shortDescription: widget.description,
+      rating: _foodRating,
+      discountedPrice: widget.price.toStringAsFixed(
         widget.price % 1 == 0 ? 0 : 2,
       ),
-      'originalPrice': null,
-      'imageUrl': widget.imageUrl,
-      'color': KleanCategoryColors.fallback,
-      'restaurantId': widget.restaurantId,
-      'menuId': widget.menuId,
-      'price': widget.price,
-    };
+      imageUrl: widget.imageUrl,
+      colorValue: KleanCategoryColors.fallback.toARGB32(),
+      restaurantId: widget.restaurantId,
+      menuId: widget.menuId,
+      price: widget.price,
+    );
     final isFavourite = favouriteVm.isMenuFavourite(favouriteMenu);
 
     final screenHeight = MediaQuery.of(context).size.height;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:klean_app/models/favourite_menu_model.dart';
 import 'package:klean_app/models/restaurant_model.dart';
 import 'package:klean_app/router/app_router.dart';
 import 'package:klean_app/ui/theme/theme.dart';
@@ -29,28 +30,6 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
       if (!mounted) return;
       context.read<FavouriteViewModel>().loadFavourites();
     });
-  }
-
-  double _asDouble(dynamic value) {
-    if (value is num) return value.toDouble();
-    return double.tryParse(value?.toString() ?? '') ?? 0.0;
-  }
-
-  String? _asNullableText(dynamic value) {
-    if (value == null) return null;
-    final text = value.toString().trim();
-    return text.isEmpty ? null : text;
-  }
-
-  Color _asColor(dynamic value) {
-    if (value is Color) return value;
-    if (value is int) return Color(value);
-    if (value is num) return Color(value.toInt());
-    if (value is String) {
-      final parsed = int.tryParse(value);
-      if (parsed != null) return Color(parsed);
-    }
-    return KleanCategoryColors.fallback;
   }
 
   @override
@@ -104,7 +83,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                           builder: (context, vm, _) {
                             if (_selectedTabIndex == 0) {
                               // Menu Tab
-                              return AsyncStateView<Map<String, dynamic>>(
+                              return AsyncStateView<FavouriteMenu>(
                                 isLoading: vm.isLoading,
                                 error: vm.errorMessage,
                                 data: vm.favouriteMenus,
@@ -121,50 +100,29 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                   itemBuilder: (context, index) {
                                     final menu = menus[index];
                                     return MenuCard(
-                                      name: (menu['name'] ?? 'Menu').toString(),
-                                      shortDescription:
-                                          (menu['shortDescription'] ?? '')
-                                              .toString(),
-                                      rating: _asDouble(menu['rating']),
-                                      discountedPrice:
-                                          (menu['discountedPrice'] ??
-                                                  menu['price'] ??
-                                                  '0')
-                                              .toString(),
-                                      originalPrice: _asNullableText(
-                                        menu['originalPrice'],
-                                      ),
-                                      imageUrl:
-                                          (menu['imageUrl'] ??
-                                                  'assets/images/restaurant_test.png')
-                                              .toString(),
-                                      color: _asColor(menu['color']),
+                                      name: menu.name,
+                                      shortDescription: menu.shortDescription,
+                                      rating: menu.rating,
+                                      discountedPrice: menu.discountedPrice,
+                                      originalPrice: menu.originalPrice,
+                                      imageUrl: menu.imageUrl,
+                                      color: menu.colorValue == null
+                                          ? KleanCategoryColors.fallback
+                                          : Color(menu.colorValue!),
                                       isFavourite: true,
                                       onTap: () async {
                                         await context.push(
                                           AppRouter.food,
                                           extra: {
-                                            'title': (menu['name'] ?? 'Menu')
-                                                .toString(),
+                                            'title': menu.name,
                                             'description':
-                                                (menu['shortDescription'] ?? '')
-                                                    .toString(),
-                                            'imageUrl':
-                                                (menu['imageUrl'] ??
-                                                        'assets/images/restaurant_test.png')
-                                                    .toString(),
-                                            'price': _asDouble(
-                                              menu['price'] ??
-                                                  menu['discountedPrice'],
-                                            ),
-                                            'foodRating': _asDouble(
-                                              menu['rating'],
-                                            ),
+                                                menu.shortDescription,
+                                            'imageUrl': menu.imageUrl,
+                                            'price': menu.price,
+                                            'foodRating': menu.rating,
                                             'cookTime': '10 - 20 mins',
-                                            'restaurantId': menu['restaurantId']
-                                                ?.toString(),
-                                            'menuId': menu['menuId']
-                                                ?.toString(),
+                                            'restaurantId': menu.restaurantId,
+                                            'menuId': menu.menuId,
                                           },
                                         );
                                         if (!context.mounted) return;

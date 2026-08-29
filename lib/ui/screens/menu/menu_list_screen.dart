@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/data/repository/restaurant_repository.dart';
+import 'package:klean_app/models/favourite_menu_model.dart';
 import 'package:klean_app/models/menu_model.dart';
 import 'package:klean_app/models/promotion_model.dart';
 import 'package:klean_app/router/app_router.dart';
@@ -272,21 +273,23 @@ class _MenuListScreenState extends State<MenuListScreen> {
         final discountedPrice = (discounted ?? menu.price).toStringAsFixed(
           ((discounted ?? menu.price) % 1 == 0) ? 0 : 2,
         );
-        final favouriteMenu = <String, dynamic>{
-          'name': menu.itemName,
-          'shortDescription': menu.description.isNotEmpty
+        // No `price`: the list has only the formatted string, so FavouriteMenu
+        // coalesces it from discountedPrice exactly as the write path did.
+        final favouriteMenu = FavouriteMenu.fromScreen(
+          name: menu.itemName,
+          shortDescription: menu.description.isNotEmpty
               ? menu.description
               : (menu.category ?? 'Menu item'),
-          'rating': 4.5,
-          'discountedPrice': discountedPrice,
-          'originalPrice': discounted == null ? null : originalPrice,
-          'imageUrl': (menu.imageUrl?.trim().isNotEmpty ?? false)
+          rating: 4.5,
+          discountedPrice: discountedPrice,
+          originalPrice: discounted == null ? null : originalPrice,
+          imageUrl: (menu.imageUrl?.trim().isNotEmpty ?? false)
               ? menu.imageUrl!
               : 'assets/images/restaurant_test.png',
-          'color': _colorForMenu(menu.category),
-          'restaurantId': widget.restaurantId,
-          'menuId': menu.menuId,
-        };
+          colorValue: _colorForMenu(menu.category).toARGB32(),
+          restaurantId: widget.restaurantId,
+          menuId: menu.menuId,
+        );
 
         return Padding(
           padding: const EdgeInsets.only(bottom: KleanSpacings.l),

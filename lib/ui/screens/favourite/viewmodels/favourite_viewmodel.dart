@@ -5,6 +5,7 @@ import 'package:klean_app/core/logging/app_log.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:klean_app/data/repository/restaurant_repository.dart';
+import 'package:klean_app/models/favourite_menu_model.dart';
 import 'package:klean_app/models/restaurant_model.dart';
 import 'package:klean_app/services/location_service.dart';
 
@@ -15,7 +16,7 @@ class FavouriteViewModel extends ChangeNotifier {
   final LocationService _locationService;
 
   final List<Restaurant> _favouriteRestaurants = [];
-  final List<Map<String, dynamic>> _favouriteMenus = [];
+  final List<FavouriteMenu> _favouriteMenus = [];
   final Map<String, String> _restaurantFavoriteIdByRestaurantId = {};
   final Map<String, String> _menuFavoriteIdByKey = {};
   final Map<String, double> _distanceByRestaurantId = {};
@@ -38,7 +39,7 @@ class FavouriteViewModel extends ChangeNotifier {
   }
 
   List<Restaurant> get favouriteRestaurants => _favouriteRestaurants;
-  List<Map<String, dynamic>> get favouriteMenus => _favouriteMenus;
+  List<FavouriteMenu> get favouriteMenus => _favouriteMenus;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
@@ -81,7 +82,7 @@ class FavouriteViewModel extends ChangeNotifier {
           .get();
 
       final nextRestaurants = <Restaurant>[];
-      final nextMenus = <Map<String, dynamic>>[];
+      final nextMenus = <FavouriteMenu>[];
       final nextRestaurantFavIds = <String, String>{};
       final nextMenuFavIds = <String, String>{};
       final seenRestaurantIds = <String>{};
@@ -136,26 +137,9 @@ class FavouriteViewModel extends ChangeNotifier {
         }
 
         if (type == 'menu') {
-          final menu = <String, dynamic>{
-            'favoriteId': doc.id,
-            'name': (data['name'] ?? 'Menu').toString(),
-            'shortDescription': (data['short_description'] ?? '').toString(),
-            'rating': _asNullableDouble(data['rating']) ?? 0.0,
-            'discountedPrice': (data['discounted_price'] ?? '0').toString(),
-            'originalPrice': _asNullableString(data['original_price']),
-            'imageUrl':
-                (data['image_url'] ?? 'assets/images/restaurant_test.png')
-                    .toString(),
-            'color': data['color'],
-            'restaurantId': _asNullableString(data['restaurant_id']),
-            'menuId': _asNullableString(data['menu_id']),
-            'price':
-                _asNullableDouble(data['price']) ??
-                _asNullableDouble(data['discounted_price']) ??
-                0.0,
-          };
+          final menu = FavouriteMenu.fromMap(data, favoriteId: doc.id);
 
-          final key = _menuKey(menu);
+          final key = menu.key;
           if (key.isEmpty || !seenMenuKeys.add(key)) {
             continue;
           }
@@ -264,15 +248,15 @@ class FavouriteViewModel extends ChangeNotifier {
     }
   }
 
-  bool isMenuFavourite(Map<String, dynamic> menu) {
-    return _menuFavoriteIdByKey.containsKey(_menuKey(menu));
+  bool isMenuFavourite(FavouriteMenu menu) {
+    return _menuFavoriteIdByKey.containsKey(menu.key);
   }
 
-  Future<void> toggleMenuFavourite(Map<String, dynamic> menu) async {
+  Future<void> toggleMenuFavourite(FavouriteMenu menu) async {
     final user = _auth.currentUser;
     if (user == null) return;
 
-    final key = _menuKey(menu);
+    final key = menu.key;
     if (key.isEmpty) return;
 
     final favoritesRef = _firestore
@@ -285,7 +269,7 @@ class FavouriteViewModel extends ChangeNotifier {
       if (favoriteId == null || favoriteId.isEmpty) return;
 
       _menuFavoriteIdByKey.remove(key);
-      _favouriteMenus.removeWhere((m) => _menuKey(m) == key);
+      _favouriteMenus.removeWhere((m) => m.key == key);
       notifyListeners();
 
       try {
@@ -300,37 +284,16 @@ class FavouriteViewModel extends ChangeNotifier {
       final docId = 'menu_${key.replaceAll('/', '_')}';
       final docRef = favoritesRef.doc(docId);
       final payload = <String, dynamic>{
+        ...menu.toMap(),
         'favorite_id': docRef.id,
         'user_id': user.uid,
         'type': 'menu',
-        'restaurant_id': _asNullableString(menu['restaurantId']) ?? '',
-        'menu_id': _asNullableString(menu['menuId']) ?? '',
-        'name': (menu['name'] ?? 'Menu').toString(),
-        'short_description': (menu['shortDescription'] ?? '').toString(),
-        'rating': _asNullableDouble(menu['rating']) ?? 0.0,
-        'price':
-            _asNullableDouble(menu['price']) ??
-            _asNullableDouble(menu['discountedPrice']) ??
-            0.0,
-        'discounted_price': (menu['discountedPrice'] ?? '').toString(),
-        'original_price': _asNullableString(menu['originalPrice']) ?? '',
-        'image_url': (menu['imageUrl'] ?? '').toString(),
-        'color': menu['color'] is Color
-            ? (menu['color'] as Color).toARGB32()
-            : menu['color'],
         'created_at': FieldValue.serverTimestamp(),
       };
 
       _menuFavoriteIdByKey[key] = docRef.id;
-      final nextMenu = {
-        ...menu,
-        'favoriteId': docRef.id,
-        'price':
-            _asNullableDouble(menu['price']) ??
-            _asNullableDouble(menu['discountedPrice']) ??
-            0.0,
-      };
-      _favouriteMenus.removeWhere((m) => _menuKey(m) == key);
+      final nextMenu = menu.copyWith(favoriteId: docRef.id);
+      _favouriteMenus.removeWhere((m) => m.key == key);
       _favouriteMenus.add(nextMenu);
       notifyListeners();
 
@@ -339,22 +302,10 @@ class FavouriteViewModel extends ChangeNotifier {
       } catch (e, st) {
         AppLog.w('failed to add menu favourite, rolling back', e, st);
         _menuFavoriteIdByKey.remove(key);
-        _favouriteMenus.removeWhere((m) => _menuKey(m) == key);
+        _favouriteMenus.removeWhere((m) => m.key == key);
         notifyListeners();
       }
     }
-  }
-
-  String _menuKey(Map<String, dynamic> menu) {
-    final menuId = _asNullableString(menu['menuId']) ?? '';
-    final restaurantId = _asNullableString(menu['restaurantId']) ?? '';
-    if (menuId.isNotEmpty && restaurantId.isNotEmpty) {
-      return 'menu:$restaurantId:$menuId';
-    }
-
-    final name = (menu['name'] ?? '').toString().trim().toLowerCase();
-    if (name.isEmpty) return '';
-    return 'name:$restaurantId:$name';
   }
 
   String? _asNullableString(dynamic value) {
