@@ -135,21 +135,21 @@ class _LoginViewState extends State<_LoginView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text("Welcome Back", style: KleanTextStyles.heading),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   "Sign in to your account",
                   style: KleanTextStyles.label.copyWith(
                     color: KleanColors.textSecondary,
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text("Email", style: KleanTextStyles.body),
-                      SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       KleanTextField(
                         label: "Email",
                         controller: _emailController,
@@ -166,9 +166,9 @@ class _LoginViewState extends State<_LoginView> {
                           return null;
                         },
                       ),
-                      SizedBox(height: 6),
+                      const SizedBox(height: 6),
                       Text("Password", style: KleanTextStyles.body),
-                      SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       KleanTextField(
                         label: "Password",
                         isObscue: true,
@@ -188,21 +188,21 @@ class _LoginViewState extends State<_LoginView> {
                     ],
                   ),
                 ),
-                Row(
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [Text("Forget Password")],
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 AppButton(
                   text: vm.isLoading ? "Logging in..." : "Log in",
                   onPressed: vm.isLoading ? () {} : _handleLogin,
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 15),
                 Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Don't have an account?"),
+                      const Text("Don't have an account?"),
                       AppButton(
                         text: "Sign up",
                         onPressed: () {
@@ -215,7 +215,7 @@ class _LoginViewState extends State<_LoginView> {
                     ],
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     Expanded(
@@ -241,7 +241,7 @@ class _LoginViewState extends State<_LoginView> {
                     ),
                   ],
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 SignInWith(
                   label: "Sign in with Google",
                   onPressed: vm.isLoading ? () {} : _handleGoogleSignIn,
@@ -250,7 +250,7 @@ class _LoginViewState extends State<_LoginView> {
                     fit: BoxFit.contain,
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 SignInWith(
                   label: "Sign in with Facebook",
                   onPressed: vm.isLoading ? () {} : _handleFacebookSignIn,

@@ -20,7 +20,7 @@ class LocationTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: Icon(Icons.location_on, color: KleanColors.primary),
+      leading: const Icon(Icons.location_on, color: KleanColors.primary),
       title: Text(
         distanceText,
         style: KleanTextStyles.body.copyWith(

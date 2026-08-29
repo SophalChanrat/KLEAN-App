@@ -7,7 +7,7 @@ class RateAndReview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: CircleAvatar(
+      leading: const CircleAvatar(
         backgroundImage: AssetImage('assets/images/coffee.png'),
       ),
       title: Padding(

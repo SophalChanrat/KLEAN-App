@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
@@ -175,7 +176,7 @@ class RestaurantDetailsViewModel extends ChangeNotifier {
       notifyListeners();
     }
 
-    _loadDistanceInBackground();
+    unawaited(_loadDistanceInBackground());
   }
 
   Future<void> _loadDistanceInBackground() async {

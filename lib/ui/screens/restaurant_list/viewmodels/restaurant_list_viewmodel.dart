@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
 import 'package:klean_app/models/restaurant.dart';
@@ -73,7 +74,7 @@ class RestaurantListViewModel extends ChangeNotifier {
     _ratingByUid.clear();
 
     await _updateDistances();
-    _refreshRatingsInBackground();
+    unawaited(_refreshRatingsInBackground());
 
     if (sortByDistance) {
       _restaurants.sort((a, b) {

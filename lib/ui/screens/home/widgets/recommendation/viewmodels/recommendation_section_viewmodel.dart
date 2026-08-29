@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
@@ -71,7 +72,7 @@ class RecommendationSectionViewModel extends ChangeNotifier {
           .toList();
       _isLoading = false;
       notifyListeners();
-      _refreshRatingsInBackground();
+      unawaited(_refreshRatingsInBackground());
     } catch (e, st) {
       debugPrint('Failed to load recommendations: $e\n$st');
       _errorMessage = 'Unable to load recommendations';

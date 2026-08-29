@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: KleanColors.textWhite,
-                              borderRadius: BorderRadius.only(
+                              borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(
                                   KleanSpacings.radiusLarge,
                                 ),
@@ -77,27 +77,25 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.all(KleanSpacings.m),
                           child: Column(
                             children: [
-                              SafeArea(
+                              const SafeArea(
                                 bottom: false,
-                                minimum: const EdgeInsets.only(
-                                  top: KleanSpacings.xs,
-                                ),
+                                minimum: EdgeInsets.only(top: KleanSpacings.xs),
                                 child: TopBar(),
                               ),
-                              SizedBox(height: KleanSpacings.m),
+                              const SizedBox(height: KleanSpacings.m),
                               KleanSearchBar(
                                 readOnly: true,
                                 onTap: () {
                                   context.go(AppRouter.explore);
                                 },
                               ),
-                              SizedBox(height: KleanSpacings.l),
-                              SpecialOffersSection(),
-                              SizedBox(height: KleanSpacings.l),
-                              CategoryRow(),
-                              SizedBox(height: KleanSpacings.l),
-                              RecommendationSection(),
-                              RestaurantSection(),
+                              const SizedBox(height: KleanSpacings.l),
+                              const SpecialOffersSection(),
+                              const SizedBox(height: KleanSpacings.l),
+                              const CategoryRow(),
+                              const SizedBox(height: KleanSpacings.l),
+                              const RecommendationSection(),
+                              const RestaurantSection(),
                             ],
                           ),
                         ),

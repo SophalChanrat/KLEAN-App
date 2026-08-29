@@ -9,7 +9,7 @@ class KleanPageTransitionBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    var tween = Tween(
+    final tween = Tween(
       begin: const Offset(1.0, 0.0), // Start from right
       end: Offset.zero,
     ).chain(CurveTween(curve: Curves.easeInOut));
@@ -62,7 +62,7 @@ class AnimationUtils {
       ), // Animation speed
       pageBuilder: (context, animation, secondaryAnimation) => screen,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        var tween = Tween(
+        final tween = Tween(
           begin: begin,
           end: end,
         ).chain(CurveTween(curve: Curves.easeInOut));
@@ -107,7 +107,7 @@ class AnimationUtils {
         );
       },
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        var tween = Tween(
+        final tween = Tween(
           begin: const Offset(0, -1),
           end: Offset.zero,
         ).chain(CurveTween(curve: Curves.easeInOut));

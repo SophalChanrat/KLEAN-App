@@ -12,7 +12,7 @@ class Offer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(Icons.local_offer, color: KleanColors.primary),
+      leading: const Icon(Icons.local_offer, color: KleanColors.primary),
       title: Text(
         offerCount > 0 ? 'Offers Available ($offerCount)' : 'No Offers Yet',
         style: KleanTextStyles.body.copyWith(

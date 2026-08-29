@@ -58,7 +58,7 @@ class MenuTile extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: KleanSpacings.s),
+          const SizedBox(height: KleanSpacings.s),
           GridView.count(
             crossAxisCount: 2,
             crossAxisSpacing: KleanSpacings.m,

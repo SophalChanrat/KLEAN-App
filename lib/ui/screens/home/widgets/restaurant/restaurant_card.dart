@@ -68,7 +68,7 @@ class RestaurantCard extends StatelessWidget {
               const SizedBox(width: 8),
               Row(
                 children: [
-                  Icon(Icons.star, size: 16, color: KleanColors.primary),
+                  const Icon(Icons.star, size: 16, color: KleanColors.primary),
                   const SizedBox(width: 4),
                   Text(
                     rating.toStringAsFixed(1),

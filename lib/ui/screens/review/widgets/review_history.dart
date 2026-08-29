@@ -10,7 +10,7 @@ class ReviewHistory extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          leading: CircleAvatar(
+          leading: const CircleAvatar(
             backgroundImage: AssetImage('assets/images/coffee.png'),
           ),
           title: Text(
@@ -21,7 +21,7 @@ class ReviewHistory extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: KleanSpacings.s),
+        const SizedBox(height: KleanSpacings.s),
         Padding(
           padding: const EdgeInsets.only(left: KleanSpacings.m),
           child: Row(
@@ -36,7 +36,7 @@ class ReviewHistory extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: KleanSpacings.m),
+              const SizedBox(width: KleanSpacings.m),
               Text(
                 "2 days ago",
                 style: KleanTextStyles.label.copyWith(
@@ -46,7 +46,7 @@ class ReviewHistory extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: KleanSpacings.s),
+        const SizedBox(height: KleanSpacings.s),
         Padding(
           padding: const EdgeInsets.only(
             left: KleanSpacings.m,

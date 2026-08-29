@@ -77,7 +77,7 @@ class RecommendationService {
   static List<Map<String, dynamic>> _asRows(Object? value) {
     if (value is! List) return const [];
     return value
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((row) => row.map((k, v) => MapEntry(k.toString(), v)))
         .toList();
   }

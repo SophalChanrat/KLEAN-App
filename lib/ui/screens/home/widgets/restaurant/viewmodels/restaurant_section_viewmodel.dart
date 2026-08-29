@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:klean_app/data/repository/restuarant_repository.dart';
@@ -78,7 +79,7 @@ class RestaurantSectionViewModel extends ChangeNotifier {
       _refreshDistancesAndSort();
       _isLoading = false;
       notifyListeners();
-      _refreshRatingsInBackground();
+      unawaited(_refreshRatingsInBackground());
     } catch (e) {
       AppLog.w('_init failed', e);
       _errorMessage = 'Unable to load nearby restaurants';

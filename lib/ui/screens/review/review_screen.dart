@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:klean_app/router/app_router.dart';
@@ -100,7 +101,7 @@ class ReviewScreen extends StatelessWidget {
                         );
 
                         if (posted == true && context.mounted) {
-                          vm.fetchReviews();
+                          unawaited(vm.fetchReviews());
                         }
                       },
                       type: ButtonType.text,

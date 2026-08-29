@@ -12,8 +12,8 @@ class CookTime extends StatelessWidget {
       padding: const EdgeInsets.all(KleanSpacings.m),
       child: Row(
         children: [
-          Icon(Icons.timer, size: 20, color: KleanColors.primary),
-          SizedBox(width: KleanSpacings.s),
+          const Icon(Icons.timer, size: 20, color: KleanColors.primary),
+          const SizedBox(width: KleanSpacings.s),
           Text(
             label,
             style: KleanTextStyles.body.copyWith(

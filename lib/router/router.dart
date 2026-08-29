@@ -189,7 +189,7 @@ GoRouter createRouter({
                 ? rawRestaurants
                 : rawRestaurants is List
                 ? rawRestaurants
-                      .whereType<Map>()
+                      .whereType<Map<Object?, Object?>>()
                       .map(
                         (map) =>
                             Restaurant.fromMap(Map<String, dynamic>.from(map)),
@@ -218,8 +218,8 @@ GoRouter createRouter({
           final extra = state.extra;
           return SpecialOffersScreen(
             restaurantId: switch (extra) {
-              String id => id,
-              Map m => m['restaurantId']?.toString(),
+              final String id => id,
+              final Map<Object?, Object?> m => m['restaurantId']?.toString(),
               _ => null,
             },
           );

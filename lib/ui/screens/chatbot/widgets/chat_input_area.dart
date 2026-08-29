@@ -93,7 +93,7 @@ class _MessageTextField extends StatelessWidget {
           ),
           IconButton(
             onPressed: onSendPressed,
-            icon: Icon(Icons.send, color: KleanColors.primary),
+            icon: const Icon(Icons.send, color: KleanColors.primary),
           ),
         ],
       ),

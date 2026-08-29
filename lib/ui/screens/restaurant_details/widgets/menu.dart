@@ -43,7 +43,7 @@ class MenuCard extends StatelessWidget {
                     errorBuilder: (_, _, _) => _placeholder(),
                   ),
           ),
-          SizedBox(height: KleanSpacings.s),
+          const SizedBox(height: KleanSpacings.s),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: KleanSpacings.s),
             child: Row(

@@ -126,7 +126,7 @@ class ApiClient {
         hasMessage
             ? NotFoundException(serverMessage)
             : const NotFoundException(),
-      int s when s >= 400 && s < 500 =>
+      final int s when s >= 400 && s < 500 =>
         hasMessage
             ? BadRequestException(serverMessage)
             : const BadRequestException(),

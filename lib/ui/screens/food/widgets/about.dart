@@ -26,7 +26,7 @@ class About extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: KleanColors.primary,
@@ -36,8 +36,8 @@ class About extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Icon(Icons.star, color: KleanColors.primary, size: 16),
-                  SizedBox(width: KleanSpacings.xs),
+                  const Icon(Icons.star, color: KleanColors.primary, size: 16),
+                  const SizedBox(width: KleanSpacings.xs),
                   Text(
                     rating.toStringAsFixed(1),
                     style: KleanTextStyles.body.copyWith(
@@ -48,7 +48,7 @@ class About extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: KleanSpacings.m),
+          const SizedBox(height: KleanSpacings.m),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -60,7 +60,7 @@ class About extends StatelessWidget {
                   color: KleanColors.textPrimary,
                 ),
               ),
-              SizedBox(height: KleanSpacings.s),
+              const SizedBox(height: KleanSpacings.s),
               Center(
                 child: Text(
                   description,

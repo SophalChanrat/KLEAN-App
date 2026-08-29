@@ -95,13 +95,13 @@ class _StartScreenState extends State<StartScreen> {
                 overlay: _buildOverlays(page['image']!),
               ),
             ),
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
             Text(
               page['title']!,
               style: KleanTextStyles.heading,
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text(
               page['description']!,
               style: KleanTextStyles.body.copyWith(
@@ -110,11 +110,11 @@ class _StartScreenState extends State<StartScreen> {
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
             Indicator(currentIndex: currentPage, totalPages: pages.length),
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
             AppButton(text: 'Continue', onPressed: onContinue),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             AppButton(
               text: 'Sign in',
               onPressed: () => context.push(AppRouter.login),

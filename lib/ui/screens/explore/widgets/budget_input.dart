@@ -34,7 +34,7 @@ class BudgetInput extends StatelessWidget {
               textAlignVertical: TextAlignVertical.center,
               textInputAction: TextInputAction.done,
               onSubmitted: onSubmitted,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 prefixText: r'$ ',
                 hintText: '0.00',
                 hintStyle: TextStyle(color: Colors.grey),

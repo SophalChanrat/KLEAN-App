@@ -30,8 +30,8 @@ class Review extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.message, size: 24, color: KleanColors.primary),
-              SizedBox(width: KleanSpacings.m),
+              const Icon(Icons.message, size: 24, color: KleanColors.primary),
+              const SizedBox(width: KleanSpacings.m),
               Expanded(
                 child: GestureDetector(
                   onTap: onOpenReviews,

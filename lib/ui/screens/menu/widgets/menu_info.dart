@@ -54,7 +54,7 @@ class MenuInfo extends StatelessWidget {
 
     return Row(
       children: [
-        SizedBox(
+        const SizedBox(
           width: 16,
           child: FaIcon(
             FontAwesomeIcons.dollarSign,

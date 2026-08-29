@@ -91,26 +91,26 @@ class _SignupViewState extends State<_SignupView> {
             ),
           ),
           body: Padding(
-            padding: EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text("Sign Up", style: KleanTextStyles.heading),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   "Create your account to start exploring nearby restaurants and personalized recommendations.",
                   style: KleanTextStyles.label.copyWith(
                     color: KleanColors.textSecondary,
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text("Fullname", style: KleanTextStyles.body),
-                      SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       KleanTextField(
                         label: "Fullname",
                         controller: _usernameController,
@@ -124,7 +124,7 @@ class _SignupViewState extends State<_SignupView> {
                         },
                       ),
                       Text("Email", style: KleanTextStyles.body),
-                      SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       KleanTextField(
                         label: "Email",
                         controller: _emailController,
@@ -141,9 +141,9 @@ class _SignupViewState extends State<_SignupView> {
                           return null;
                         },
                       ),
-                      SizedBox(height: 6),
+                      const SizedBox(height: 6),
                       Text("Password", style: KleanTextStyles.body),
-                      SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       KleanTextField(
                         label: "Password",
                         isObscue: true,
@@ -163,17 +163,17 @@ class _SignupViewState extends State<_SignupView> {
                     ],
                   ),
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 15),
                 AppButton(
                   text: vm.isLoading ? "Creating account..." : "Register",
                   onPressed: vm.isLoading ? () {} : _handleSignup,
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 15),
                 Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Already have an account?"),
+                      const Text("Already have an account?"),
                       AppButton(
                         text: "Log In",
                         onPressed: vm.isLoading
@@ -186,7 +186,7 @@ class _SignupViewState extends State<_SignupView> {
                     ],
                   ),
                 ),
-                Spacer(),
+                const Spacer(),
                 Center(
                   child: Wrap(
                     alignment: WrapAlignment.center,

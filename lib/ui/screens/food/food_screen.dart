@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:klean_app/core/logging/app_log.dart';
 import 'package:go_router/go_router.dart';
@@ -224,7 +225,7 @@ class _FoodScreenState extends State<FoodScreen> {
                         );
 
                         if (posted == true && mounted) {
-                          _fetchFoodReviews();
+                          unawaited(_fetchFoodReviews());
                         }
                       },
                     ),

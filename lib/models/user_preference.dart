@@ -99,11 +99,19 @@ class UserPreference {
     return UserPreference(
       id: id,
       userId: map['userId'] as String? ?? '',
-      preferredCuisines: List<String>.from(map['preferredCuisines'] ?? []),
-      preferredAmbience: List<String>.from(map['preferredAmbience'] ?? []),
+      preferredCuisines: List<String>.from(
+        map['preferredCuisines'] as Iterable? ?? const [],
+      ),
+      preferredAmbience: List<String>.from(
+        map['preferredAmbience'] as Iterable? ?? const [],
+      ),
       budgetTier: map['budgetTier'] as String? ?? 'medium',
-      dietaryRestrictions: List<String>.from(map['dietaryRestrictions'] ?? []),
-      favoriteFeatures: List<String>.from(map['favoriteFeatures'] ?? []),
+      dietaryRestrictions: List<String>.from(
+        map['dietaryRestrictions'] as Iterable? ?? const [],
+      ),
+      favoriteFeatures: List<String>.from(
+        map['favoriteFeatures'] as Iterable? ?? const [],
+      ),
       maxDistance: (map['maxDistance'] as num?)?.toDouble() ?? 10.0,
       location: map['location'] != null
           ? UserLocation.fromMap(map['location'] as Map<String, dynamic>)

@@ -115,7 +115,7 @@ class _RatingBar extends StatelessWidget {
         minHeight: 10,
         value: fill.clamp(0, 1),
         backgroundColor: KleanColors.inactive,
-        valueColor: AlwaysStoppedAnimation<Color>(KleanColors.primary),
+        valueColor: const AlwaysStoppedAnimation<Color>(KleanColors.primary),
       ),
     );
   }
