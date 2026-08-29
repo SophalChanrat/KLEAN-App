@@ -34,13 +34,13 @@ class MenuCard extends StatelessWidget {
                     imageUrl!,
                     fit: BoxFit.cover,
                     height: 100,
-                    errorBuilder: (_, __, ___) => _placeholder(),
+                    errorBuilder: (_, _, _) => _placeholder(),
                   )
                 : Image.asset(
                     'assets/images/pizza_res.png',
                     fit: BoxFit.cover,
                     height: 100,
-                    errorBuilder: (_, __, ___) => _placeholder(),
+                    errorBuilder: (_, _, _) => _placeholder(),
                   ),
           ),
           SizedBox(height: KleanSpacings.s),

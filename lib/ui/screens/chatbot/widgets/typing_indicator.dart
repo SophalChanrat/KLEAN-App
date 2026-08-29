@@ -78,7 +78,7 @@ class _TypingDotState extends State<_TypingDot>
         width: 10,
         height: 10,
         decoration: BoxDecoration(
-          color: KleanColors.primary.withOpacity(0.8),
+          color: KleanColors.primary.withValues(alpha: 0.8),
           shape: BoxShape.circle,
         ),
       );
@@ -91,7 +91,9 @@ class _TypingDotState extends State<_TypingDot>
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: KleanColors.textSecondary.withOpacity(_animation.value),
+            color: KleanColors.textSecondary.withValues(
+              alpha: _animation.value,
+            ),
             shape: BoxShape.circle,
           ),
         );

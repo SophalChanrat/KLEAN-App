@@ -311,7 +311,7 @@ class FavouriteViewModel extends ChangeNotifier {
         'original_price': _asNullableString(menu['originalPrice']) ?? '',
         'image_url': (menu['imageUrl'] ?? '').toString(),
         'color': menu['color'] is Color
-            ? (menu['color'] as Color).value
+            ? (menu['color'] as Color).toARGB32()
             : menu['color'],
         'created_at': FieldValue.serverTimestamp(),
       };

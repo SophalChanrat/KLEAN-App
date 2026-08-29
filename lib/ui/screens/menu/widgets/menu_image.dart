@@ -24,7 +24,7 @@ class MenuImage extends StatelessWidget {
                 fit: BoxFit.cover,
                 width: 140,
                 height: 140,
-                errorBuilder: (_, __, ___) => Image.asset(
+                errorBuilder: (_, _, _) => Image.asset(
                   'assets/images/restaurant_test.png',
                   fit: BoxFit.cover,
                   width: 140,
@@ -36,7 +36,7 @@ class MenuImage extends StatelessWidget {
                 fit: BoxFit.cover,
                 width: 140,
                 height: 140,
-                errorBuilder: (_, __, ___) => Image.asset(
+                errorBuilder: (_, _, _) => Image.asset(
                   'assets/images/restaurant_test.png',
                   fit: BoxFit.cover,
                   width: 140,

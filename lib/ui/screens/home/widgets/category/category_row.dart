@@ -56,7 +56,7 @@ class CategoryRow extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: KleanSpacings.s),
               itemCount: categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 18),
+              separatorBuilder: (_, _) => const SizedBox(width: 18),
               itemBuilder: (context, index) {
                 final item = categories[index];
                 return CategoryTile(

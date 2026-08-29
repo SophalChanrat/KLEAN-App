@@ -41,7 +41,7 @@ class RestaurantCard extends StatelessWidget {
                       height: 110,
                       width: 170,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                      errorBuilder: (_, _, _) => _imagePlaceholder(),
                     )
                   : Image.asset(
                       imagePath,

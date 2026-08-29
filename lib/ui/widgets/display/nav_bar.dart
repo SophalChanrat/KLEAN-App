@@ -38,7 +38,7 @@ class KleanNavBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(32),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withValues(alpha: 0.12),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -55,7 +55,7 @@ class KleanNavBar extends StatelessWidget {
                   item.icon,
                   color: isActive
                       ? KleanColors.textPrimary
-                      : KleanColors.textWhite.withOpacity(0.9),
+                      : KleanColors.textWhite.withValues(alpha: 0.9),
                 ),
                 onPressed: () => onTap(index),
               );

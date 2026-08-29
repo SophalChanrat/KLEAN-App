@@ -67,8 +67,8 @@ class SpecialOfferCard extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withOpacity(0.15),
-                    Colors.black.withOpacity(0.5),
+                    Colors.black.withValues(alpha: 0.15),
+                    Colors.black.withValues(alpha: 0.5),
                   ],
                 ),
               ),
@@ -91,14 +91,14 @@ class SpecialOfferCard extends StatelessWidget {
                 Text(
                   offer.subtitle,
                   style: KleanTextStyles.label.copyWith(
-                    color: KleanColors.textWhite.withOpacity(0.9),
+                    color: KleanColors.textWhite.withValues(alpha: 0.9),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   offer.details,
                   style: KleanTextStyles.label.copyWith(
-                    color: KleanColors.textWhite.withOpacity(0.9),
+                    color: KleanColors.textWhite.withValues(alpha: 0.9),
                   ),
                 ),
               ],

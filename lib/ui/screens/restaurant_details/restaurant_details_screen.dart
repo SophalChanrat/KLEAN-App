@@ -108,8 +108,7 @@ class _RestaurantDetailsViewState extends State<_RestaurantDetailsView> {
                                 width: double.infinity,
                                 height: 220,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    _imagePlaceholder(),
+                                errorBuilder: (_, _, _) => _imagePlaceholder(),
                               )
                             : Image.asset(
                                 'assets/images/restaurant_test.png',

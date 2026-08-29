@@ -20,7 +20,7 @@ class CategoryTile extends StatelessWidget {
       return Image.network(
         imageUrl!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _assetOrIconFallback(),
+        errorBuilder: (_, _, _) => _assetOrIconFallback(),
       );
     }
 

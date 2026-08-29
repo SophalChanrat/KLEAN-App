@@ -142,7 +142,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                     return ListView.separated(
                       padding: const EdgeInsets.all(KleanSpacings.l),
                       itemCount: vm.restaurants.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const SizedBox(height: KleanSpacings.l),
                       itemBuilder: (context, index) {
                         final Restaurant r = vm.restaurants[index];

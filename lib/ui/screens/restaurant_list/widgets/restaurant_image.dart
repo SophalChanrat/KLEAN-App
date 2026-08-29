@@ -28,14 +28,14 @@ class RestaurantImage extends StatelessWidget {
                 fit: BoxFit.cover,
                 width: 140,
                 height: 140,
-                errorBuilder: (_, __, ___) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(),
               )
             : Image.asset(
                 imageUrl,
                 fit: BoxFit.cover,
                 width: 140,
                 height: 140,
-                errorBuilder: (_, __, ___) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(),
               ),
       ),
     );
@@ -45,7 +45,7 @@ class RestaurantImage extends StatelessWidget {
     return Container(
       width: 140,
       height: 140,
-      color: color.withOpacity(0.2),
+      color: color.withValues(alpha: 0.2),
       child: Icon(Icons.restaurant, color: color, size: 40),
     );
   }

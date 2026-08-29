@@ -134,7 +134,7 @@ class _FoodScreenState extends State<FoodScreen> {
                 ? Image.network(
                     widget.imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Image.asset(
+                    errorBuilder: (_, _, _) => Image.asset(
                       'assets/images/restaurant_test.png',
                       fit: BoxFit.cover,
                     ),
@@ -142,7 +142,7 @@ class _FoodScreenState extends State<FoodScreen> {
                 : Image.asset(
                     widget.imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Image.asset(
+                    errorBuilder: (_, _, _) => Image.asset(
                       'assets/images/restaurant_test.png',
                       fit: BoxFit.cover,
                     ),
@@ -275,7 +275,7 @@ class _FoodScreenState extends State<FoodScreen> {
         height: 36,
         width: 36,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withValues(alpha: 0.9),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, size: 18, color: color),

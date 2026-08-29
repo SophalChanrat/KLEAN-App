@@ -117,7 +117,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                   horizontal: KleanSpacings.l,
                                 ),
                                 itemCount: vm.favouriteMenus.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (_, _) =>
                                     const SizedBox(height: KleanSpacings.l),
                                 itemBuilder: (context, index) {
                                   final menu = vm.favouriteMenus[index];
@@ -192,7 +192,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                                   horizontal: KleanSpacings.l,
                                 ),
                                 itemCount: vm.favouriteRestaurants.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (_, _) =>
                                     const SizedBox(height: KleanSpacings.l),
                                 itemBuilder: (context, index) {
                                   final r = vm.favouriteRestaurants[index];

@@ -39,7 +39,7 @@ class SpecialOfferCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -79,7 +79,7 @@ class SpecialOfferCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(KleanSpacings.radiusLarge),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(2, 0),
                 ),
@@ -171,7 +171,7 @@ class SpecialOfferCard extends StatelessWidget {
         imageUrl,
         width: 120,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Image.asset(
+        errorBuilder: (_, _, _) => Image.asset(
           'assets/images/restaurant_test.png',
           width: 120,
           fit: BoxFit.cover,
@@ -183,7 +183,7 @@ class SpecialOfferCard extends StatelessWidget {
       imageUrl,
       width: 120,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Image.asset(
+      errorBuilder: (_, _, _) => Image.asset(
         'assets/images/restaurant_test.png',
         width: 120,
         fit: BoxFit.cover,
